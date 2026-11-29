@@ -41,6 +41,15 @@ for dir in cluster/modules/platform cluster/modules/gateway cluster/modules/reso
 done
 ```
 
+The gateway module's alert rules, with Prometheus's own promtool (needs Docker; without it, **skipped**):
+
+```sh
+for command in "check rules alerts.yaml" "test rules alerts_test.yaml"; do
+  docker run --rm -v "$PWD/cluster/modules/gateway/metrics:/rules:ro" -w /rules \
+    --entrypoint promtool quay.io/prometheus/prometheus:v3.8.0 $command
+done
+```
+
 - The stages' `.terraform.lock.hcl` are committed: `-lockfile=readonly` keeps `init` from rewriting them. The modules' lock files are git-ignored.
 - `doesn't match any of the checksums previously recorded`: a stale local module lock file. Validate a copy of `cluster/` in `$SCRATCH` without it, or ask before deleting it.
 - **A registry is unreachable** (`registry.opentofu.org` or `apollogeddon.github.io`): without the registry nothing installs, so mark tofu validate/test **skipped (registry unreachable)** and keep `fmt`, which needs no providers. Without the mirror, only `resources`, `k3s/config` and `develop/config` fail. Either way, a filesystem mirror works:

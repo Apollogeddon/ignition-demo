@@ -1,0 +1,161 @@
+# promtool test rules alerts_test.yaml: each alert fires when it should, and a healthy pair fires none
+rule_files:
+  - alerts.yaml
+
+evaluation_interval: 1m
+
+tests:
+  - name: a healthy pair fires nothing
+    interval: 1m
+    input_series:
+      - series: 'up{gateway="primary", api="overview"}'
+        values: "1x20"
+      - series: 'ignition_redundancy_info{gateway="primary", role="Master", activity="Active", project_state="Good"}'
+        values: "1x20"
+      - series: 'ignition_redundancy_info{gateway="backup", role="Backup", activity="Cold", project_state="Good"}'
+        values: "1x20"
+      - series: 'ignition_database_connection_healthy{gateway="primary", connection="demo"}'
+        values: "1x20"
+      - series: 'ignition_problems{gateway="primary"}'
+        values: "0x20"
+      - series: 'ignition_heap_used_bytes{gateway="primary"}'
+        values: "300000000x20"
+      - series: 'ignition_heap_max_bytes{gateway="primary"}'
+        values: "1073741824x20"
+      - series: 'ignition_module_info{gateway="primary", module="com.inductiveautomation.perspective", state="ACTIVE", on_startup="enabled", license="Licensed"}'
+        values: "1x20"
+    alert_rule_test:
+      - {eval_time: 20m, alertname: IgnitionGatewayUnreachable}
+      - {eval_time: 20m, alertname: IgnitionNoActiveGateway}
+      - {eval_time: 20m, alertname: IgnitionTwoActiveGateways}
+      - {eval_time: 20m, alertname: IgnitionBackupOutOfSync}
+      - {eval_time: 20m, alertname: IgnitionDatabaseConnectionFaulted}
+      - {eval_time: 20m, alertname: IgnitionGatewayProblems}
+      - {eval_time: 20m, alertname: IgnitionModuleNotRunning}
+      - {eval_time: 20m, alertname: IgnitionHeapHigh}
+
+  - name: a gateway the exporter can't read
+    interval: 1m
+    input_series:
+      - series: 'up{gateway="backup", api="overview", job="ignition-metrics"}'
+        values: "0x10"
+    alert_rule_test:
+      - eval_time: 3m
+        alertname: IgnitionGatewayUnreachable
+      - eval_time: 6m
+        alertname: IgnitionGatewayUnreachable
+        exp_alerts:
+          - exp_labels: {severity: critical, gateway: backup, api: overview, job: ignition-metrics}
+            exp_annotations:
+              summary: "backup gateway's API is unreachable"
+              description: "The metrics exporter hasn't read the backup gateway's overview endpoint for 5 minutes."
+
+  - name: no gateway Active, then both
+    interval: 1m
+    input_series:
+      - series: 'ignition_redundancy_info{gateway="primary", role="Master", activity="Cold", project_state="Good"}'
+        values: "1x5 0x5"
+      - series: 'ignition_redundancy_info{gateway="primary", role="Master", activity="Active", project_state="Good"}'
+        values: "_x6 1x5"
+      - series: 'ignition_redundancy_info{gateway="backup", role="Backup", activity="Cold", project_state="Good"}'
+        values: "1x5 0x5"
+      - series: 'ignition_redundancy_info{gateway="backup", role="Backup", activity="Active", project_state="Good"}'
+        values: "_x6 1x5"
+    alert_rule_test:
+      - eval_time: 3m
+        alertname: IgnitionNoActiveGateway
+        exp_alerts:
+          - exp_labels: {severity: critical}
+            exp_annotations:
+              summary: No Ignition gateway is Active
+              description: "Neither gateway of the pair reports itself Active, so users and devices have no gateway."
+      - eval_time: 9m
+        alertname: IgnitionTwoActiveGateways
+        exp_alerts:
+          - exp_labels: {severity: critical}
+            exp_annotations:
+              summary: Both Ignition gateways are Active
+              description: "Master and Backup both report Active: the pair has split, and each may write on its own."
+
+  - name: no metrics at all means no Active gateway
+    interval: 1m
+    input_series:
+      - series: 'up{gateway="primary", api="overview"}'
+        values: "1x5"
+    alert_rule_test:
+      - eval_time: 3m
+        alertname: IgnitionNoActiveGateway
+        exp_alerts:
+          - exp_labels: {severity: critical}
+            exp_annotations:
+              summary: No Ignition gateway is Active
+              description: "Neither gateway of the pair reports itself Active, so users and devices have no gateway."
+
+  - name: a faulted database connection, a Backup out of sync, problems, a stopped module and a full heap
+    interval: 1m
+    input_series:
+      - series: 'ignition_database_connection_healthy{gateway="primary", connection="demo"}'
+        values: "0x20"
+      - series: 'ignition_redundancy_info{gateway="backup", role="Backup", activity="Cold", project_state="Outdated"}'
+        values: "1x20"
+      - series: 'ignition_problems{gateway="primary"}'
+        values: "2x20"
+      - series: 'ignition_module_info{gateway="primary", module="com.inductiveautomation.historian", state="FAULTED", on_startup="enabled", license="Licensed"}'
+        values: "1x20"
+      - series: 'ignition_module_info{gateway="primary", module="com.inductiveautomation.opcua.drivers.omron", state="LOADED", on_startup="disabled", license="Free"}'
+        values: "1x20"
+      - series: 'ignition_heap_used_bytes{gateway="primary"}'
+        values: "1000000000x20"
+      - series: 'ignition_heap_max_bytes{gateway="primary"}'
+        values: "1073741824x20"
+    alert_rule_test:
+      - eval_time: 3m
+        alertname: IgnitionDatabaseConnectionFaulted
+        exp_alerts:
+          - exp_labels: {severity: critical, gateway: primary, connection: demo}
+            exp_annotations:
+              summary: "Database connection demo is faulted"
+              description: "The primary gateway reports its demo connection unhealthy: queries and history to it fail."
+      - eval_time: 12m
+        alertname: IgnitionBackupOutOfSync
+        exp_alerts:
+          - exp_labels: {severity: warning, gateway: backup, role: Backup, activity: Cold, project_state: Outdated}
+            exp_annotations:
+              summary: "backup gateway's projects are Outdated"
+              description: "The Backup gateway's project state has been Outdated for 10 minutes: it isn't in sync with its peer."
+      - eval_time: 12m
+        alertname: IgnitionGatewayProblems
+        exp_alerts:
+          - exp_labels: {severity: warning, gateway: primary}
+            exp_annotations:
+              summary: "primary gateway reports 2 problem(s)"
+              description: "The gateway's overview has listed problems for 10 minutes; its web interface's Overview page says what they are."
+      # a module set not to start (the Omron driver) is left alone
+      - eval_time: 12m
+        alertname: IgnitionModuleNotRunning
+        exp_alerts:
+          - exp_labels: {severity: warning, gateway: primary, module: com.inductiveautomation.historian, state: FAULTED, on_startup: enabled, license: Licensed}
+            exp_annotations:
+              summary: "Module com.inductiveautomation.historian is FAULTED"
+              description: "On the primary gateway, com.inductiveautomation.historian is set to start but has been FAULTED for 10 minutes."
+      - eval_time: 17m
+        alertname: IgnitionHeapHigh
+        exp_alerts:
+          - exp_labels: {severity: warning, gateway: primary}
+            exp_annotations:
+              summary: "primary gateway's heap is over 90%"
+              description: "The JVM heap has been over 90% of its maximum for 15 minutes: raise memory_mb, or find what holds memory."
+
+  - name: trial modules, on a demo
+    interval: 1m
+    input_series:
+      - series: 'ignition_module_info{gateway="primary", module="com.inductiveautomation.perspective", state="ACTIVE", on_startup="enabled", license="Trial"}'
+        values: "1x40"
+    alert_rule_test:
+      - eval_time: 35m
+        alertname: IgnitionRunningOnTrial
+        exp_alerts:
+          - exp_labels: {severity: info, gateway: primary}
+            exp_annotations:
+              summary: "primary gateway is running modules on a trial"
+              description: "Trial modules stop after two hours until reset. Expected for a demo; on a licensed site, check its license or lease."

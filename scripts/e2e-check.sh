@@ -36,6 +36,7 @@
 #   QUERY_FILE         the named query's SQL (the Assets page's)
 #   BACKUP_CRONJOBS    CronJobs to run once and wait for ("ignition-backup database-backup"); empty for none
 #   EXPECT_HSTS        whether HTTPS must send Strict-Transport-Security (true); false where hsts_max_age is 0
+#   METRICS            whether the gateway module's metrics exporter must read each gateway (true)
 #   WAIT_SECONDS       how long each check retries (300); INTERVAL seconds between tries (10)
 set -euo pipefail
 
@@ -50,6 +51,7 @@ DATABASE_POD=${DATABASE_POD:-database-0}
 QUERY_FILE=${QUERY_FILE:-${root}/projects/project/src/ignition/named-query/assets/list/query.sql}
 BACKUP_CRONJOBS=${BACKUP_CRONJOBS-ignition-backup database-backup}
 EXPECT_HSTS=${EXPECT_HSTS:-true}
+METRICS=${METRICS:-true}
 WAIT_SECONDS=${WAIT_SECONDS:-300}
 INTERVAL=${INTERVAL:-10}
 
@@ -134,6 +136,32 @@ anonymous_api_description() {
   [ "${code}" = 401 ] || [ "${code}" = 403 ]
 }
 
+# probe <module> <gateway> <API path>: the metrics exporter's probe, asked from the first gateway's pod
+# as Prometheus would ask it, through the chart's headless Service for that gateway
+probe() {
+  kubectl -n "${NAMESPACE}" exec "${RELEASE}-0" -c gateway -- curl -sSf --max-time 20 \
+    "http://${RELEASE}-metrics:7979/probe?module=$1&target=http://${RELEASE}-$2.${NAMESPACE}.svc:8088$3"
+}
+
+# the exporter reads every gateway's redundancy state, and the database connection's health
+metrics() {
+  local gateway out activity summary="" ok=true
+  for gateway in primary $([ "${GATEWAYS}" -gt 1 ] && echo backup); do
+    out=$(probe overview "${gateway}" /data/api/v1/overview) || { summary+="${gateway} unreadable "; ok=false; continue; }
+    activity=$(grep -o 'ignition_redundancy_info{[^}]*activity="[A-Za-z]*"' <<<"${out}" | sed 's/.*activity="//; s/"$//' || true)
+    summary+="${gateway} ${activity:-no redundancy metric} "
+    [ -n "${activity}" ] || ok=false
+  done
+  out=$(probe database primary /data/api/v1/resources/list/ignition/database-connection) || out=""
+  if grep -q "^ignition_database_connection_healthy{connection=\"${CONNECTION}\"} 1$" <<<"${out}"; then
+    summary+="${CONNECTION} healthy"
+  else
+    summary+="${CONNECTION} not healthy"; ok=false
+  fi
+  echo "${summary}"
+  [ "${ok}" = true ]
+}
+
 # the API key goes in a header file, so it's never on a command line
 database_connection() {
   local body
@@ -188,6 +216,7 @@ check "the gateway reports the ${CONNECTION} database connection valid" database
 check "the Assets page's named query returns rows" named_query_rows
 check "the process timer logged readings in the last 7 minutes" live_readings
 check "the SQL historian has registered the UDTs' tags" historian_tags
+if [ "${METRICS}" = true ]; then check "the metrics exporter reads each gateway" metrics; fi
 for cronjob in ${BACKUP_CRONJOBS}; do
   job="${cronjob}-e2e-$(date +%s)"
   if kubectl -n "${NAMESPACE}" create job "${job}" --from="cronjob/${cronjob}" >/dev/null; then

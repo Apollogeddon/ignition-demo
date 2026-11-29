@@ -89,6 +89,16 @@ jobs:
             tofu -chdir="$dir" init -backend=false -input=false >/dev/null
             tofu -chdir="$dir" test
           done
+      # the gateway module's alert rules: promtool checks them, and runs their tests
+      - name: Test the alert rules
+        env:
+          PROMETHEUS_IMAGE: quay.io/prometheus/prometheus:v3.8.0
+        run: |
+          for command in "check rules alerts.yaml" "test rules alerts_test.yaml"; do
+            # shellcheck disable=SC2086 # each command is promtool's arguments
+            docker run --rm -v "$PWD/cluster/modules/gateway/metrics:/rules:ro" -w /rules \
+              --entrypoint promtool "$PROMETHEUS_IMAGE" $command
+          done
 
   scan:
     name: scan

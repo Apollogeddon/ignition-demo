@@ -70,7 +70,9 @@ module "gateway" {
   persistence = { storage_class = var.storage_class }
   # nightly .gwbk downloads through the ingress (see the module's backup input)
   backup = { storage_class = var.storage_class }
-  issuer = { name = var.issuer_name }
+  # Prometheus metrics from the gateway's API (see the module's metrics input)
+  metrics = var.metrics
+  issuer  = { name = var.issuer_name }
   ingress = {
     host        = var.hostname
     class_name  = "traefik"

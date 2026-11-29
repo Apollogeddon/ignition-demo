@@ -181,6 +181,26 @@ variable "backup" {
   }
 }
 
+variable "metrics" {
+  description = <<-EOT
+    Prometheus metrics (8.3): a json_exporter Deployment and Service that read the
+    gateway's REST API with the module's API key (redundancy, CPU and heap, problems,
+    database connections, modules); null for none. service_monitor and
+    prometheus_rule create the Prometheus operator's ServiceMonitor and the alert
+    rules in metrics/alerts.yaml as a PrometheusRule, and need its CRDs in the
+    cluster before a plan. Without the operator, the metrics output's scrape_config
+    is a Prometheus job for the same probes.
+  EOT
+  type = object({
+    image                  = optional(string, "quay.io/prometheuscommunity/json-exporter:v0.8.0")
+    interval               = optional(string, "30s")
+    service_monitor        = optional(bool, false)
+    prometheus_rule        = optional(bool, false)
+    service_monitor_labels = optional(map(string), {})
+  })
+  default = null
+}
+
 variable "memory_mb" {
   description = "Gateway JVM max heap in MB; the container limit is set to twice this"
   type        = number

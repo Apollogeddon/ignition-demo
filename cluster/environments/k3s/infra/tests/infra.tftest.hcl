@@ -40,6 +40,25 @@ run "sends_hsts_from_the_ingress" {
   }
 }
 
+run "gateway_metrics_on_by_default" {
+  command = plan
+  assert {
+    condition     = output.metrics.service == "ignition-metrics" && length(output.metrics.targets) == 10
+    error_message = "The k3s environment should deploy the metrics exporter, probing both gateways."
+  }
+}
+
+run "no_metrics_when_off" {
+  command = plan
+  variables {
+    metrics = null
+  }
+  assert {
+    condition     = output.metrics == null
+    error_message = "metrics = null still deploys the exporter."
+  }
+}
+
 run "no_hsts_when_off" {
   command = plan
   variables {

@@ -20,6 +20,9 @@ echo "kubectl $*" >> "${LOG}/kubectl"
 case "$*" in
   *" get pods "*) printf '%b' "${STUB_PODS}" ;;
   *" get endpointslices "*) printf '%b' "${STUB_ENDPOINTS}" ;;
+  *" exec "*"/probe?module=overview&target="*"-${STUB_UNREADABLE:-none}."*) exit 22 ;;
+  *" exec "*"/probe?module=overview"*) printf '%b' "${STUB_METRICS_OVERVIEW}" ;;
+  *" exec "*"/probe?module=database"*) printf '%b' "${STUB_METRICS_DB}" ;;
   *" exec "*) cat >> "${LOG}/sql"; printf '%s\n' "${STUB_ROWS}"; exit "${STUB_EXEC_RC:-0}" ;;
   *" create job "*) exit "${STUB_CREATE_RC:-0}" ;;
   *" get job "*) printf '%s' "${STUB_JOB}" ;;
@@ -61,6 +64,8 @@ healthy=(
   STUB_HSTS='Strict-Transport-Security: max-age=31536000'
   STUB_ANONYMOUS_API=401
   STUB_API_DESCRIPTION=403
+  STUB_METRICS_OVERVIEW='# TYPE ignition_redundancy_info untyped\nignition_redundancy_info{activity="Active",project_state="Good",role="Master"} 1\n'
+  STUB_METRICS_DB='ignition_database_connection_healthy{connection="demo"} 1\n'
   STUB_DB='{"healthchecks":{"status":{"result":{"healthy":true,"message":"Valid"}}}}'
   STUB_ROWS=6
   STUB_JOB=1/
@@ -80,7 +85,7 @@ passed() { [ "$(cat "${work}/$1.rc")" = 0 ]; }
 failed() { [ "$(cat "${work}/$1.rc")" = 1 ] && grep -q "^FAIL $2" "${work}/$1.out"; }
 
 run healthy
-check "a healthy deployment passes every check" 'passed healthy && [ "$(grep -c "^ok " "${work}/healthy.out")" = 13 ]'
+check "a healthy deployment passes every check" 'passed healthy && [ "$(grep -c "^ok " "${work}/healthy.out")" = 14 ]'
 check "the named query runs as written, counted" 'grep -q "SELECT count(\*) FROM (SELECT id, name" "${work}/healthy/sql" && grep -q "ORDER BY name) AS named_query;" "${work}/healthy/sql"'
 check "the API key is sent as a header" 'grep -qx "X-Ignition-API-Token: iac:s3cret" "${work}/healthy/headers"'
 check "the API key is never on a command line" '! grep -q s3cret "${work}/healthy/curl" "${work}/healthy/kubectl"'
@@ -115,6 +120,15 @@ check "an API that answers without a key fails" 'failed open-api "the API refuse
 run public-description STUB_API_DESCRIPTION=200
 check "a public API description fails" 'failed public-description "the API.s description isn.t public: 200"'
 check "the anonymous requests send no API key" '[ "$(wc -l < "${work}/healthy/headers")" = 1 ]'
+run metrics-unreadable STUB_UNREADABLE=backup
+check "a gateway the exporter can't read fails, naming it" 'failed metrics-unreadable "the metrics exporter reads each gateway: primary Active backup unreadable"'
+run metrics-db STUB_METRICS_DB='ignition_database_connection_healthy{connection="demo"} 0\n'
+check "an unhealthy connection in the metrics fails" 'failed metrics-db "the metrics exporter reads each gateway: .*demo not healthy"'
+run metrics-empty STUB_METRICS_OVERVIEW='# no metrics\n'
+check "a probe without the redundancy metric fails" 'failed metrics-empty "the metrics exporter reads each gateway: primary no redundancy metric"'
+run metrics-off METRICS=false STUB_METRICS_DB=
+check "METRICS=false skips the exporter check" 'passed metrics-off && ! grep -q "metrics exporter" "${work}/metrics-off.out"'
+check "the exporter probes each gateway through its headless Service" 'grep -q "target=http://ignition-backup.ignition.svc:8088/data/api/v1/overview" "${work}/healthy/kubectl"'
 run faulted STUB_DB='{"healthchecks":{"status":{"result":{"healthy":false,"message":"Faulted"}}}}'
 check "a database connection that isn't valid fails, with the gateway's message" 'failed faulted "the gateway reports the demo database connection valid: Faulted"'
 run refused STUB_DB='' STUB_DB_RC=22

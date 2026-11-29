@@ -73,6 +73,7 @@ There's nothing to build, so the `build` stage is off, and Gitleaks is turned of
 `infra / test`:
 
 - **tofu test**: runs the modules' and the k3s `infra` stage's tests against mock providers: the variables' validations, the plan-time checks, and the rendered chart values, Secret, backup jobs and ingress. The Ignition provider's schema comes from its network mirror, as in `lint`.
+- **Alert rules**: `promtool check rules` and `promtool test rules` on the gateway module's `metrics/alerts.yaml` and `alerts_test.yaml`, in Prometheus's own image: each alert fires when it should, and a healthy pair fires none.
 
 `infra / scan`:
 
@@ -85,7 +86,7 @@ There's nothing to build, so the `build` stage is off, and Gitleaks is turned of
 1. Builds the 8.3 gateway image and imports it into k3s ([k3d](https://k3d.io), a pinned binary checked against its digest), with `image_pull_policy = "Never"`.
 2. Installs cert-manager with a private CA `ClusterIssuer` named `cluster-issuer`.
 3. Applies `infra` and `config` as [`cluster/README.md`](../cluster/README.md#deploying-to-k3s) describes, with a generated passphrase, `accept_eula = true` for this throwaway cluster only, the host `ignition.<node IP>.nip.io`, and `SSL_CERT_FILE` for the CA.
-4. Runs [`scripts/e2e-check.sh`](../scripts/e2e-check.sh), retrying each check for up to 5 minutes while the gateway restarts for its API key: both gateways Ready, the active Service on exactly one, `StatusPing` `RUNNING` through the ingress, HTTP answering 301, HTTPS sending `Strict-Transport-Security`, the API refusing a request without a key (its description included), the `demo` connection valid through the API, the Assets named query returning rows, and each backup job completing.
+4. Runs [`scripts/e2e-check.sh`](../scripts/e2e-check.sh), retrying each check for up to 5 minutes while the gateway restarts for its API key: both gateways Ready, the active Service on exactly one, `StatusPing` `RUNNING` through the ingress, HTTP answering 301, HTTPS sending `Strict-Transport-Security`, the API refusing a request without a key (its description included), the `demo` connection valid through the API, the Assets named query returning rows, the metrics exporter reading each gateway's redundancy state and the connection's health, and each backup job completing.
 5. Runs [`scripts/perspective_check.py`](../scripts/perspective_check.py): every page in the project's `page-config` opened in Chromium through the ingress, which must connect, render components and show no quality overlay (Perspective's mark for a failed binding). A screenshot of each page is kept as the `perspective-*` artifact for 7 days.
 6. Runs [`scripts/restore-drill.sh`](../scripts/restore-drill.sh): the newest gateway backup, which step 4 had the CronJob take, restored into a fresh gateway from the same image on the runner. It must reach `RUNNING` and bring back every resource in the live gateway's `core` configuration. The backup holds secrets, so it isn't kept.
 

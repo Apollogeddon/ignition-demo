@@ -69,6 +69,14 @@ This template is one way to run Ignition as code. Each practice below says what 
 | License with a leased key, from code | A pod replaced on an upgrade doesn't use up an activation, and the key is never in a file | the `gateway` module's `license_key` and `activation_token` ([Licensing](../licensing/)) |
 | Make installs and upgrades atomic | A failed upgrade rolls back instead of leaving half a release | the `gateway` module's Helm release |
 
+## Operations
+
+| Practice | Why | Here |
+| --- | --- | --- |
+| Monitor the gateway from its own API | A stock gateway has no Prometheus endpoint, but its API reports redundancy, health and load | the `gateway` module's `metrics`: a json_exporter ([Metrics](../../components/cluster/#metrics)) |
+| Alert on what an operator acts on, and test the alerts | A rule that never fires, or fires on a healthy pair, is worse than none | `metrics/alerts.yaml`, tested by promtool in CI |
+| Check the monitoring in every deploy | An exporter that can't read the gateway looks like a quiet system | the e2e check that the exporter reads each gateway |
+
 ## Change control
 
 | Practice | Why | Here |
