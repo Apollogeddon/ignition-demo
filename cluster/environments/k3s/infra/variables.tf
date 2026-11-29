@@ -83,6 +83,17 @@ variable "ingress_annotations" {
   default     = {}
 }
 
+variable "hsts_max_age" {
+  description = "Seconds a browser keeps to HTTPS for the hostname after a visit (Strict-Transport-Security), added by a Traefik Middleware on the gateway's Ingress; 0 for none"
+  type        = number
+  default     = 31536000
+
+  validation {
+    condition     = var.hsts_max_age >= 0 && floor(var.hsts_max_age) == var.hsts_max_age
+    error_message = "hsts_max_age is a whole number of seconds, 0 or more."
+  }
+}
+
 variable "http_redirect" {
   description = "Redirect plain HTTP to HTTPS, with a Traefik Middleware and an Ingress on the web entrypoint; false leaves port 80 unrouted"
   type        = bool

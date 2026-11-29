@@ -6,6 +6,17 @@ locals {
   # the image tag starts with its Ignition version (8.3.10-2.0.1, 8.1-dev), which
   # image_tag's validation ensures
   ignition_version = regex("^8\\.[13]", var.image_tag)
+
+  ingress_annotations = merge({
+    "cert-manager.io/cluster-issuer" = var.issuer_name
+    # HTTPS only: Traefik serves an Ingress on every entrypoint unless told
+    # otherwise, so plain HTTP would reach the gateway (and its logins) too
+    "traefik.ingress.kubernetes.io/router.entrypoints" = "websecure"
+    "traefik.ingress.kubernetes.io/router.tls"         = "true"
+    }, var.hsts_max_age == 0 ? {} : {
+    # Strict-Transport-Security, as TLS ends here and the gateway never sends it
+    "traefik.ingress.kubernetes.io/router.middlewares" = "${module.platform.namespace}-${kubernetes_manifest.security_headers[0].manifest.metadata.name}@kubernetescrd"
+  }, var.ingress_annotations)
 }
 
 # 8.1: the password of the demo users the seed creates
@@ -61,17 +72,32 @@ module "gateway" {
   backup = { storage_class = var.storage_class }
   issuer = { name = var.issuer_name }
   ingress = {
-    host       = var.hostname
-    class_name = "traefik"
-    namespace  = "kube-system"
-    tls_secret = "ignition-ingress-tls"
-    annotations = merge({
-      "cert-manager.io/cluster-issuer" = var.issuer_name
-      # HTTPS only: Traefik serves an Ingress on every entrypoint unless told
-      # otherwise, so plain HTTP would reach the gateway (and its logins) too
-      "traefik.ingress.kubernetes.io/router.entrypoints" = "websecure"
-      "traefik.ingress.kubernetes.io/router.tls"         = "true"
-    }, var.ingress_annotations)
+    host        = var.hostname
+    class_name  = "traefik"
+    namespace   = "kube-system"
+    tls_secret  = "ignition-ingress-tls"
+    annotations = local.ingress_annotations
+  }
+}
+
+# The headers the gateway can't send for itself behind a TLS-terminating ingress: a browser
+# that has visited over HTTPS keeps to HTTPS for hsts_max_age seconds, so a later plain-HTTP
+# link can't be intercepted before the redirect
+resource "kubernetes_manifest" "security_headers" {
+  count = var.hsts_max_age == 0 ? 0 : 1
+  manifest = {
+    apiVersion = "traefik.io/v1alpha1"
+    kind       = "Middleware"
+    metadata = {
+      name      = "${local.gateway_name}-security-headers"
+      namespace = module.platform.namespace
+    }
+    spec = {
+      headers = {
+        stsSeconds           = var.hsts_max_age
+        stsIncludeSubdomains = false
+      }
+    }
   }
 }
 

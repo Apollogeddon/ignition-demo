@@ -131,6 +131,7 @@ Each optional block is off unless set; `{}` takes its defaults. The k3s `config`
 | `infra` | `hostname` | required | Host name for the web UI, through Traefik |
 | `infra` | `ingress_annotations` | `{}` | Merged over the Ingress's own |
 | `infra` | `http_redirect` | `true` | Redirect HTTP to HTTPS; `false` leaves port 80 unrouted |
+| `infra` | `hsts_max_age` | `31536000` (a year) | `Strict-Transport-Security` from a Traefik Middleware on the Ingress, as TLS ends there; `0` for none |
 | `infra` | `issuer_name` | `cluster-issuer` | cert-manager ClusterIssuer |
 | `infra` | `redundancy` | `true` | Master/Backup pair |
 | `infra` | `admin_password`, `license_key`, `activation_token` | generated, none, none | Admin password and licensing (sensitive) |

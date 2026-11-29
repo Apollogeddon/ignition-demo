@@ -12,7 +12,7 @@ This template is one way to run Ignition as code. Each practice below says what 
 2. **One owner per setting.** Each setting has exactly one place that manages it: the image, the Helm chart or OpenTofu ([Architecture](../architecture/#who-owns-what)). Two owners means one silently overwrites the other.
 3. **Immutable releases.** What runs is a versioned artifact. Changing a gateway means shipping a new one, and rolling back means running the previous one.
 4. **Checks before review.** Every change is formatted, linted, type-checked and tested before a person reads it, so review is about intent.
-5. **Safe by default.** No default passwords, no secrets in git, no infrastructure change without a person confirming it.
+5. **Safe by default.** No default passwords, no secrets in git, no infrastructure change without a person confirming it. The [security baseline](../security/) lists every control and what checks it.
 
 ## Projects
 
@@ -62,6 +62,7 @@ This template is one way to run Ignition as code. Each practice below says what 
 | Spread the pair across nodes | One node failing doesn't take both gateways | soft pod anti-affinity |
 | Probe the gateway the way Ignition reports health | Kubernetes restarts what's stuck and waits for what's starting | `/StatusPing` probes, with room for a state transfer |
 | Restrict the network | Only the namespace and the ingress reach the gateway | NetworkPolicies in `platform` and `gateway` |
+| Send HSTS from the ingress | TLS ends there, so the gateway can't; a browser that has visited keeps to HTTPS | the k3s `infra` stage's `hsts_max_age`, checked by e2e |
 | Run under restricted Pod Security | A compromised container has the least it can use | the namespace's `restricted` level, `runAsNonRoot` on every container |
 | Back up the gateway and the database nightly | A bad change or a lost volume is recoverable | the `gateway` and `platform` backup CronJobs |
 | Restore a backup regularly, not only in an outage | A backup that has never been restored isn't known to work | `scripts/restore-drill.sh`, on every e2e run ([Cluster](../../components/cluster/#proving-a-backup-restores)) |
