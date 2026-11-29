@@ -15,7 +15,7 @@ The root workflow, [`.index.yml`](./workflows/.index.yml) (`index`), runs on eve
 | `scripts / lint`, `scripts / test` | `scripts.yml` | On a pull request that changes the scripts, the gateway, the projects or the database, and for a release ([Scripts](#scripts)) |
 | `infra / lint`, `infra / test`, `infra / scan` | `infra.yml` | On a pull request that changes the OpenTofu code or the Dockerfile, and for a release ([Infra](#infra)) |
 | `docker (8.1)`, `docker (8.3)` / `build`, `test`, `push` | `docker.yml` | On a pull request that changes the image, once the library and scripts checks pass; on every push to `main`, which pushes the image ([Gateway image](#gateway-image)) |
-| `e2e (published) / deploy`, `e2e (ignition-helm) / deploy` | `e2e.yml` | On a pull request that changes the cluster code, the gateway, the projects or the database, against the pinned chart; nightly and on a manual run, also against an ignition-helm branch ([E2E](#e2e)) |
+| `e2e (published) / deploy`, `e2e (ignition-helm) / deploy`, `e2e (upgrade) / deploy` | `e2e.yml` | On a pull request that changes the cluster code, the gateway, the projects or the database, against the pinned chart, and as an upgrade from its base when it changes the cluster code or the image; nightly and on a manual run, also against an ignition-helm branch ([E2E](#e2e)) |
 | `deploy / plan`, `deploy / apply` | `deploy.yml` | On a manual run, and on a push to `main` when the `DEPLOY_ON_PUSH` variable is `true` ([Deploy](#deploy)) |
 | `publish / assets` | (this workflow) | When the run creates a release, once its checks and images pass ([Releases](#releases)) |
 | `website / lint`, `scan`, `build`, `check` | forgejs's `website.yml` | Every run but the weekly one ([Documentation site](#documentation-site)) |
@@ -95,6 +95,9 @@ On a failure it prints pods, events, certificates and gateway logs, never Secret
 | --- | --- | --- |
 | `e2e (published)` | the gateway module's `chart_version` | On a pull request that changes `cluster/`, `gateway/`, `projects/`, `database/` or the check scripts; nightly; manual |
 | `e2e (ignition-helm)` | [ignition-helm](https://github.com/apollogeddon/ignition-helm)'s `charts/failover` at `E2E_CHART_REF` (default `main`), through `chart_path` | Nightly; manual |
+| `e2e (upgrade)` | the gateway module's `chart_version` | On a pull request that changes the cluster code or the image: the base commit deployed first, then the pull request applied over it |
+
+`e2e (upgrade)` passes the pull request's base as `upgrade_from`. The pipeline checks that commit out, builds its image, applies its own `infra` and `config` stages and runs its own `e2e-check.sh`. Then the usual steps apply the pull request's stages over the same state, as an upgrade of a running pair, and every check above runs against the upgraded deployment. A fresh deploy hides what only an upgrade meets: a field Kubernetes won't change in place, a renamed resource OpenTofu would replace, a chart upgrade the release refuses.
 
 To test another repository laid out as ignition-helm, call `e2e.yml` with `chart_repository` and `chart_ref`.
 

@@ -214,6 +214,22 @@ jobs:
       chart_repository: ${{ matrix.chart == 'ignition-helm' && 'apollogeddon/ignition-helm' || '' }}
       chart_ref: ${{ vars.E2E_CHART_REF || 'main' }}
 
+  # The same deploy as an upgrade: the pull request's base deployed first, then the pull request applied
+  # over it with the same state. Only where an upgrade can differ from a fresh deploy: the cluster code
+  # and the image.
+  e2e-upgrade:
+    name: e2e (upgrade)
+    needs: [changes]
+    if: >-
+      ${{ !cancelled() && github.event_name == 'pull_request' &&
+      (needs.changes.outputs.tofu == 'true' || needs.changes.outputs.image == 'true') }}
+    uses: ./.github/workflows/e2e.yml
+    permissions:
+      contents: read
+    with:
+      ignition_version: "8.3.10"
+      upgrade_from: ${{ github.event.pull_request.base.sha }}
+
   # The release's files: a published release is immutable, so release-please leaves it a draft, and this
   # attaches the project exports, the images by digest and their checksums, then publishes it. A release
   # whose checks or images failed stays a draft; re-running the failed jobs finishes it.
@@ -340,7 +356,7 @@ jobs:
 
   # Dependabot's pull requests: a review request, and a squash merge once every check above passed
   merge:
-    needs: [changes, commits, library, scripts, infra, docker, e2e, website, website-lint-markdown]
+    needs: [changes, commits, library, scripts, infra, docker, e2e, e2e-upgrade, website, website-lint-markdown]
     if: ${{ !cancelled() && github.event_name == 'pull_request' && github.event.pull_request.user.login == 'dependabot[bot]' }}
     uses: apollogeddon/forgepy/.github/workflows/merge.yml@main
     permissions:

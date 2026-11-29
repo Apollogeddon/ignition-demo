@@ -97,3 +97,4 @@ Each layer catches what the one below can't:
 | --- | --- | --- |
 | Move a release line in one change, everywhere it's named | Nothing is left on the old release by accident | `scripts/check-ignition-versions.sh`, the `/bump-ignition` agent skill |
 | Test both lines on every change | 8.1 and 8.3 share the projects, so a change can break either | the `library (8.1)`/`(8.3)` and `docker (8.1)`/`(8.3)` jobs |
+| Test a change as an upgrade, not only a fresh deploy | Running systems are upgraded; an immutable field or a renamed resource only fails then | `e2e (upgrade)`: the base deployed, then the change applied over it |
