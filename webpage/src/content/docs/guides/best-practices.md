@@ -65,6 +65,7 @@ This template is one way to run Ignition as code. Each practice below says what 
 | Run under restricted Pod Security | A compromised container has the least it can use | the namespace's `restricted` level, `runAsNonRoot` on every container |
 | Back up the gateway and the database nightly | A bad change or a lost volume is recoverable | the `gateway` and `platform` backup CronJobs |
 | Restore a backup regularly, not only in an outage | A backup that has never been restored isn't known to work | `scripts/restore-drill.sh`, on every e2e run ([Cluster](../../components/cluster/#proving-a-backup-restores)) |
+| License with a leased key, from code | A pod replaced on an upgrade doesn't use up an activation, and the key is never in a file | the `gateway` module's `license_key` and `activation_token` ([Licensing](../licensing/)) |
 | Make installs and upgrades atomic | A failed upgrade rolls back instead of leaving half a release | the `gateway` module's Helm release |
 
 ## Change control
