@@ -47,6 +47,7 @@ Ignition 8.1 or 8.3 as code: one repository builds the gateway image, its config
 - **A project script:** Jython 2.7 rules (type comments, `.format()`, `from .code import *` in `__init__.py`, listed in `resource.json`), plus a test in `projects/<project>/tests`.
 - **A workflow:** actionlint, the job table in `.github/WORKFLOWS.md`, and the `changes` filter in `.index.yml` if it adds paths.
 - **Docs:** update the README, and its mirror under `webpage/src/content/docs/`, in the same change.
+- **A significant decision** (a pattern others will follow, something hard to reverse, or an alternative ruled out): a record in `webpage/src/content/docs/decisions/`, from the template in its `overview.md`.
 
 ## Deployment rules
 
