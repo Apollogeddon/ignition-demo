@@ -12,7 +12,7 @@ The root workflow, [`.index.yml`](./workflows/.index.yml) (`index`), runs on eve
 | `commits / lint` | (this workflow) | On a pull request: its title and, unless a bot opened it, each commit, against `commitlint.config.js` |
 | `version / release` | forgepy's `version.yml` | On `main`, except on the weekly schedule ([Releases](#releases)) |
 | `library (8.1)`, `library (8.3)` / `lint`, `scan`, `test` | forgepy's `library.yml` | On a pull request that changes `projects/`, and on `main` when the run creates a release ([Projects](#projects)) |
-| `scripts / lint`, `scripts / test` | `scripts.yml` | On a pull request that changes the scripts, the gateway or the projects, and for a release ([Scripts](#scripts)) |
+| `scripts / lint`, `scripts / test` | `scripts.yml` | On a pull request that changes the scripts, the gateway, the projects or the database, and for a release ([Scripts](#scripts)) |
 | `infra / lint`, `infra / test`, `infra / scan` | `infra.yml` | On a pull request that changes the OpenTofu code or the Dockerfile, and for a release ([Infra](#infra)) |
 | `docker (8.1)`, `docker (8.3)` / `build`, `test`, `push` | `docker.yml` | On a pull request that changes the image, once the library and scripts checks pass; on every push to `main`, which pushes the image ([Gateway image](#gateway-image)) |
 | `e2e (published) / deploy`, `e2e (ignition-helm) / deploy` | `e2e.yml` | On a pull request that changes the cluster code, the gateway, the projects or the database, against the pinned chart; nightly and on a manual run, also against an ignition-helm branch ([E2E](#e2e)) |
@@ -53,6 +53,7 @@ There's nothing to build, so the `build` stage is off, and Gitleaks is turned of
 `scripts / test`:
 
 - **Sanitiser tests**: unit tests for the resource sanitiser.
+- **Named queries**: `database/tests` checks each named query's SQL uses exactly the parameters its `resource.json` declares, then runs it, with sample values, in a PostgreSQL service built from `database/init`, inside a transaction it rolls back. A query the schema or the seed rejects fails here, not in a gateway.
 - **Ignition version check tests**: tests `scripts/check-ignition-versions.sh` itself.
 - **E2E check tests**: tests `scripts/e2e-check.sh`, the e2e pipeline's checks, against stubbed `kubectl` and `curl`.
 - **Asset installer tests**: tests the gateway image's asset installer.

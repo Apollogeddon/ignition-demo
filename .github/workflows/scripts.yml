@@ -1,7 +1,7 @@
 name: scripts
 
 # The repository's tooling and the project resources: shellcheck and the consistency checks, then the
-# tests of the scripts the image and the repository use.
+# tests of the scripts the image and the repository use, and the named queries against the schema.
 on:
   workflow_call:
 
@@ -45,6 +45,16 @@ jobs:
     timeout-minutes: 10
     permissions:
       contents: read
+    # the named query tests run against the real schema: the version the platform module deploys
+    services:
+      postgres:
+        image: docker.io/library/postgres:17.12
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
     steps:
       - name: Check out
         uses: actions/checkout@v7
@@ -54,6 +64,17 @@ jobs:
         uses: astral-sh/setup-uv@v7
       - name: Test the sanitiser
         run: uv run --no-project --with pytest pytest -q scripts/tests
+      # database/init as PostgreSQL's entrypoint runs it, then each named query in a rolled-back transaction
+      - name: Test the named queries against the schema
+        env:
+          PGPASSWORD: postgres
+          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/postgres
+          REQUIRE_DATABASE: "1"
+        run: |
+          for file in database/init/*.sql; do
+            psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -q -f "$file"
+          done
+          uv run --no-project --with pytest --with 'psycopg[binary]==3.3.3' pytest -q database/tests
       - name: Test the Ignition version check
         run: bash scripts/tests/check-ignition-versions_test.sh
       - name: Test the e2e checks

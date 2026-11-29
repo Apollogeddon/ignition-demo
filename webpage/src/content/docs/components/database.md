@@ -58,3 +58,21 @@ An asset's `kind` (`pump`, `blower`, `mixer`, `level`) matches one of the equipm
 The gateway reaches the database through the `demo` connection, which the `resources` OpenTofu module creates on 8.3 and the seed (`gateway/seed/seed.json`) creates on 8.1. The `project` project's named queries use that connection, and its `recordEvent` gateway message handler writes operator notes and acknowledgements to `asset_event` (see [Projects](../projects/#the-demo-application)).
 
 > **Note:** the init scripts only run when the database volume is first created, so an existing database keeps its old tables and rows. To reload them locally, reset the develop stack with `docker compose -f develop/docker-compose.yml down -v`.
+
+## Tests
+
+`database/tests/test_named_queries.py` checks every named query in `projects/` against this schema:
+
+- **Parameters:** the SQL uses exactly the parameters its `resource.json` declares, no more and no fewer.
+- **The query runs:** with a sample value for each parameter, against a database built from `init/`, inside a transaction that is rolled back. Every `Query` must return rows from the seed data.
+
+A column renamed in the schema, or a parameter added in the Designer but not the SQL, fails here instead of in a gateway. CI's `scripts / test` runs it against a PostgreSQL service. Locally:
+
+```sh
+docker run -d --name nq -e POSTGRES_PASSWORD=postgres -p 5432:5432 \
+  -v "$PWD/database/init:/docker-entrypoint-initdb.d:ro" docker.io/library/postgres:17
+DATABASE_URL=postgresql://postgres:postgres@localhost:5432/postgres \
+  uv run --no-project --with pytest --with 'psycopg[binary]' pytest -q database/tests
+```
+
+Without `DATABASE_URL`, only the parameter checks run.

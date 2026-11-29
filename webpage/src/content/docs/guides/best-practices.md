@@ -84,6 +84,7 @@ Each layer catches what the one below can't:
 | Layer | Catches | Here |
 | --- | --- | --- |
 | Unit tests | Script logic, against mocked `system.*` | `projects/*/tests`, `scripts/tests`, `gateway/tests` |
+| Named query tests | SQL the schema or the seed rejects, and parameters the SQL and `resource.json` disagree on | `database/tests`, against PostgreSQL |
 | Module tests | OpenTofu logic, against mock providers | `cluster/modules/*/tests/*.tftest.hcl` |
 | Image smoke test | A gateway that won't start, or loads its projects wrongly | `gateway/tests/smoke.sh` |
 | End to end | Everything together on a real cluster: routing, the database, history, backups | the `e2e` pipeline and `scripts/e2e-check.sh` |

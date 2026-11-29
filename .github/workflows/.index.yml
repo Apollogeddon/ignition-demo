@@ -49,7 +49,7 @@ jobs:
           BASE: ${{ github.event.pull_request.base.sha }}
           WORKFLOW: '^\.github/workflows/'
           PROJECTS: '^projects/'
-          RESOURCES: '^(scripts/|gateway/|projects/|cluster/|develop/|webpage/|.*\.sh$|\.shellcheckrc$)'
+          RESOURCES: '^(scripts/|gateway/|projects/|database/|cluster/|develop/|webpage/|.*\.sh$|\.shellcheckrc$)'
           TOFU: '^(cluster/|develop/|gateway/Dockerfile$|\.trivyignore$)'
           IMAGE: '^(gateway/|projects/(library|project)/src/)'
           E2E: '^(cluster/|gateway/|projects/|database/|scripts/e2e-check\.sh$)'
