@@ -9,12 +9,13 @@ The root workflow, [`.index.yml`](./workflows/.index.yml) (`index`), runs on eve
 | Job | Pipeline | Runs |
 | --- | --- | --- |
 | `changes` | (this workflow) | Always: on a pull request, works out which checks the change needs. Each check runs only when its own files, or a workflow, changed |
+| `commits / lint` | (this workflow) | On a pull request: its title and, unless a bot opened it, each commit, against `commitlint.config.js` |
 | `version / release` | forgepy's `version.yml` | On `main`, except on the weekly schedule ([Releases](#releases)) |
 | `library (8.1)`, `library (8.3)` / `lint`, `scan`, `test` | forgepy's `library.yml` | On a pull request that changes `projects/`, and on `main` when the run creates a release ([Projects](#projects)) |
-| `scripts / lint`, `scripts / test` | `scripts.yml` | On a pull request that changes the scripts, the gateway or the projects, and for a release ([Scripts](#scripts)) |
+| `scripts / lint`, `scripts / test` | `scripts.yml` | On a pull request that changes the scripts, the gateway, the projects or the database, and for a release ([Scripts](#scripts)) |
 | `infra / lint`, `infra / test`, `infra / scan` | `infra.yml` | On a pull request that changes the OpenTofu code or the Dockerfile, and for a release ([Infra](#infra)) |
 | `docker (8.1)`, `docker (8.3)` / `build`, `test`, `push` | `docker.yml` | On a pull request that changes the image, once the library and scripts checks pass; on every push to `main`, which pushes the image ([Gateway image](#gateway-image)) |
-| `e2e (published) / deploy`, `e2e (ignition-helm) / deploy` | `e2e.yml` | On a pull request that changes the cluster code, the gateway, the projects or the database, against the pinned chart; nightly and on a manual run, also against an ignition-helm branch ([E2E](#e2e)) |
+| `e2e (published) / deploy`, `e2e (ignition-helm) / deploy`, `e2e (upgrade) / deploy` | `e2e.yml` | On a pull request that changes the cluster code, the gateway, the projects or the database, against the pinned chart, and as an upgrade from its base when it changes the cluster code or the image; nightly and on a manual run, also against an ignition-helm branch ([E2E](#e2e)) |
 | `deploy / plan`, `deploy / apply` | `deploy.yml` | On a manual run, and on a push to `main` when the `DEPLOY_ON_PUSH` variable is `true` ([Deploy](#deploy)) |
 | `publish / assets` | (this workflow) | When the run creates a release, once its checks and images pass ([Releases](#releases)) |
 | `website / lint`, `scan`, `build`, `check` | forgejs's `website.yml` | Every run but the weekly one ([Documentation site](#documentation-site)) |
@@ -52,8 +53,10 @@ There's nothing to build, so the `build` stage is off, and Gitleaks is turned of
 `scripts / test`:
 
 - **Sanitiser tests**: unit tests for the resource sanitiser.
+- **Named queries**: `database/tests` checks each named query's SQL uses exactly the parameters its `resource.json` declares, then runs it, with sample values, in a PostgreSQL service built from `database/init`, inside a transaction it rolls back. A query the schema or the seed rejects fails here, not in a gateway.
 - **Ignition version check tests**: tests `scripts/check-ignition-versions.sh` itself.
 - **E2E check tests**: tests `scripts/e2e-check.sh`, the e2e pipeline's checks, against stubbed `kubectl` and `curl`.
+- **Restore drill tests**: tests `scripts/restore-drill.sh` against stubbed `kubectl` and `docker`: a complete restore passes, and a missing resource, no backup, a short copy or a gateway that doesn't restore each fail.
 - **Asset installer tests**: tests the gateway image's asset installer.
 - **API key bootstrap tests**: tests the script that installs the 8.3 API key.
 - **Trial keepalive tests**: tests that the 8.1 sign-in sends any admin password as valid JSON, and that failing resets back off.
@@ -70,6 +73,7 @@ There's nothing to build, so the `build` stage is off, and Gitleaks is turned of
 `infra / test`:
 
 - **tofu test**: runs the modules' and the k3s `infra` stage's tests against mock providers: the variables' validations, the plan-time checks, and the rendered chart values, Secret, backup jobs and ingress. The Ignition provider's schema comes from its network mirror, as in `lint`.
+- **Alert rules**: `promtool check rules` and `promtool test rules` on the gateway module's `metrics/alerts.yaml` and `alerts_test.yaml`, in Prometheus's own image: each alert fires when it should, and a healthy pair fires none.
 
 `infra / scan`:
 
@@ -82,14 +86,19 @@ There's nothing to build, so the `build` stage is off, and Gitleaks is turned of
 1. Builds the 8.3 gateway image and imports it into k3s ([k3d](https://k3d.io), a pinned binary checked against its digest), with `image_pull_policy = "Never"`.
 2. Installs cert-manager with a private CA `ClusterIssuer` named `cluster-issuer`.
 3. Applies `infra` and `config` as [`cluster/README.md`](../cluster/README.md#deploying-to-k3s) describes, with a generated passphrase, `accept_eula = true` for this throwaway cluster only, the host `ignition.<node IP>.nip.io`, and `SSL_CERT_FILE` for the CA.
-4. Runs [`scripts/e2e-check.sh`](../scripts/e2e-check.sh), retrying each check for up to 5 minutes while the gateway restarts for its API key: both gateways Ready, the active Service on exactly one, `StatusPing` `RUNNING` through the ingress, HTTP answering 301, the `demo` connection valid through the API, the Assets named query returning rows, and each backup job completing.
+4. Runs [`scripts/e2e-check.sh`](../scripts/e2e-check.sh), retrying each check for up to 5 minutes while the gateway restarts for its API key: both gateways Ready, the active Service on exactly one, `StatusPing` `RUNNING` through the ingress, HTTP answering 301, HTTPS sending `Strict-Transport-Security`, the API refusing a request without a key (its description included), the `demo` connection valid through the API, the Assets named query returning rows, the metrics exporter reading each gateway's redundancy state and the connection's health, and each backup job completing.
+5. Runs [`scripts/perspective_check.py`](../scripts/perspective_check.py): every page in the project's `page-config` opened in Chromium through the ingress, which must connect, render components and show no quality overlay (Perspective's mark for a failed binding). A screenshot of each page is kept as the `perspective-*` artifact for 7 days.
+6. Runs [`scripts/restore-drill.sh`](../scripts/restore-drill.sh): the newest gateway backup, which step 4 had the CronJob take, restored into a fresh gateway from the same image on the runner. It must reach `RUNNING` and bring back every resource in the live gateway's `core` configuration. The backup holds secrets, so it isn't kept.
 
 On a failure it prints pods, events, certificates and gateway logs, never Secrets.
 
 | Job | Chart | Runs |
 | --- | --- | --- |
-| `e2e (published)` | the gateway module's `chart_version` | On a pull request that changes `cluster/`, `gateway/`, `projects/`, `database/` or the check script; nightly; manual |
+| `e2e (published)` | the gateway module's `chart_version` | On a pull request that changes `cluster/`, `gateway/`, `projects/`, `database/` or the check scripts; nightly; manual |
 | `e2e (ignition-helm)` | [ignition-helm](https://github.com/apollogeddon/ignition-helm)'s `charts/failover` at `E2E_CHART_REF` (default `main`), through `chart_path` | Nightly; manual |
+| `e2e (upgrade)` | the gateway module's `chart_version` | On a pull request that changes the cluster code or the image: the base commit deployed first, then the pull request applied over it |
+
+`e2e (upgrade)` passes the pull request's base as `upgrade_from`. The pipeline checks that commit out, builds its image, applies its own `infra` and `config` stages and runs its own `e2e-check.sh`. Then the usual steps apply the pull request's stages over the same state, as an upgrade of a running pair, and every check above runs against the upgraded deployment. A fresh deploy hides what only an upgrade meets: a field Kubernetes won't change in place, a renamed resource OpenTofu would replace, a chart upgrade the release refuses.
 
 To test another repository laid out as ignition-helm, call `e2e.yml` with `chart_repository` and `chart_ref`.
 

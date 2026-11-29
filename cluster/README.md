@@ -94,6 +94,7 @@ On 8.3 the gateway takes its API key over HTTPS or the ingress's TLS only. The k
 | `ingress` | none | `host`, `namespace` (the controller's, required), `class_name`, `tls_secret`, `annotations` |
 | `persistence` | `3Gi`, cluster default | Data volumes' `size`, `storage_class`; fixed after the first apply |
 | `backup` | `47 2 * * *`, 7 days, `5Gi`, the ingress URL | Nightly `.gwbk` (8.3), as `db_backup` plus `url`, `image` |
+| `metrics` | none | Prometheus metrics (8.3): a json_exporter reading the gateway's API, plus the operator's ServiceMonitor and PrometheusRule with `service_monitor` and `prometheus_rule` ([Metrics](#metrics)) |
 | `memory_mb` | `1024` | JVM max heap; the container limit is twice this |
 | `values` | `{}` | Extra chart values, merged last |
 | `ignition_version` | `8.3` | `8.3` gets an API key, `8.1` a seed environment |
@@ -128,6 +129,8 @@ Each optional block is off unless set; `{}` takes its defaults. The k3s `config`
 | `infra` | `hostname` | required | Host name for the web UI, through Traefik |
 | `infra` | `ingress_annotations` | `{}` | Merged over the Ingress's own |
 | `infra` | `http_redirect` | `true` | Redirect HTTP to HTTPS; `false` leaves port 80 unrouted |
+| `infra` | `hsts_max_age` | `31536000` (a year) | `Strict-Transport-Security` from a Traefik Middleware on the Ingress, as TLS ends there; `0` for none |
+| `infra` | `metrics` | `{}` (on) | The gateway module's `metrics`; `null` for none. The `metrics` output has a Prometheus `scrape_config` |
 | `infra` | `issuer_name` | `cluster-issuer` | cert-manager ClusterIssuer |
 | `infra` | `redundancy` | `true` | Master/Backup pair |
 | `infra` | `admin_password`, `license_key`, `activation_token` | generated, none, none | Admin password and licensing (sensitive) |
@@ -235,6 +238,14 @@ After the apply:
 
 Copy the claims off the cluster too (Velero, or `kubectl cp`).
 
+`scripts/restore-drill.sh` proves a gateway backup restores: it copies the newest `.gwbk` off `ignition-backup`, restores it into a fresh gateway from the same image with Ignition's `-r`, and checks every resource in the running gateway's `core` configuration came back. The e2e pipeline runs it on every deploy. To run it against your own environment, from somewhere `kubectl` and Docker both reach:
+
+```sh
+IMAGE=<the deployed gateway image> scripts/restore-drill.sh
+```
+
+The backup holds the gateway's secrets; the drill keeps it in a temporary folder and deletes it when it finishes.
+
 #### A failed install
 
 A pair's first install takes about 5 minutes; the module waits up to `timeout` (15 minutes). With `atomic` (default) a failed install is uninstalled, so the next apply retries, and a failed upgrade rolls back. To keep a failing install's pods to debug, apply with `-var gateway_atomic=false`, then `kubectl -n ignition get pods,events`, `kubectl -n ignition logs ignition-1 --all-containers` and `helm -n ignition status ignition`.
@@ -292,6 +303,28 @@ export SSL_CERT_FILE="$PWD/ca-bundle.pem"
 ### From CI
 
 A manual run of `index` plans both stages and applies them once reviewers approve ([`.github/WORKFLOWS.md`](../.github/WORKFLOWS.md#deploy)).
+
+## Metrics
+
+A stock gateway has no Prometheus endpoint, but its REST API has what monitoring needs. With `metrics` set (the k3s environment's default), the `gateway` module runs Prometheus's [json_exporter](https://github.com/prometheus-community/json_exporter) beside the gateways. It reads each gateway's API with the module's key, through the chart's `<name>-primary` and `<name>-backup` headless Services, and publishes:
+
+| Metric | From | What it says |
+| --- | --- | --- |
+| `ignition_redundancy_info{role, activity, project_state}` | `/overview` | Master or Backup, Active or Cold, and whether its projects are in sync |
+| `ignition_redundancy_peer_info{level, project_state}` | `/overview` | The peer, as this gateway sees it |
+| `ignition_cpu_percent`, `ignition_heap_used_bytes`, `ignition_heap_max_bytes` | `/systemPerformance/currentGauges` | CPU and JVM heap |
+| `ignition_problems` | `/overview/problems` | Problems the gateway's overview lists |
+| `ignition_database_connection_{healthy,active,max,queries_total}{connection}` | the database connections | Each connection's health, pool use and queries |
+| `ignition_module_info{module, state, on_startup, license}` | `/modules/healthy` | Each module's state and license |
+
+Prometheus probes the exporter once per gateway and API path (`/probe?module=<name>&target=<url>`), and every probe carries `gateway` (`primary`, `backup`) and `api` labels:
+
+- **With the Prometheus operator,** set `service_monitor = true` for a ServiceMonitor with every probe, and `prometheus_rule = true` for the alert rules in `modules/gateway/metrics/alerts.yaml`. Their CRDs must be installed before a plan; `service_monitor_labels` adds the labels your Prometheus selects on.
+- **Without it,** add the `metrics` output's `scrape_config` to Prometheus's `scrape_configs`, and `alerts.yaml` to its `rule_files`.
+
+The alerts: a gateway the exporter can't read, no gateway Active, both Active, a Backup out of sync, a faulted database connection, problems on the overview, a module that should run but doesn't, a heap over 90 %, and modules on a trial. `promtool` checks them and runs their tests (`alerts_test.yaml`) in CI's `infra / test`.
+
+The exporter reaches each gateway over in-cluster HTTP and presents the key as the ingress does (`X-Forwarded-Proto: https`), as the gateway's NetworkPolicy keeps its HTTP port to the namespace and the ingress controller. Its configuration, which holds the key, is a Secret. 8.1 has no REST API, so `metrics` does nothing there.
 
 ## Tests
 

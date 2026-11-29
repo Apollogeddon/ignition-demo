@@ -49,10 +49,10 @@ jobs:
           BASE: ${{ github.event.pull_request.base.sha }}
           WORKFLOW: '^\.github/workflows/'
           PROJECTS: '^projects/'
-          RESOURCES: '^(scripts/|gateway/|projects/|cluster/|develop/|webpage/|.*\.sh$|\.shellcheckrc$)'
+          RESOURCES: '^(scripts/|gateway/|projects/|database/|cluster/|develop/|webpage/|.*\.sh$|\.shellcheckrc$)'
           TOFU: '^(cluster/|develop/|gateway/Dockerfile$|\.trivyignore$)'
           IMAGE: '^(gateway/|projects/(library|project)/src/)'
-          E2E: '^(cluster/|gateway/|projects/|database/|scripts/e2e-check\.sh$)'
+          E2E: '^(cluster/|gateway/|projects/|database/|scripts/e2e-check\.sh$|scripts/perspective_check\.py$|scripts/restore-drill\.sh$)'
         run: |
           if [ "$EVENT" != pull_request ] || ! git cat-file -e "$BASE^{commit}" 2>/dev/null; then
             for check in projects resources tofu image e2e; do echo "$check=true" >> "$GITHUB_OUTPUT"; done
@@ -65,6 +65,53 @@ jobs:
             if printf '%s\n' "$files" | grep -qE "$pattern|$WORKFLOW"; then value=true; else value=false; fi
             echo "$check=$value" | tee -a "$GITHUB_OUTPUT"
           done
+
+  # A stage of the repository's own: the pull request's title, which a squash merge uses, and each of its
+  # commits, against commitlint.config.js. The lefthook commit-msg hook does the same, but only where it
+  # was installed. A bot's commits carry long links in their bodies, so only its title is checked.
+  commits:
+    name: commits / lint
+    if: ${{ github.event_name == 'pull_request' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      # the title, read at run time
+      pull-requests: read
+      # the root tooling installs @apollogeddon/forgejs from GitHub Packages
+      packages: read
+    steps:
+      - name: Check out
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: webpage/.nvmrc
+          cache: "npm"
+          cache-dependency-path: package-lock.json
+          registry-url: "https://npm.pkg.github.com"
+          scope: "@apollogeddon"
+      - name: Install dependencies
+        run: npm ci --ignore-scripts
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      # the title as it is now, not as the event recorded it: editing a title starts no run, so after a
+      # fix the failed job is re-run, and must read the new one
+      - name: Lint the title
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          NUMBER: ${{ github.event.pull_request.number }}
+        run: gh api "repos/$REPOSITORY/pulls/$NUMBER" --jq .title | npx commitlint --verbose
+      - name: Lint the commits
+        if: ${{ github.event.pull_request.user.type != 'Bot' }}
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: npx commitlint --from "$BASE" --to "$HEAD" --verbose
 
   # release-please, on main: opens or updates the release pull request, asks for its review, and creates
   # the release as a draft when it merges (.github/release.json). A tag created with GITHUB_TOKEN starts no
@@ -172,6 +219,22 @@ jobs:
       ignition_version: "8.3.10"
       chart_repository: ${{ matrix.chart == 'ignition-helm' && 'apollogeddon/ignition-helm' || '' }}
       chart_ref: ${{ vars.E2E_CHART_REF || 'main' }}
+
+  # The same deploy as an upgrade: the pull request's base deployed first, then the pull request applied
+  # over it with the same state. Only where an upgrade can differ from a fresh deploy: the cluster code
+  # and the image.
+  e2e-upgrade:
+    name: e2e (upgrade)
+    needs: [changes]
+    if: >-
+      ${{ !cancelled() && github.event_name == 'pull_request' &&
+      (needs.changes.outputs.tofu == 'true' || needs.changes.outputs.image == 'true') }}
+    uses: ./.github/workflows/e2e.yml
+    permissions:
+      contents: read
+    with:
+      ignition_version: "8.3.10"
+      upgrade_from: ${{ github.event.pull_request.base.sha }}
 
   # The release's files: a published release is immutable, so release-please leaves it a draft, and this
   # attaches the project exports, the images by digest and their checksums, then publishes it. A release
@@ -299,7 +362,7 @@ jobs:
 
   # Dependabot's pull requests: a review request, and a squash merge once every check above passed
   merge:
-    needs: [changes, library, scripts, infra, docker, e2e, website, website-lint-markdown]
+    needs: [changes, commits, library, scripts, infra, docker, e2e, e2e-upgrade, website, website-lint-markdown]
     if: ${{ !cancelled() && github.event_name == 'pull_request' && github.event.pull_request.user.login == 'dependabot[bot]' }}
     uses: apollogeddon/forgepy/.github/workflows/merge.yml@main
     permissions:

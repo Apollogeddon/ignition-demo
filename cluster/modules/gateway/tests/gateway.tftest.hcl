@@ -367,3 +367,97 @@ run "plain_http_when_tls_is_not_required" {
     error_message = "Without TLS required, an ingress without TLS is allowed."
   }
 }
+
+run "no_metrics_by_default" {
+  command = plan
+  assert {
+    condition     = length(kubernetes_deployment_v1.metrics) == 0 && output.metrics == null
+    error_message = "The metrics exporter is deployed without metrics set."
+  }
+}
+
+run "metrics_probe_each_gateway_and_api_path" {
+  command = plan
+  variables {
+    metrics = {}
+  }
+  assert {
+    condition     = length(local.metrics_targets) == 10 && length(distinct([for t in local.metrics_targets : t.target])) == 10
+    error_message = "The exporter should probe five API paths on each gateway of the pair."
+  }
+  assert {
+    condition     = contains([for t in local.metrics_targets : t.target], "http://ignition-backup.ignition.svc:8088/data/api/v1/overview")
+    error_message = "The Backup gateway is not probed through the chart's headless Service."
+  }
+  assert {
+    condition     = yamldecode(kubernetes_secret_v1.metrics[0].data["config.yml"]).modules.overview.headers["X-Forwarded-Proto"] == "https"
+    error_message = "The exporter must present its key as the ingress does, or a gateway requiring TLS refuses it."
+  }
+  assert {
+    condition     = startswith(yamldecode(kubernetes_secret_v1.metrics[0].data["config.yml"]).modules.database.headers["X-Ignition-API-Token"], "iac:")
+    error_message = "The exporter does not use the module's API key."
+  }
+  assert {
+    condition     = kubernetes_deployment_v1.metrics[0].spec[0].template[0].spec[0].container[0].security_context[0].run_as_non_root == true && kubernetes_deployment_v1.metrics[0].spec[0].template[0].spec[0].container[0].security_context[0].read_only_root_filesystem == true
+    error_message = "The exporter must run as non-root with a read-only root, for restricted Pod Security."
+  }
+  assert {
+    condition     = length(kubernetes_manifest.service_monitor) == 0 && length(kubernetes_manifest.prometheus_rule) == 0
+    error_message = "The operator's resources must be opt-in, as their CRDs may be missing."
+  }
+  assert {
+    condition     = length(yamldecode(output.metrics.scrape_config)[0].static_configs) == 10
+    error_message = "The scrape_config output does not list every probe."
+  }
+}
+
+run "metrics_for_one_gateway" {
+  command = plan
+  variables {
+    metrics    = {}
+    redundancy = false
+  }
+  assert {
+    condition     = length(local.metrics_targets) == 5
+    error_message = "A single gateway has five probes."
+  }
+}
+
+run "no_metrics_on_8_1" {
+  command = plan
+  variables {
+    metrics          = {}
+    ignition_version = "8.1"
+    backup           = null
+  }
+  assert {
+    condition     = length(kubernetes_deployment_v1.metrics) == 0
+    error_message = "8.1 has no REST API to read metrics from."
+  }
+}
+
+run "metrics_for_the_prometheus_operator" {
+  command = plan
+  variables {
+    metrics = { service_monitor = true, prometheus_rule = true, service_monitor_labels = { release = "prometheus" } }
+  }
+  assert {
+    condition     = length(kubernetes_manifest.service_monitor[0].manifest.spec.endpoints) == 10 && kubernetes_manifest.service_monitor[0].manifest.metadata.labels.release == "prometheus"
+    error_message = "The ServiceMonitor should have an endpoint per probe, and the labels the operator selects on."
+  }
+  assert {
+    condition     = length(kubernetes_manifest.prometheus_rule[0].manifest.spec.groups[0].rules) == 9
+    error_message = "The PrometheusRule should carry metrics/alerts.yaml's rules."
+  }
+}
+
+run "metrics_outside_the_charts_helper_policy" {
+  command = plan
+  variables {
+    metrics = {}
+  }
+  assert {
+    condition     = kubernetes_deployment_v1.metrics[0].spec[0].template[0].metadata[0].labels["app.kubernetes.io/instance"] != "ignition"
+    error_message = "With the release's instance label, the chart's helpers NetworkPolicy refuses Prometheus's connections to the exporter."
+  }
+}

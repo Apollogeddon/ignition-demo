@@ -20,6 +20,9 @@ echo "kubectl $*" >> "${LOG}/kubectl"
 case "$*" in
   *" get pods "*) printf '%b' "${STUB_PODS}" ;;
   *" get endpointslices "*) printf '%b' "${STUB_ENDPOINTS}" ;;
+  *" exec "*"/probe?module=overview&target="*"-${STUB_UNREADABLE:-none}."*) exit 22 ;;
+  *" exec "*"/probe?module=overview"*) printf '%b' "${STUB_METRICS_OVERVIEW}" ;;
+  *" exec "*"/probe?module=database"*) printf '%b' "${STUB_METRICS_DB}" ;;
   *" exec "*) cat >> "${LOG}/sql"; printf '%s\n' "${STUB_ROWS}"; exit "${STUB_EXEC_RC:-0}" ;;
   *" create job "*) exit "${STUB_CREATE_RC:-0}" ;;
   *" get job "*) printf '%s' "${STUB_JOB}" ;;
@@ -29,11 +32,14 @@ STUB
 cat > "${work}/bin/curl" <<'STUB'
 #!/usr/bin/env bash
 echo "curl $*" >> "${LOG}/curl"
-url=""; prev=""
+url=""; prev=""; dump=false
 for arg in "$@"; do
   if [ "${prev}" = -H ] && [ "${arg#@}" != "${arg}" ]; then cat "${arg#@}" >> "${LOG}/headers"; fi
+  if [ "${arg}" = -D ]; then dump=true; fi
   prev=${arg}; url=${arg}
 done
+# a request for the response headers (-D -) gets STUB_HSTS among them
+if [ "${dump}" = true ]; then printf 'HTTP/2 200\r\n%s\r\n\r\n' "${STUB_HSTS}"; exit 0; fi
 case "${url}" in
   https://*/StatusPing)
     # STUB_PING_CODES answers each call in turn, then repeats its last
@@ -43,6 +49,8 @@ case "${url}" in
     if [ "${code}" = 200 ]; then printf '{"state":"RUNNING"}\n%s' "${code}"; else printf 'Service Unavailable\n%s' "${code}"; fi ;;
   http://*/StatusPing) printf '%s' "${STUB_REDIRECT}" ;;
   */database-connection/*) printf '%s' "${STUB_DB}"; exit "${STUB_DB_RC:-0}" ;;
+  */data/api/v1/overview) printf '%s' "${STUB_ANONYMOUS_API}" ;;
+  */openapi.json) printf '%s' "${STUB_API_DESCRIPTION}" ;;
   *) echo "unexpected curl ${url}" >&2; exit 2 ;;
 esac
 STUB
@@ -53,6 +61,11 @@ healthy=(
   STUB_ENDPOINTS='10.42.0.5=true\n'
   STUB_PING_CODES=200
   STUB_REDIRECT='301 https://ignition.test/StatusPing'
+  STUB_HSTS='Strict-Transport-Security: max-age=31536000'
+  STUB_ANONYMOUS_API=401
+  STUB_API_DESCRIPTION=403
+  STUB_METRICS_OVERVIEW='# TYPE ignition_redundancy_info untyped\nignition_redundancy_info{activity="Active",project_state="Good",role="Master"} 1\n'
+  STUB_METRICS_DB='ignition_database_connection_healthy{connection="demo"} 1\n'
   STUB_DB='{"healthchecks":{"status":{"result":{"healthy":true,"message":"Valid"}}}}'
   STUB_ROWS=6
   STUB_JOB=1/
@@ -72,7 +85,7 @@ passed() { [ "$(cat "${work}/$1.rc")" = 0 ]; }
 failed() { [ "$(cat "${work}/$1.rc")" = 1 ] && grep -q "^FAIL $2" "${work}/$1.out"; }
 
 run healthy
-check "a healthy deployment passes every check" 'passed healthy && [ "$(grep -c "^ok " "${work}/healthy.out")" = 10 ]'
+check "a healthy deployment passes every check" 'passed healthy && [ "$(grep -c "^ok " "${work}/healthy.out")" = 14 ]'
 check "the named query runs as written, counted" 'grep -q "SELECT count(\*) FROM (SELECT id, name" "${work}/healthy/sql" && grep -q "ORDER BY name) AS named_query;" "${work}/healthy/sql"'
 check "the API key is sent as a header" 'grep -qx "X-Ignition-API-Token: iac:s3cret" "${work}/healthy/headers"'
 check "the API key is never on a command line" '! grep -q s3cret "${work}/healthy/curl" "${work}/healthy/kubectl"'
@@ -96,6 +109,26 @@ run no-redirect STUB_REDIRECT='200 '
 check "plain HTTP that isn't redirected fails" 'failed no-redirect "plain HTTP redirects to HTTPS: 200"'
 run wrong-redirect STUB_REDIRECT='302 https://other.test/'
 check "a redirect elsewhere, or not permanent, fails" 'failed wrong-redirect "plain HTTP redirects to HTTPS"'
+run no-hsts STUB_HSTS='X-Frame-Options: SAMEORIGIN'
+check "HTTPS without Strict-Transport-Security fails" 'failed no-hsts "HTTPS sends Strict-Transport-Security: no Strict-Transport-Security header"'
+run zero-hsts STUB_HSTS='Strict-Transport-Security: max-age=0'
+check "a max-age of 0 fails" 'failed zero-hsts "HTTPS sends Strict-Transport-Security"'
+run hsts-off STUB_HSTS= EXPECT_HSTS=false
+check "EXPECT_HSTS=false skips the HSTS check" 'passed hsts-off && ! grep -q "Strict-Transport-Security" "${work}/hsts-off.out"'
+run open-api STUB_ANONYMOUS_API=200
+check "an API that answers without a key fails" 'failed open-api "the API refuses a request without a key: 200"'
+run public-description STUB_API_DESCRIPTION=200
+check "a public API description fails" 'failed public-description "the API.s description isn.t public: 200"'
+check "the anonymous requests send no API key" '[ "$(wc -l < "${work}/healthy/headers")" = 1 ]'
+run metrics-unreadable STUB_UNREADABLE=backup
+check "a gateway the exporter can't read fails, naming it" 'failed metrics-unreadable "the metrics exporter reads each gateway: primary Active backup unreadable"'
+run metrics-db STUB_METRICS_DB='ignition_database_connection_healthy{connection="demo"} 0\n'
+check "an unhealthy connection in the metrics fails" 'failed metrics-db "the metrics exporter reads each gateway: .*demo not healthy"'
+run metrics-empty STUB_METRICS_OVERVIEW='# no metrics\n'
+check "a probe without the redundancy metric fails" 'failed metrics-empty "the metrics exporter reads each gateway: primary no redundancy metric"'
+run metrics-off METRICS=false STUB_METRICS_DB=
+check "METRICS=false skips the exporter check" 'passed metrics-off && ! grep -q "metrics exporter" "${work}/metrics-off.out"'
+check "the exporter probes each gateway through its headless Service" 'grep -q "target=http://ignition-backup.ignition.svc:8088/data/api/v1/overview" "${work}/healthy/kubectl"'
 run faulted STUB_DB='{"healthchecks":{"status":{"result":{"healthy":false,"message":"Faulted"}}}}'
 check "a database connection that isn't valid fails, with the gateway's message" 'failed faulted "the gateway reports the demo database connection valid: Faulted"'
 run refused STUB_DB='' STUB_DB_RC=22

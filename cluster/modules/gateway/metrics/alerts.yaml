@@ -1,0 +1,90 @@
+# Alert rules for the gateway metrics the module's json_exporter publishes (metrics.tf). The module
+# loads them as a PrometheusRule with metrics.prometheus_rule; without the operator, add this file to
+# Prometheus's rule_files. promtool tests them: alerts_test.yaml.
+groups:
+  - name: ignition-gateway
+    rules:
+      - alert: IgnitionGatewayUnreachable
+        # a probe fails when the exporter can't read the gateway's API: the gateway is down, or refuses the
+        # key. Every probe carries gateway and api labels, whatever the job is named.
+        expr: up{gateway!="", api!=""} == 0
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "{{ $labels.gateway }} gateway's API is unreachable"
+          description: "The metrics exporter hasn't read the {{ $labels.gateway }} gateway's {{ $labels.api }} endpoint for 5 minutes."
+
+      - alert: IgnitionNoActiveGateway
+        # absent, not count: count of nothing is nothing rather than 0; this also fires when no gateway reports
+        expr: absent(ignition_redundancy_info{activity="Active"} == 1)
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: No Ignition gateway is Active
+          description: "Neither gateway of the pair reports itself Active, so users and devices have no gateway."
+
+      - alert: IgnitionTwoActiveGateways
+        expr: count(ignition_redundancy_info{activity="Active"} == 1) > 1
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: Both Ignition gateways are Active
+          description: "Master and Backup both report Active: the pair has split, and each may write on its own."
+
+      - alert: IgnitionBackupOutOfSync
+        expr: ignition_redundancy_info{project_state!="Good"} == 1
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "{{ $labels.gateway }} gateway's projects are {{ $labels.project_state }}"
+          description: "The {{ $labels.role }} gateway's project state has been {{ $labels.project_state }} for 10 minutes: it isn't in sync with its peer."
+
+      - alert: IgnitionDatabaseConnectionFaulted
+        expr: ignition_database_connection_healthy == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Database connection {{ $labels.connection }} is faulted"
+          description: "The {{ $labels.gateway }} gateway reports its {{ $labels.connection }} connection unhealthy: queries and history to it fail."
+
+      - alert: IgnitionGatewayProblems
+        expr: ignition_problems > 0
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "{{ $labels.gateway }} gateway reports {{ $value }} problem(s)"
+          description: "The gateway's overview has listed problems for 10 minutes; its web interface's Overview page says what they are."
+
+      - alert: IgnitionModuleNotRunning
+        expr: ignition_module_info{on_startup="enabled", state!="ACTIVE"} == 1
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Module {{ $labels.module }} is {{ $labels.state }}"
+          description: "On the {{ $labels.gateway }} gateway, {{ $labels.module }} is set to start but has been {{ $labels.state }} for 10 minutes."
+
+      - alert: IgnitionHeapHigh
+        expr: ignition_heap_used_bytes / ignition_heap_max_bytes > 0.9
+        for: 15m
+        labels:
+          severity: warning
+        annotations:
+          summary: "{{ $labels.gateway }} gateway's heap is over 90%"
+          description: "The JVM heap has been over 90% of its maximum for 15 minutes: raise memory_mb, or find what holds memory."
+
+      - alert: IgnitionRunningOnTrial
+        # a licensed site's modules report their license; a gateway that fell back to the trial stops after 2 hours
+        expr: count by (gateway) (ignition_module_info{license="Trial"} == 1) > 0
+        for: 30m
+        labels:
+          severity: info
+        annotations:
+          summary: "{{ $labels.gateway }} gateway is running modules on a trial"
+          description: "Trial modules stop after two hours until reset. Expected for a demo; on a licensed site, check its license or lease."

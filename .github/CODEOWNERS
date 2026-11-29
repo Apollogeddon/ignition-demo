@@ -1,3 +1,30 @@
-# Every pull request opened by someone else, Dependabot and release-please included,
-# requests a review from the maintainer, so it shows in their review requests.
-* @Apollogeddon
+# Who reviews what. Every pull request opened by someone else, Dependabot and release-please included,
+# requests a review from the owners of the files it changes, so it shows in their review requests.
+#
+# Each area has its own line, so a team that adopts this repository can hand an area to the people who
+# run it: replace the owner on that line with a user or an @org/team. The last matching line wins.
+
+# Everything without an owner of its own below
+*                        @Apollogeddon
+
+# The gateway image: its Dockerfile, entrypoint, modules and the scripts baked into it
+/gateway/                @Apollogeddon
+
+# The Ignition projects and their Python checks
+/projects/               @Apollogeddon
+
+# The database schema and seed
+/database/               @Apollogeddon
+
+# Infrastructure: the cluster modules, the k3s environment and the develop stack's gateway resources
+/cluster/                @Apollogeddon
+/develop/                @Apollogeddon
+
+# CI and release: the workflows, Dependabot and release-please
+/.github/                @Apollogeddon
+
+# The documentation site
+/webpage/                @Apollogeddon
+
+# The agent harness: its hooks decide what an agent may read, edit and run
+/.claude/                @Apollogeddon

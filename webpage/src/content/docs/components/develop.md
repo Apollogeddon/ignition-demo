@@ -40,7 +40,14 @@ Both publish their ports on 127.0.0.1 only, so the `change-me` passwords in `.en
 
 1. Edit in the Designer, or in an editor: the gateway rescans the project folders every 10 seconds. Changes land in `projects/*/src`.
 2. Run the checks in `projects/`: ruff, basedpyright, `poe compat` and pytest (see [Projects](../projects/#checks)).
-3. Commit. `scripts/setup-git.sh` makes git strip the Designer's noise from `resource.json` files as they are staged (see [Projects](../projects/#the-resource-sanitiser)).
+3. Check the pages render. `scripts/perspective_check.py` opens every page in the project's `page-config` in a browser, and fails on a page that doesn't connect or a binding that shows a quality overlay, Perspective's mark for an expression, tag or query that failed. The e2e pipeline runs it too:
+
+   ```sh
+   uv run --no-project --with playwright==1.65.2 playwright install chromium   # once
+   uv run --no-project --with playwright==1.65.2 scripts/perspective_check.py http://localhost:8088
+   ```
+
+4. Commit. `scripts/setup-git.sh` makes git strip the Designer's noise from `resource.json` files as they are staged (see [Projects](../projects/#the-resource-sanitiser)).
 
 ## Gateway resources
 

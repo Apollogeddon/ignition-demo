@@ -1,6 +1,6 @@
 ---
 name: validate
-description: Run every check CI runs on this repository (OpenTofu fmt/validate/test, the scripts and their tests, the projects' ruff/basedpyright/compat/pytest for 8.1 and 8.3, actionlint, markdownlint) and report pass/fail per area. Use before calling a change done, or when asked to validate, lint or test.
+description: Run every check CI runs on this repository (OpenTofu fmt/validate/test, the scripts and their tests, the projects' ruff/basedpyright/compat/pytest for 8.1 and 8.3, actionlint, markdownlint, the website's Biome, type check and build, and commitlint) and report pass/fail per area. Use before calling a change done, or when asked to validate, lint or test.
 ---
 
 Run from the repository root. Run every area unless the user named some. Never stop at the first failure. End with one table, `area | check | pass/fail/skipped (why)`. Print only the failing output.
@@ -41,6 +41,15 @@ for dir in cluster/modules/platform cluster/modules/gateway cluster/modules/reso
 done
 ```
 
+The gateway module's alert rules, with Prometheus's own promtool (needs Docker; without it, **skipped**):
+
+```sh
+for command in "check rules alerts.yaml" "test rules alerts_test.yaml"; do
+  docker run --rm -v "$PWD/cluster/modules/gateway/metrics:/rules:ro" -w /rules \
+    --entrypoint promtool quay.io/prometheus/prometheus:v3.8.0 $command
+done
+```
+
 - The stages' `.terraform.lock.hcl` are committed: `-lockfile=readonly` keeps `init` from rewriting them. The modules' lock files are git-ignored.
 - `doesn't match any of the checksums previously recorded`: a stale local module lock file. Validate a copy of `cluster/` in `$SCRATCH` without it, or ask before deleting it.
 - **A registry is unreachable** (`registry.opentofu.org` or `apollogeddon.github.io`): without the registry nothing installs, so mark tofu validate/test **skipped (registry unreachable)** and keep `fmt`, which needs no providers. Without the mirror, only `resources`, `k3s/config` and `develop/config` fail. Either way, a filesystem mirror works:
@@ -53,6 +62,8 @@ done
 ```sh
 scripts/check-ignition-versions.sh
 uv run --no-project --with pytest pytest -q -p no:cacheprovider scripts/tests
+# the named queries: the parameter checks always; the database run with DATABASE_URL (database/README.md)
+uv run --no-project --with pytest --with 'psycopg[binary]' pytest -q -p no:cacheprovider database/tests
 for t in scripts/tests/*_test.sh gateway/tests/*_test.sh; do bash "$t" >/dev/null || echo "FAIL $t"; done
 git ls-files -z '*.sh' | xargs -0 shellcheck
 git ls-files -z -- '*resource.json' | xargs -0 uv run --no-project scripts/sanitise.py --check
@@ -81,4 +92,29 @@ uv run --no-sync basedpyright && uv run --no-sync pytest -q
 
 ## 5. docs
 
-`npx markdownlint-cli2 "**/*.{md,mdx}"` (check only; `npm run lint:md` adds `--fix`). Without `node_modules` (`npm ci` needs a GitHub Packages token for `@apollogeddon/forgejs`), run `npx markdownlint-cli2@0.24.1`, the version `package.json` pins. `webpage/` lint and build (`npm run lint`, `type`, `build` there) run only when the site changed.
+`npx markdownlint-cli2 "**/*.{md,mdx}"` (check only; `npm run lint:md` adds `--fix`). Without `node_modules` (`npm ci` needs a GitHub Packages token for `@apollogeddon/forgejs`), run `npx markdownlint-cli2@0.24.2`, the version `package.json` pins.
+
+## 6. website
+
+CI's `website` stages, in `webpage/`. Run them on every validation, not only when the site changed: a shared style or a README mirror breaks pages the change didn't touch.
+
+```sh
+cd webpage
+npx @biomejs/biome ci .
+npm run type
+npm run build
+```
+
+- `npm ci` needs the GitHub Packages token, as above. Without it: **skipped (no token)**, never passed. Don't check a copy with other dependency versions instead: a different Biome reports differently.
+- `biome ci` checks; `npm run lint` rewrites. Fix what it reports with `npm run lint`, then check again.
+- CI also runs axe on every page of the built site, and lychee on its links. Run axe when a style, colour or component changed: serve `dist/` with `npx astro preview`, then check each page in the sitemap in **both** themes (set `data-theme` on `<html>`). Dark-only and light-only contrast failures both happen.
+
+## 7. commits
+
+The branch's commits against `commitlint.config.js`, as CI's `commits / lint` checks them:
+
+```sh
+npx commitlint --from origin/main --to HEAD --verbose
+```
+
+A header is at most 100 characters. If one fails, say which: rewording a pushed commit needs the user's go-ahead.

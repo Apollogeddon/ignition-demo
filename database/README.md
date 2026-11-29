@@ -11,4 +11,19 @@ The demo application's PostgreSQL schema and seed data, shared by every environm
 
 The gateway reaches the database through the `demo` connection, which the `resources` OpenTofu module creates on 8.3 and the seed (`gateway/seed/seed.json`) creates on 8.1. The `project` project's named queries use that connection, and its `recordEvent` gateway message handler writes operator notes and acknowledgements to `asset_event`. Its views chart the 72 hours up to the latest reading, so the seeded data still charts days later.
 
+## Tests
+
+`tests/test_named_queries.py` checks every named query in `projects/` against this schema: that its SQL uses exactly the parameters its `resource.json` declares, and that it runs, with sample values, against a database built from `init/`. Each runs in a transaction that is rolled back. CI's `scripts / test` runs it against a PostgreSQL service; locally:
+
+```sh
+docker run -d --name nq -e POSTGRES_PASSWORD=postgres -p 5432:5432 \
+  -v "$PWD/database/init:/docker-entrypoint-initdb.d:ro" docker.io/library/postgres:17
+DATABASE_URL=postgresql://postgres:postgres@localhost:5432/postgres \
+  uv run --no-project --with pytest --with 'psycopg[binary]' pytest -q database/tests
+```
+
+Without `DATABASE_URL` only the parameter checks run.
+
+## Resetting
+
 The init scripts only run when the database volume is first created, so an existing database keeps its old tables and rows. To reload them locally, reset the develop stack with `docker compose -f develop/docker-compose.yml down -v`.

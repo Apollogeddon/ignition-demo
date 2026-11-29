@@ -42,3 +42,8 @@ output "demo_users_password" {
   value       = random_password.demo_users.result
   sensitive   = true
 }
+
+output "metrics" {
+  description = "The gateway's metrics exporter: its Service, port, probes and a Prometheus scrape_config for them (null without metrics, or on 8.1)"
+  value       = module.gateway.metrics
+}

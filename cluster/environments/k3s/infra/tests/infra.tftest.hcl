@@ -28,6 +28,56 @@ run "redirects_http_to_https" {
   }
 }
 
+run "sends_hsts_from_the_ingress" {
+  command = plan
+  assert {
+    condition     = kubernetes_manifest.security_headers[0].manifest.spec.headers.stsSeconds == 31536000
+    error_message = "The headers Middleware does not send a year's Strict-Transport-Security."
+  }
+  assert {
+    condition     = local.ingress_annotations["traefik.ingress.kubernetes.io/router.middlewares"] == "ignition-ignition-security-headers@kubernetescrd"
+    error_message = "The gateway's Ingress does not apply the headers Middleware."
+  }
+}
+
+run "gateway_metrics_on_by_default" {
+  command = plan
+  assert {
+    condition     = output.metrics.service == "ignition-metrics" && length(output.metrics.targets) == 10
+    error_message = "The k3s environment should deploy the metrics exporter, probing both gateways."
+  }
+}
+
+run "no_metrics_when_off" {
+  command = plan
+  variables {
+    metrics = null
+  }
+  assert {
+    condition     = output.metrics == null
+    error_message = "metrics = null still deploys the exporter."
+  }
+}
+
+run "no_hsts_when_off" {
+  command = plan
+  variables {
+    hsts_max_age = 0
+  }
+  assert {
+    condition     = length(kubernetes_manifest.security_headers) == 0
+    error_message = "hsts_max_age = 0 still creates the headers Middleware."
+  }
+}
+
+run "hsts_is_whole_seconds" {
+  command = plan
+  variables {
+    hsts_max_age = 1.5
+  }
+  expect_failures = [var.hsts_max_age]
+}
+
 run "no_redirect_when_off" {
   command = plan
   variables {

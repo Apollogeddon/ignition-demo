@@ -19,6 +19,8 @@ backend.hcl
 
 # Local stack
 develop/.env
+# a developer's own Compose additions, such as a license (webpage/.../guides/licensing.md)
+develop/*.local.yml
 develop/data/
 
 # Built gateway image context
