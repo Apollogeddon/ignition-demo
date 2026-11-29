@@ -10,11 +10,9 @@
 #     without a key, its description included;
 #   - the gateway API reports the database connection healthy (with the API key
 #     the infra stage generated);
-#   - the Assets page's named query returns rows: its SQL
-#     (projects/project/.../named-query/assets/list/query.sql), run in the
-#     database the connection points at;
-#   - the process timer is logging readings (one in the last 7 minutes: it
-#     logs every 5), and the SQL historian has registered the UDTs' tags;
+#   - the checks of the application itself, from each scripts/e2e-check.d/*.sh
+#     (the Waterworks example's: its Assets query returns rows, its process
+#     timer logs readings, and the historian has registered its tags);
 #   - each backup CronJob's job completes, when run once by hand (it reaches the
 #     gateway through the ingress host from inside the cluster).
 #
@@ -33,7 +31,6 @@
 #   GATEWAYS           how many gateway pods must be Ready (2: a redundant pair)
 #   CONNECTION         the gateway's database connection (demo)
 #   DATABASE_POD       the database pod, whose postgres container runs the query (database-0)
-#   QUERY_FILE         the named query's SQL (the Assets page's)
 #   BACKUP_CRONJOBS    CronJobs to run once and wait for ("ignition-backup database-backup"); empty for none
 #   EXPECT_HSTS        whether HTTPS must send Strict-Transport-Security (true); false where hsts_max_age is 0
 #   METRICS            whether the gateway module's metrics exporter must read each gateway (true)
@@ -48,7 +45,6 @@ RELEASE=${RELEASE:-ignition}
 GATEWAYS=${GATEWAYS:-2}
 CONNECTION=${CONNECTION:-demo}
 DATABASE_POD=${DATABASE_POD:-database-0}
-QUERY_FILE=${QUERY_FILE:-${root}/projects/project/src/ignition/named-query/assets/list/query.sql}
 BACKUP_CRONJOBS=${BACKUP_CRONJOBS-ignition-backup database-backup}
 EXPECT_HSTS=${EXPECT_HSTS:-true}
 METRICS=${METRICS:-true}
@@ -184,18 +180,11 @@ count() {
   [[ "${rows}" =~ ^[0-9]+$ ]] && [ "${rows}" -gt 0 ]
 }
 
+# named_query_rows <file>: the named query's SQL returns rows, run in the database the connection uses
 named_query_rows() {
   local sql
-  sql=$(sed -e 's/;[[:space:]]*$//' "${QUERY_FILE}")
+  sql=$(sed -e 's/;[[:space:]]*$//' "$1")
   count "SELECT count(*) FROM (${sql}) AS named_query;"
-}
-
-live_readings() {
-  count "SELECT count(*) FROM asset_reading WHERE ts > now() - interval '7 minutes';"
-}
-
-historian_tags() {
-  count "SELECT count(*) FROM sqlth_te;"
 }
 
 backup_job() {
@@ -213,9 +202,13 @@ if [ "${EXPECT_HSTS}" = true ]; then check "HTTPS sends Strict-Transport-Securit
 check "the API refuses a request without a key" anonymous_api
 check "the API's description isn't public" anonymous_api_description
 check "the gateway reports the ${CONNECTION} database connection valid" database_connection
-check "the Assets page's named query returns rows" named_query_rows
-check "the process timer logged readings in the last 7 minutes" live_readings
-check "the SQL historian has registered the UDTs' tags" historian_tags
+# The application's own checks: each hook calls check with the helpers above (count, named_query_rows).
+# A project made with `ignite init` has none until it adds its own.
+for hook in "${root}"/scripts/e2e-check.d/*.sh; do
+  [ -e "${hook}" ] || continue
+  # shellcheck source=/dev/null
+  . "${hook}"
+done
 if [ "${METRICS}" = true ]; then check "the metrics exporter reads each gateway" metrics; fi
 for cronjob in ${BACKUP_CRONJOBS}; do
   job="${cronjob}-e2e-$(date +%s)"

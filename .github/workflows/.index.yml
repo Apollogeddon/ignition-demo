@@ -36,12 +36,17 @@ jobs:
       tofu: ${{ steps.diff.outputs.tofu }}
       image: ${{ steps.diff.outputs.image }}
       e2e: ${{ steps.diff.outputs.e2e }}
+      # whether the repository has a documentation site: a project made with `ignite init` starts without one
+      website: ${{ steps.site.outputs.website }}
     steps:
       - name: Check out
         uses: actions/checkout@v7
         with:
           fetch-depth: 0
           persist-credentials: false
+      - name: Find whether there's a documentation site
+        id: site
+        run: if [ -f webpage/package.json ]; then echo "website=true"; else echo "website=false"; fi >> "$GITHUB_OUTPUT"
       - name: Find what changed
         id: diff
         env:
@@ -51,7 +56,7 @@ jobs:
           PROJECTS: '^projects/'
           RESOURCES: '^(scripts/|gateway/|projects/|database/|cluster/|develop/|webpage/|.*\.sh$|\.shellcheckrc$)'
           TOFU: '^(cluster/|develop/|gateway/Dockerfile$|\.trivyignore$)'
-          IMAGE: '^(gateway/|projects/(library|project)/src/)'
+          IMAGE: '^(gateway/|projects/[^/]+/src/)'
           E2E: '^(cluster/|gateway/|projects/|database/|scripts/e2e-check\.sh$|scripts/perspective_check\.py$|scripts/restore-drill\.sh$)'
         run: |
           if [ "$EVENT" != pull_request ] || ! git cat-file -e "$BASE^{commit}" 2>/dev/null; then
@@ -290,7 +295,8 @@ jobs:
   # isn't path filtered), OSV-Scanner, Biome, the type check and the build, then its internal links with
   # lychee and every page in the sitemap against WCAG 2.2 A and AA with axe
   website:
-    if: ${{ github.event_name != 'schedule' }}
+    needs: [changes]
+    if: ${{ github.event_name != 'schedule' && needs.changes.outputs.website == 'true' }}
     uses: apollogeddon/forgejs/.github/workflows/website.yml@main
     permissions:
       contents: read

@@ -8,8 +8,11 @@
 !gateway/api-token.sh
 !gateway/api_token_grant.py
 !gateway/trial-keepalive.sh
+# each project's src (`ignite sync` writes one line per project between these markers)
+# ignite: projects
 !projects/library/src/
 !projects/project/src/
+# ignite: end
 **/__pycache__
 **/*.pyc
 **/.gitkeep

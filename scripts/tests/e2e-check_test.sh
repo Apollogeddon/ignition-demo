@@ -147,6 +147,13 @@ check "BACKUP_CRONJOBS empty runs no backup" 'passed no-backups && ! grep -q "cr
 run no-cronjob STUB_CREATE_RC=1
 check "a missing backup CronJob fails" 'failed no-cronjob "the ignition-backup CronJob.s job could not be created"'
 
+# a project without the example's hooks, as `ignite init` makes one, runs only the built-in checks
+mkdir -p "${work}/bare/scripts"
+cp "${script}" "${work}/bare/scripts/e2e-check.sh"
+rc=0; env PATH="${work}/bin:${PATH}" LOG="${work}/bare" HOST=ignition.test GATEWAY_API_TOKEN=iac:s3cret WAIT_SECONDS=0 INTERVAL=0 \
+  "${healthy[@]}" STUB_ROWS=0 bash "${work}/bare/scripts/e2e-check.sh" > "${work}/bare.out" 2>&1 || rc=$?
+check "without hooks, only the built-in checks run, so an app with no rows still passes" '[ "${rc}" = 0 ] && ! grep -q "named query" "${work}/bare.out" && [ "$(grep -c "^ok " "${work}/bare.out")" = 11 ]'
+
 # the gateway restarts once after installing its API key: a 503 that clears is retried
 run restart STUB_PING_CODES='503 503 200' WAIT_SECONDS=5
 check "a StatusPing that recovers within WAIT_SECONDS passes" 'passed restart && [ "$(cat "${work}/restart/pings")" = 3 ]'
