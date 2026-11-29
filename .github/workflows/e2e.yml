@@ -6,7 +6,8 @@ name: e2e
 # (the kubernetes backend) and a passphrase generated for the run. scripts/e2e-check.sh then checks what
 # a user would: both gateways Ready, the active Service routing to one, StatusPing through the ingress,
 # HTTP redirected to HTTPS, the database connection valid through the gateway API, the Assets page's
-# named query returning rows, and the backup jobs. tofu validate and test can't catch a provider or chart
+# named query returning rows, and the backup jobs; scripts/perspective_check.py opens every Perspective page in
+# a browser. tofu validate and test can't catch a provider or chart
 # that the cluster refuses (Pod Security rejecting the database, a Backup that never syncs): this does.
 #
 # chart_repository deploys an ignition-failover chart from a checkout instead of the pinned chart_version,
@@ -206,6 +207,23 @@ jobs:
           echo "::add-mask::$GATEWAY_API_TOKEN"
           export GATEWAY_API_TOKEN
           scripts/e2e-check.sh
+      # Every page of the Perspective project in a browser, through the ingress: connected, rendered, and no
+      # binding showing a quality overlay. The ingress's TLS is checked above against the CA.
+      - name: Set up uv
+        uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+      - name: Check the Perspective pages
+        run: |
+          uv run --no-project --with playwright==1.65.2 playwright install --with-deps chromium
+          uv run --no-project --with playwright==1.65.2 scripts/perspective_check.py "https://$HOST" \
+            --ignore-https-errors --screenshots "$RUNNER_TEMP/perspective"
+      - name: Keep the page screenshots
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: perspective-${{ inputs.ignition_version }}-${{ inputs.chart_repository != '' && 'chart' || 'published' }}
+          path: ${{ runner.temp }}/perspective
+          if-no-files-found: ignore
+          retention-days: 7
       # what went wrong, without the Secrets: the release, its pods, their events and logs
       - name: Show the cluster's state
         if: failure()

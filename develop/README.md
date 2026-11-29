@@ -17,7 +17,14 @@ docker compose -f develop/docker-compose.yml up -d --build
 
 1. Edit in the Designer (or in an editor: the gateway rescans the project folders every 10 seconds). Changes land in `projects/*/src`.
 2. Run the checks in `projects/` (see [`projects/README.md`](../projects/README.md)): ruff, basedpyright, `poe compat` and pytest.
-3. Commit. `scripts/setup-git.sh` makes git strip the Designer's noise from `resource.json` files as they are staged.
+3. Check the pages render: `scripts/perspective_check.py` opens every Perspective page in a browser and fails on any binding that shows a quality overlay, as the e2e pipeline does:
+
+   ```sh
+   uv run --no-project --with playwright==1.65.2 playwright install chromium   # once
+   uv run --no-project --with playwright==1.65.2 scripts/perspective_check.py http://localhost:8088
+   ```
+
+4. Commit. `scripts/setup-git.sh` makes git strip the Designer's noise from `resource.json` files as they are staged.
 
 ## Gateway configuration
 

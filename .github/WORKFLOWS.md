@@ -85,12 +85,13 @@ There's nothing to build, so the `build` stage is off, and Gitleaks is turned of
 2. Installs cert-manager with a private CA `ClusterIssuer` named `cluster-issuer`.
 3. Applies `infra` and `config` as [`cluster/README.md`](../cluster/README.md#deploying-to-k3s) describes, with a generated passphrase, `accept_eula = true` for this throwaway cluster only, the host `ignition.<node IP>.nip.io`, and `SSL_CERT_FILE` for the CA.
 4. Runs [`scripts/e2e-check.sh`](../scripts/e2e-check.sh), retrying each check for up to 5 minutes while the gateway restarts for its API key: both gateways Ready, the active Service on exactly one, `StatusPing` `RUNNING` through the ingress, HTTP answering 301, the `demo` connection valid through the API, the Assets named query returning rows, and each backup job completing.
+5. Runs [`scripts/perspective_check.py`](../scripts/perspective_check.py): every page in the project's `page-config` opened in Chromium through the ingress, which must connect, render components and show no quality overlay (Perspective's mark for a failed binding). A screenshot of each page is kept as the `perspective-*` artifact for 7 days.
 
 On a failure it prints pods, events, certificates and gateway logs, never Secrets.
 
 | Job | Chart | Runs |
 | --- | --- | --- |
-| `e2e (published)` | the gateway module's `chart_version` | On a pull request that changes `cluster/`, `gateway/`, `projects/`, `database/` or the check script; nightly; manual |
+| `e2e (published)` | the gateway module's `chart_version` | On a pull request that changes `cluster/`, `gateway/`, `projects/`, `database/` or the check scripts; nightly; manual |
 | `e2e (ignition-helm)` | [ignition-helm](https://github.com/apollogeddon/ignition-helm)'s `charts/failover` at `E2E_CHART_REF` (default `main`), through `chart_path` | Nightly; manual |
 
 To test another repository laid out as ignition-helm, call `e2e.yml` with `chart_repository` and `chart_ref`.
