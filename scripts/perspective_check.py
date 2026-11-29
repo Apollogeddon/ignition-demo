@@ -4,7 +4,8 @@
 
 The pages are the project's own: page-config/config.json in projects/<project>/src. For each, it checks:
 
-- the client connects to the gateway (Perspective's connection-lost banner stays inactive);
+- the client connects to the gateway: its view renders, and Perspective's connection-lost banner is
+  absent (8.3) or inactive (8.1);
 - the page's view renders components;
 - no component shows a quality overlay, which is how Perspective marks a binding that failed: an expression
   that doesn't evaluate, a tag that doesn't exist, a named query that errors;
@@ -46,7 +47,8 @@ PAGE_STATE = """() => {
     };
   });
   return {
-    connected: !!banner && banner.classList.contains('banner-inactive'),
+    // 8.1 keeps the banner in the page, marked inactive while connected; 8.3 adds it only when the connection drops
+    connected: !banner || banner.classList.contains('banner-inactive'),
     components: components.length,
     bad,
     title: document.title,
