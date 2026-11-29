@@ -113,7 +113,7 @@ Gateway scripts run on Jython 2.7, while the tooling runs them under Python with
   	# type: (...) -> List[Dict[str, Any]]
   ```
 
-- **Imports and logging.** Import gateway functions directly (`from system.db import execQuery`) and name loggers `demo.<project>.<module>`. Log routine progress at DEBUG and keep INFO for events worth noticing.
+- **Imports and logging.** Import gateway functions directly (`from system.db import execQuery`) and name loggers `<system>.<project>.<module>`. Log routine progress at DEBUG and keep INFO for events worth noticing.
 - **Strings.** Use `.format()`; Jython 2.7 has no f-strings. Avoid `u""` literals: the formatter removes the prefix, and on Jython that turns a unicode string into a byte string. Build non-ASCII text at run time (`library.format` does it for its em dash) and compare against `STRING_TYPES` rather than `str` (`library.seed`). A database or Perspective string is unicode on Jython, and `"{}".format()` encodes its arguments as ASCII, so join such values with `+` (`project.assets.reading`) and keep them out of log lines.
 - **Both versions.** The checks run against the 8.1 and the 8.3 API stubs. Where the versions differ, a library module chooses at run time: `library.db.namedQuery` runs `execQuery` on 8.3 and `runNamedQuery` on 8.1, and `library.history.averages` queries `system.historian` on 8.3 and `system.tag.queryTagHistory` on 8.1.
 

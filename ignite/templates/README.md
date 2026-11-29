@@ -1,6 +1,6 @@
 # __NAME__
 
-Ignition as code, made with [`ignite`](https://apollogeddon.github.io/ignition-demo/) from the Ignition template: the gateway image, its configuration and its projects all come from this repository.
+Ignition as code, made with [`ignite`](https://apollogeddon.github.io/ignition-demo/docs/ignite/overview/) from the Ignition template: the gateway image, its configuration and its projects all come from this repository.
 
 ## Start
 

@@ -273,7 +273,7 @@ tofu apply
 
 ### 5. Config
 
-Required on 8.3: it creates the `demo` connection, and until then the Assets page shows an ERROR. On 8.1 there is no `config` stage; the seeded users' password is `tofu output -raw demo_users_password` in `infra`.
+Required on 8.3: it creates the `demo` connection, and until then every page that runs a named query shows an ERROR. On 8.1 there is no `config` stage; the seeded users' password is `tofu output -raw demo_users_password` in `infra`.
 
 Install the Ignition provider from its [network mirror](https://apollogeddon.github.io/ignition-tofu/docs/guides/installation/), in `~/.tofurc` or the file `TF_CLI_CONFIG_FILE` names:
 
