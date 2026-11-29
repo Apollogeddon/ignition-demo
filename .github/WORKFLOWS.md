@@ -1,6 +1,6 @@
 # GitHub workflows
 
-This repository uses GitHub Actions to check the projects and the infrastructure code, version the repository, build and publish the gateway image, and deploy the documentation site. This page describes each workflow for contributors and maintainers.
+This repository uses GitHub Actions to check the projects and the infrastructure code, version the repository, build and publish the gateway image, and check and deploy a documentation site in `webpage/` if there is one. This page describes each workflow for contributors and maintainers.
 
 ## CI orchestration
 
@@ -18,11 +18,17 @@ The root workflow, [`.index.yml`](./workflows/.index.yml) (`index`), runs on eve
 | `e2e (published) / deploy`, `e2e (ignition-helm) / deploy`, `e2e (upgrade) / deploy` | `e2e.yml` | On a pull request that changes the cluster code, the gateway, the projects or the database, against the pinned chart, and as an upgrade from its base when it changes the cluster code or the image; nightly and on a manual run, also against an ignition-helm branch ([E2E](#e2e)) |
 | `deploy / plan`, `deploy / apply` | `deploy.yml` | On a manual run, and on a push to `main` when the `DEPLOY_ON_PUSH` variable is `true` ([Deploy](#deploy)) |
 | `publish / assets` | (this workflow) | When the run creates a release, once its checks and images pass ([Releases](#releases)) |
-| `website / lint`, `scan`, `build`, `check` | forgejs's `website.yml` | Every run but the weekly one ([Documentation site](#documentation-site)) |
+| `website / lint`, `scan`, `build`, `check` | forgejs's `website.yml` | Every run but the weekly one, when there's a site in `webpage/` ([Documentation site](#documentation-site)) |
 | `website / lint (markdown)` | (this workflow) | Every run but the weekly one |
-| `pages / deploy` | forgejs's `pages.yml` | On `main`, once the site's checks pass |
+| `pages / deploy` | forgejs's `pages.yml` | On `main`, once the site's checks pass, when there's a site |
 | `patch (projects) / update` | forgepy's `patch.yml` | Weekly, on a manual run, and after the `auto-merged` dispatch ([Patches](#patches)) |
 | `merge / review`, `merge / squash` | forgepy's `merge.yml` | On Dependabot's pull requests, once every check above passed or was skipped ([Dependabot](#dependabot)) |
+
+<!-- ignite: template -->
+
+In the template itself, `ignite / test` and `ignite / starter` (`ignite.yml`) run on every pull request, and for a release: the CLI's lint and tests, then a project made with `ignite init` from the pull request, checked as its own CI would check it ([ignite](#ignite)).
+
+<!-- ignite: end -->
 
 A new push to a pull request cancels its previous run. Every other run has a concurrency group of its own, so a run on `main`, running or queued, is never cancelled and a release is never created without its images.
 
@@ -60,6 +66,18 @@ There's nothing to build, so the `build` stage is off, and Gitleaks is turned of
 - **Asset installer tests**: tests the gateway image's asset installer.
 - **API key bootstrap tests**: tests the script that installs the 8.3 API key.
 - **Trial keepalive tests**: tests that the 8.1 sign-in sends any admin password as valid JSON, and that failing resets back off.
+
+<!-- ignite: template -->
+
+## ignite
+
+[`ignite.yml`](./workflows/ignite.yml) checks `ignite`, the CLI in `cli/` that makes a new project from this template, and what it makes.
+
+`ignite / test`: ruff, then the CLI's tests against a copy of the template: `ignite/manifest.toml` places every file, `init` makes a starter and an example project, `sync` updates the framework files a project hasn't changed and keeps the ones it has, and `--check` reports drift.
+
+`ignite / starter`: a project made with `uvx --from ./cli ignite init --source .`, then the checks its own CI runs: the projects' for 8.3 and 8.1, the named queries, the scripts' tests, and its 8.1 event scripts regenerated from its 8.3 ones and compared with `ignite/starter`'s. A template change that would break a new project fails here.
+
+<!-- ignite: end -->
 
 ## Infra
 
@@ -158,7 +176,7 @@ If a check or an image fails, the release stays a draft. Re-running the failed j
 
 ## Documentation site
 
-Three jobs check the [Astro](https://astro.build/) documentation site in `webpage/` and one deploys it. They aren't path filtered, as Gitleaks scans the whole repository here:
+Three jobs check an [Astro](https://astro.build/) documentation site in `webpage/` and one deploys it, when there's a site (`changes` looks for `webpage/package.json`). They aren't path filtered, as Gitleaks scans the whole repository here; without a site, the `library` checks run Gitleaks instead:
 
 - **`website`**: calls [forgejs](https://github.com/apollogeddon/forgejs)'s `website.yml`: Gitleaks over the whole repository and OSV-Scanner on the site's dependencies (`scan`), Biome and the type check (`lint`), the build (`build`), then the built site's internal links with lychee and every page against WCAG 2.2 A and AA with axe (`check`), so a broken or inaccessible site fails the pull request.
 - **`website / lint (markdown)`**: a website stage of the repository's own, as no shared pipeline lints Markdown: `markdownlint-cli2` over every Markdown file in the repository.

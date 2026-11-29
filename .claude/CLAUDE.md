@@ -4,7 +4,11 @@ General working rules (subagent routing, tool use, response style) live in the u
 
 ## Reading the codebase
 
-`cluster/`, `develop/`, `gateway/`, `scripts/` and the projects' scripts are small: read what you need directly. Use an `Explore` agent only for `webpage/` (a separate Astro package), `node_modules` and `projects/.venv`. `settings.json` denies `Read` on secrets and noise: tfstate, real tfvars, `backend.hcl`, `develop/.env`, `.terraform/`, the lockfiles (`uv.lock`, `package-lock.json`, `.terraform.lock.hcl`) and `webpage/dist`. `.claude/hooks/guard.py` also blocks any other `*.tfvars`, `.env` or `backend.hcl`. Read the `.example` instead, and check a resolved version with `uv tree`, `npm ls <pkg>` or `tofu providers`.
+`cluster/`, `develop/`, `gateway/`, `scripts/` and the projects' scripts are small: read what you need directly. Use an `Explore` agent only for `node_modules` and `projects/.venv`. `settings.json` denies `Read` on secrets and noise: tfstate, real tfvars, `backend.hcl`, `develop/.env`, `.terraform/` and the lockfiles (`uv.lock`, `package-lock.json`, `.terraform.lock.hcl`). `.claude/hooks/guard.py` also blocks any other `*.tfvars`, `.env` or `backend.hcl`. Read the `.example` instead, and check a resolved version with `uv tree`, `npm ls <pkg>` or `tofu providers`.
+
+<!-- ignite: template -->
+`webpage/`, the documentation site, is a separate Astro package: use an `Explore` agent for it, and `settings.json` denies `Read` on its `dist/`.
+<!-- ignite: end -->
 
 A `PostToolUse` hook (`.claude/hooks/read_counter.py`) reminds you past 10 Read/Grep/Glob calls in a session.
 
@@ -18,7 +22,10 @@ A `PostToolUse` hook (`.claude/hooks/read_counter.py`) reminds you past 10 Read/
   - **projects:** in `projects/`, `uv run poe lint`, `type`, `compat`, `test` and `sync-check`, for both the `ignition83` (default) and `ignition81` groups.
   - **ci:** `actionlint` on changed workflows.
   - **docs:** `npm run lint:md` (markdownlint-cli2, `.markdownlint-cli2.jsonc`).
+  <!-- ignite: template -->
   - **website:** in `webpage/`, `npx @biomejs/biome ci .`, `npm run type` and `npm run build`; axe in both themes when a style or component changed.
+  - **ignite:** in `cli/`, `uv run --group dev ruff check .` and `uv run --group dev pytest -q`; for a change to `ignite/starter`, also a starter project's checks (see `.github/WORKFLOWS.md`, `ignite / starter`).
+  <!-- ignite: end -->
   - **commits:** `npx commitlint --from origin/main --to HEAD` (CI's `commits / lint` also checks the PR title).
 - Run `/code-review` (medium+) on non-trivial diffs before considering them done; use `/simplify` as a cleanup pass afterward.
 
@@ -27,11 +34,20 @@ A `PostToolUse` hook (`.claude/hooks/read_counter.py`) reminds you past 10 Read/
 Ignition 8.1 or 8.3 as code: one repository builds the gateway image, its configuration and its projects.
 
 - **`gateway/`** is the image: `gateway/Dockerfile` (one `IGNITION_VERSION` build arg for both lines) bakes in `projects/*/src`, assets and the 8.1 seed (`seed/seed.json`). `api-token.sh` installs the 8.3 API key on start and restarts the gateway once. `gateway/base/<line>/Dockerfile` only pins each line's release for Dependabot.
-- **`projects/`** is the Ignition projects (`library`, inherited by `project`) as the Designer writes them, plus their Python checks: forgepy's Jython setup, ruff, basedpyright against the `ignition-api-stubs` group per version, `poe compat` (vermin + `forgepy check-jython`) and pytest with `system.*` mocks in `conftest.py`. `scripts/sanitise.py` (a git filter, `scripts/setup-git.sh`) strips Designer noise from `resource.json`. The data is live: the `process` gateway timer (`project.process`) runs a plant model on the UDT instances `[default]Assets/<area>/<asset>` every 5 seconds, and their history goes to the `demo` SQL historian (8.1 makes it per connection; 8.3 gets it from the `resources` module).
+- **`projects/`** is the Ignition projects (`library`, inherited by `project`) as the Designer writes them, plus their Python checks: forgepy's Jython setup, ruff, basedpyright against the `ignition-api-stubs` group per version, `poe compat` (vermin + `forgepy check-jython`) and pytest with `system.*` mocks in `conftest.py`. `scripts/sanitise.py` (a git filter, `scripts/setup-git.sh`) strips Designer noise from `resource.json`. The `project` project's gateway events seed an 8.1 gateway (`library.seed`) and import `library`'s UDT definitions on start.
+<!-- ignite: example -->
+- **The Waterworks example** is live data: the `process` gateway timer (`project.process`) runs a plant model on the UDT instances `[default]Assets/<area>/<asset>` every 5 seconds, and their history goes to the `demo` SQL historian (8.1 makes it per connection; 8.3 gets it from the `resources` module). Its own e2e checks are `scripts/e2e-check.d/waterworks.sh`.
+<!-- ignite: end -->
 - **`develop/`** is the compose stack: the gateway built from `gateway/Dockerfile` with the project folders mounted live, and Postgres. `develop/config` applies the cluster's `resources` module to it on 8.3.
 - **`cluster/`** is three modules, `platform` (namespace, Postgres, backups), `gateway` (the `ignition-failover` chart, its Secret, backups) and `resources` (gateway resources through the Ignition provider, 8.3), and the k3s environment's two stages: `infra` (platform + gateway) and then `config` (resources, reading `infra`'s state). Both use the kubernetes backend (a Secret plus Lease in `tofu-state`) with state and plans encrypted by `TF_VAR_state_passphrase`. `chart_path` installs a local, unreleased chart; a chart from 5.0, or a local one, takes the module's own Secret through `existingSecret`.
+<!-- ignite: template -->
+- **`cli/` and `ignite/`** are `ignite`, the CLI that makes a new project from this template (`ignite init`) and keeps its framework current (`ignite sync`), run with `uvx --from git+...#subdirectory=cli`. `ignite/manifest.toml` places every template file as managed (the framework, synced), seeded (the project's own after init), example (Waterworks) or excluded; `ignite/starter` is what a project gets instead of the example; `ignite/templates` the files it writes per project. The `# ignite: projects` blocks in the Dockerfile, `.dockerignore` and the develop compose file list `projects/*/src`, and ignite rewrites them. An application's own e2e checks go in `scripts/e2e-check.d/`.
 - **`webpage/`** is the Astro docs site. `webpage/src/content/docs/components/*.md` mirror the component READMEs.
-- **CI.** `.github/workflows/.index.yml` is the root workflow. Its `changes` job path-filters the checks, and each job calls one pipeline: forgepy's `library`/`version`/`patch`/`merge` and forgejs's `website`/`pages` at `@main`, plus the repository's own `scripts.yml`, `infra.yml`, `docker.yml` and `deploy.yml`. `deploy.yml` runs only on a manual run (or `DEPLOY_ON_PUSH`), and plans in the `k3s-plan` environment and applies the reviewed, encrypted plan in `k3s`. `.github/WORKFLOWS.md` documents every job.
+<!-- ignite: end -->
+<!-- ignite: project
+- **`ignite.toml`** records the Ignition template this repository was made from with `ignite`. The framework files (`cluster/`, `gateway/`, `scripts/`, `.github/`, `.claude/`, `library`'s scripts) come from it: `ignite sync` updates the ones you haven't changed. Change them here when you need to, and say so in the commit, as sync then keeps your version. An application's own e2e checks go in `scripts/e2e-check.d/`, beside `e2e-check.sh`.
+-->
+- **CI.** `.github/workflows/.index.yml` is the root workflow. Its `changes` job path-filters the checks, and each job calls one pipeline: forgepy's `library`/`version`/`patch`/`merge` at `@main` (and forgejs's `website`/`pages` for a documentation site in `webpage/`), plus the repository's own `scripts.yml`, `infra.yml`, `docker.yml` and `deploy.yml`. `deploy.yml` runs only on a manual run (or `DEPLOY_ON_PUSH`), and plans in the `k3s-plan` environment and applies the reviewed, encrypted plan in `k3s`. `.github/WORKFLOWS.md` documents every job.
 
 ## Change checklist
 
@@ -46,8 +62,16 @@ Ignition 8.1 or 8.3 as code: one repository builds the gateway image, its config
 - **A UDT** (`projects/library/src/udts`): on a running develop gateway, import the edited file (8.3: `POST /data/api/v1/tags/import`) before the project is scanned, as the update event exports the gateway's definitions back over the files.
 - **A project script:** Jython 2.7 rules (type comments, `.format()`, `from .code import *` in `__init__.py`, listed in `resource.json`), plus a test in `projects/<project>/tests`.
 - **A workflow:** actionlint, the job table in `.github/WORKFLOWS.md`, and the `changes` filter in `.index.yml` if it adds paths.
+<!-- ignite: template -->
 - **Docs:** update the README, and its mirror under `webpage/src/content/docs/`, in the same change.
+- **A new file in the template:** place it in `ignite/manifest.toml` (cli's tests fail on an unplaced file). A Waterworks-only file is `example`; if the starter then needs a stand-in, add it under `ignite/starter`, and check the starter with `uvx --from ./cli ignite init <tmp> --source .` and its checks. Markdown that ignite copies can hold `<!-- ignite: template -->`, `<!-- ignite: example -->` and `<!-- ignite: project ... -->` sections ([Start your own project](https://apollogeddon.github.io/ignition-demo/docs/ignite/overview/)).
 - **A significant decision** (a pattern others will follow, something hard to reverse, or an alternative ruled out): a record in `webpage/src/content/docs/decisions/`, from the template in its `overview.md`.
+<!-- ignite: end -->
+<!-- ignite: project
+- **Docs:** update the README of the folder you change in the same change.
+- **A significant decision** (a pattern others will follow, something hard to reverse, or an alternative ruled out): a record in `docs/decisions/`, as the template's [decision records](https://apollogeddon.github.io/ignition-demo/docs/decisions/overview/) do.
+- **A framework file** (one `ignite.toml` lists): prefer `ignite sync` to editing it; if you do edit it, sync reports it from then on and keeps your version.
+-->
 
 ## Deployment rules
 

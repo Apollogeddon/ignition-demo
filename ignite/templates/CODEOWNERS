@@ -1,0 +1,11 @@
+# Who reviews what. Each area has its own line, so you can hand an area to the people who run it: replace
+# the owner on that line with a user or an @org/team. The last matching line wins.
+
+*                        __OWNER__
+/gateway/                __OWNER__
+/projects/               __OWNER__
+/database/               __OWNER__
+/cluster/                __OWNER__
+/develop/                __OWNER__
+/.github/                __OWNER__
+/.claude/                __OWNER__

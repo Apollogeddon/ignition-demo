@@ -1,0 +1,80 @@
+{
+  "custom": {},
+  "params": {},
+  "props": {
+    "defaultSize": {
+      "height": 400,
+      "width": 800
+    }
+  },
+  "root": {
+    "children": [
+      {
+        "meta": {
+          "name": "Title"
+        },
+        "position": {
+          "shrink": 0
+        },
+        "props": {
+          "style": {
+            "classes": "Section/Title"
+          },
+          "text": "Your Ignition application"
+        },
+        "type": "ia.display.label"
+      },
+      {
+        "meta": {
+          "name": "Intro"
+        },
+        "position": {
+          "shrink": 0
+        },
+        "props": {
+          "style": {
+            "classes": "Text/Body"
+          },
+          "text": "Built from the Ignition template with ignite. Add views under Page/, list them in the page configuration, and put their logic in the project's scripts."
+        },
+        "type": "ia.display.label"
+      },
+      {
+        "meta": {
+          "name": "Clock"
+        },
+        "position": {
+          "shrink": 0
+        },
+        "propConfig": {
+          "props.text": {
+            "binding": {
+              "config": {
+                "expression": "concat(\"Gateway time: \", dateFormat(now(1000), \"yyyy-MM-dd HH:mm:ss\"))"
+              },
+              "type": "expr"
+            }
+          }
+        },
+        "props": {
+          "style": {
+            "classes": "Text/Muted"
+          },
+          "text": ""
+        },
+        "type": "ia.display.label"
+      }
+    ],
+    "meta": {
+      "name": "root"
+    },
+    "props": {
+      "direction": "column",
+      "style": {
+        "gap": "12px",
+        "padding": "32px"
+      }
+    },
+    "type": "ia.container.flex"
+  }
+}

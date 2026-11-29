@@ -36,12 +36,21 @@ jobs:
       tofu: ${{ steps.diff.outputs.tofu }}
       image: ${{ steps.diff.outputs.image }}
       e2e: ${{ steps.diff.outputs.e2e }}
+      # whether the repository has a documentation site: a project made with `ignite init` starts without one
+      website: ${{ steps.site.outputs.website }}
+      # whether this is the template itself, with ignite's CLI: a project made with ignite has no cli/
+      ignite: ${{ steps.site.outputs.ignite }}
     steps:
       - name: Check out
         uses: actions/checkout@v7
         with:
           fetch-depth: 0
           persist-credentials: false
+      - name: Find whether there's a documentation site, and ignite's CLI
+        id: site
+        run: |
+          if [ -f webpage/package.json ]; then echo "website=true"; else echo "website=false"; fi >> "$GITHUB_OUTPUT"
+          if [ -f cli/pyproject.toml ]; then echo "ignite=true"; else echo "ignite=false"; fi >> "$GITHUB_OUTPUT"
       - name: Find what changed
         id: diff
         env:
@@ -51,7 +60,7 @@ jobs:
           PROJECTS: '^projects/'
           RESOURCES: '^(scripts/|gateway/|projects/|database/|cluster/|develop/|webpage/|.*\.sh$|\.shellcheckrc$)'
           TOFU: '^(cluster/|develop/|gateway/Dockerfile$|\.trivyignore$)'
-          IMAGE: '^(gateway/|projects/(library|project)/src/)'
+          IMAGE: '^(gateway/|projects/[^/]+/src/)'
           E2E: '^(cluster/|gateway/|projects/|database/|scripts/e2e-check\.sh$|scripts/perspective_check\.py$|scripts/restore-drill\.sh$)'
         run: |
           if [ "$EVENT" != pull_request ] || ! git cat-file -e "$BASE^{commit}" 2>/dev/null; then
@@ -148,8 +157,9 @@ jobs:
       python_version: "3.12"
       sync_args: --no-default-groups --group dev --group ${{ matrix.group }}
       run_build: false
-      # the website's scan already checks the repository for secrets
-      enable_secrets: false
+      # the website's scan checks the repository for secrets; without a site (a project made with ignite),
+      # the projects' checks do
+      enable_secrets: ${{ needs.changes.outputs.website != 'true' }}
       artifact_name: projects-${{ matrix.group }}
 
   # shellcheck, the repository's consistency checks and the scripts' tests
@@ -159,6 +169,17 @@ jobs:
       ${{ !cancelled() && ((github.event_name == 'pull_request' && needs.changes.outputs.resources == 'true') ||
       needs.version.outputs.new_release_published == 'true') }}
     uses: ./.github/workflows/scripts.yml
+    permissions:
+      contents: read
+
+  # The ignite CLI's tests, and a starter project made with it from this commit, checked as its own CI would
+  # check it: every pull request, as any template file can break a new project
+  ignite:
+    needs: [changes, version]
+    if: >-
+      ${{ !cancelled() && needs.changes.outputs.ignite == 'true' &&
+      (github.event_name == 'pull_request' || needs.version.outputs.new_release_published == 'true') }}
+    uses: ./.github/workflows/ignite.yml
     permissions:
       contents: read
 
@@ -290,7 +311,8 @@ jobs:
   # isn't path filtered), OSV-Scanner, Biome, the type check and the build, then its internal links with
   # lychee and every page in the sitemap against WCAG 2.2 A and AA with axe
   website:
-    if: ${{ github.event_name != 'schedule' }}
+    needs: [changes]
+    if: ${{ github.event_name != 'schedule' && needs.changes.outputs.website == 'true' }}
     uses: apollogeddon/forgejs/.github/workflows/website.yml@main
     permissions:
       contents: read
@@ -362,7 +384,7 @@ jobs:
 
   # Dependabot's pull requests: a review request, and a squash merge once every check above passed
   merge:
-    needs: [changes, commits, library, scripts, infra, docker, e2e, e2e-upgrade, website, website-lint-markdown]
+    needs: [changes, commits, library, scripts, ignite, infra, docker, e2e, e2e-upgrade, website, website-lint-markdown]
     if: ${{ !cancelled() && github.event_name == 'pull_request' && github.event.pull_request.user.login == 'dependabot[bot]' }}
     uses: apollogeddon/forgepy/.github/workflows/merge.yml@main
     permissions:

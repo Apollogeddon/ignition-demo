@@ -52,8 +52,10 @@ services:
       - gateway-data:/usr/local/bin/ignition/data
       # live project folders: the Designer edits these files directly, and
       # edits made in an editor are picked up within scanFrequency seconds
+      # ignite: projects (one mount per projects/<name>/src, written by `ignite sync`)
       - ../projects/library/src:/usr/local/bin/ignition/assets/projects/library
       - ../projects/project/src:/usr/local/bin/ignition/assets/projects/project
+      # ignite: end
       # the seed spec, live (8.1 applies it on start and after project changes)
       - ../gateway/seed:/usr/local/bin/ignition/assets/seed:ro
     depends_on:

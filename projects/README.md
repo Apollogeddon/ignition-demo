@@ -7,6 +7,8 @@ The Ignition projects, kept as files, and the Python tooling that checks their s
 | `library` | Inheritable: shared scripts (`library.*`), style classes, views and UDT definitions |
 | `project` | The application; `project.json` names `library` as its parent |
 
+<!-- ignite: example -->
+
 ## The demo application
 
 `project` is a small Perspective application over the [database](../database/README.md)'s assets, at `/data/perspective/client/project`. A docked header (`Shell/Header`) links its six pages, with the active alarm count on Alarms, and shows the time and the gateway's Ignition release. Everything it shows is live: a gateway timer runs a model of the plant on the assets' tags (see [The live process](#the-live-process)):
@@ -91,6 +93,16 @@ The components each page uses, beyond flex containers, labels and icons:
 | `Page/Assets` | Table, Time Series Chart, Text Area, Button |
 | `Page/Events` | Table |
 
+<!-- ignite: end -->
+<!-- ignite: project
+## The application
+
+`project` starts as one page, `/` (`Page/Home`), at `/data/perspective/client/project`. Its gateway events (`ignition/script-python/project/gateway`) seed an 8.1 gateway and import `library`'s UDT definitions on start, and export them back to the files when the project is saved. Add a page by mapping its URL in `com.inductiveautomation.perspective/page-config/config.json` to a view under `views/Page/`, and keep its logic in a script module with a test in `project/tests`.
+
+The template's [Waterworks example](https://apollogeddon.github.io/ignition-demo/docs/components/projects/) shows a complete application built this way: pages bound to script modules, named queries, message handlers, a gateway timer and UDT instances. `ignite init --example` makes a project with it.
+
+-->
+
 ## Script conventions
 
 Gateway scripts run on Jython 2.7, while the tooling here runs them under Python with the [Ignition API stubs](https://pypi.org/project/ignition-api-stubs/):
@@ -110,10 +122,15 @@ Gateway scripts run on Jython 2.7, while the tooling here runs them under Python
   	# type: (...) -> List[Dict[str, Any]]
   ```
 
-- Import gateway functions directly (`from system.db import execQuery`) and name loggers `demo.<project>.<module>`. Log routine progress at DEBUG and keep INFO for events worth noticing.
+- Import gateway functions directly (`from system.db import execQuery`) and name loggers `<system>.<project>.<module>`. Log routine progress at DEBUG and keep INFO for events worth noticing.
 - Format strings with `.format()`: Jython 2.7 has no f-strings. A database or Perspective string is unicode there, which `"{}".format()` encodes as ASCII: join such values with `+` and keep them out of log lines.
 
+<!-- ignite: template -->
 The [Projects](../webpage/src/content/docs/components/projects.md) docs page covers the conventions in full, along with the library modules, gateway events, message handlers and UDT definitions.
+<!-- ignite: end -->
+<!-- ignite: project
+The template's [Projects](https://apollogeddon.github.io/ignition-demo/docs/components/projects/) page covers the conventions in full, along with the library modules, gateway events, message handlers and UDT definitions.
+-->
 
 ## Checks
 

@@ -1,0 +1,137 @@
+# What `ignite` takes from this template, and who owns it afterwards.
+#
+# Every file in the template belongs to exactly one class (the CLI's tests check it, so a new file must be
+# placed here). A path names a file, or a folder and everything in it; the most specific path wins.
+#
+#   managed   the framework: `ignite init` copies it and `ignite sync` keeps it current. A managed file a
+#             project has changed is reported by sync and left alone, unless --force.
+#   seeded    a starting point the project then owns: init copies it, sync never touches it.
+#   example   the Waterworks example: copied with `--example waterworks`; otherwise left out, and the
+#             starter (ignite/starter, which overlays the copy) provides what a project needs instead.
+#   excluded  never copied: this repository's own release history, docs site and tooling.
+
+[managed]
+paths = [
+  ".claude",
+  ".github",
+  ".dockerignore",
+  ".editorconfig",
+  ".gitattributes",
+  ".gitignore",
+  ".markdownlint-cli2.jsonc",
+  ".trivyignore",
+  ".vscode",
+  "commitlint.config.js",
+  "lefthook.yml",
+  "package.json",
+  "package-lock.json",
+  "cluster",
+  "develop",
+  "gateway",
+  "scripts",
+  "database/README.md",
+  "database/tests",
+  "projects/.forgepy",
+  "projects/.python-version",
+  "projects/conftest.py",
+  "projects/pyrightconfig.json",
+  "projects/pytest.toml",
+  "projects/ruff.toml",
+  "projects/stubs",
+  # the shared project's framework: its script modules, styles and their tests
+  "projects/library/src/project.json",
+  "projects/library/src/ignition",
+  "projects/library/src/com.inductiveautomation.perspective",
+  "projects/library/tests",
+]
+
+[seeded]
+paths = [
+  "projects/README.md",
+  "projects/pyproject.toml",
+  "projects/uv.lock",
+  "projects/library/src/udts/index.json",
+  "projects/project",
+  "database/init",
+  # the application's own e2e checks
+  "scripts/e2e-check.d",
+]
+
+[example]
+name = "waterworks"
+paths = [
+  "projects/library/src/udts/equipment",
+  "projects/library/src/udts/subTypes",
+  "projects/project/src/ignition/script-python/project/alarms",
+  "projects/project/src/ignition/script-python/project/analytics",
+  "projects/project/src/ignition/script-python/project/assets",
+  "projects/project/src/ignition/script-python/project/events",
+  "projects/project/src/ignition/script-python/project/overview",
+  "projects/project/src/ignition/script-python/project/plant",
+  "projects/project/src/ignition/script-python/project/process",
+  "projects/project/src/ignition/named-query",
+  "projects/project/src/ignition/message",
+  "projects/project/src/ignition/timer",
+  "projects/project/src/com.inductiveautomation.perspective/views",
+  "projects/project/tests/test_alarms.py",
+  "projects/project/tests/test_analytics.py",
+  "projects/project/tests/test_assets.py",
+  "projects/project/tests/test_events.py",
+  "projects/project/tests/test_overview.py",
+  "projects/project/tests/test_plant.py",
+  "projects/project/tests/test_process.py",
+  "database/init/02-seed.sql",
+  "scripts/e2e-check.d/waterworks.sh",
+]
+
+[excluded]
+paths = [
+  "CHANGELOG.md",
+  "LICENSE",
+  "README.md",
+  "webpage",
+  "cli",
+  "ignite",
+  # release-please's state is this repository's; init writes a fresh one
+  ".github/release.json",
+  ".github/.release.json",
+  # these name this repository: init writes them from ignite/templates for the new one
+  ".github/CODEOWNERS",
+  ".github/SECURITY.md",
+]
+
+# Files init writes for the new project from ignite/templates, with __NAME__, __OWNER__ and __REPOSITORY__
+# filled in. The project owns them afterwards.
+[[template]]
+source = "README.md"
+path = "README.md"
+
+[[template]]
+source = "CODEOWNERS"
+path = ".github/CODEOWNERS"
+
+[[template]]
+source = "SECURITY.md"
+path = ".github/SECURITY.md"
+
+[[template]]
+source = "release.json"
+path = ".github/release.json"
+
+[[template]]
+source = ".release.json"
+path = ".github/.release.json"
+
+# Sections ignite writes from the project's folders (projects/<name>/src), between "<comment> ignite: projects"
+# and "<comment> ignite: end". Each line is formatted with {name}, the project's name.
+[[block]]
+file = "gateway/Dockerfile"
+line = "COPY --chown=ignition:ignition projects/{name}/src/ assets/projects/{name}/"
+
+[[block]]
+file = ".dockerignore"
+line = "!projects/{name}/src/"
+
+[[block]]
+file = "develop/docker-compose.yml"
+line = "      - ../projects/{name}/src:/usr/local/bin/ignition/assets/projects/{name}"

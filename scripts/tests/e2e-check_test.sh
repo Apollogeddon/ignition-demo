@@ -6,9 +6,22 @@
 # passes, each broken part fails its own check, checks retry, and the API key
 # stays off the command line.
 set -euo pipefail
-script="$(cd "$(dirname "$0")/.." && pwd)/e2e-check.sh"
 work=$(mktemp -d)
 trap 'rm -rf "${work}"' EXIT
+# A copy of the script with a hook of its own, like an application's (scripts/e2e-check.d/*.sh): the
+# tests don't depend on which hooks the repository has, so they pass in a project made with ignite too
+mkdir -p "${work}/root/scripts/e2e-check.d"
+cp "$(cd "$(dirname "$0")/.." && pwd)/e2e-check.sh" "${work}/root/scripts/e2e-check.sh"
+script="${work}/root/scripts/e2e-check.sh"
+cat > "${work}/root/scripts/e2e-check.d/app.sh" <<'HOOK'
+# shellcheck shell=bash
+assets_query_rows() { named_query_rows "${QUERY_FILE}"; }
+live_readings() { count "SELECT count(*) FROM asset_reading WHERE ts > now() - interval '7 minutes';"; }
+historian_tags() { count "SELECT count(*) FROM sqlth_te;"; }
+check "the Assets page's named query returns rows" assets_query_rows
+check "the process timer logged readings in the last 7 minutes" live_readings
+check "the SQL historian has registered the UDTs' tags" historian_tags
+HOOK
 failures=0
 check() { if eval "$2"; then echo "ok   $1"; else echo "FAIL $1"; failures=$((failures + 1)); fi; }
 
@@ -146,6 +159,13 @@ run no-backups BACKUP_CRONJOBS=
 check "BACKUP_CRONJOBS empty runs no backup" 'passed no-backups && ! grep -q "create job" "${work}/no-backups/kubectl"'
 run no-cronjob STUB_CREATE_RC=1
 check "a missing backup CronJob fails" 'failed no-cronjob "the ignition-backup CronJob.s job could not be created"'
+
+# a project without the example's hooks, as `ignite init` makes one, runs only the built-in checks
+mkdir -p "${work}/bare/scripts"
+cp "${script}" "${work}/bare/scripts/e2e-check.sh"
+rc=0; env PATH="${work}/bin:${PATH}" LOG="${work}/bare" HOST=ignition.test GATEWAY_API_TOKEN=iac:s3cret WAIT_SECONDS=0 INTERVAL=0 \
+  "${healthy[@]}" STUB_ROWS=0 bash "${work}/bare/scripts/e2e-check.sh" > "${work}/bare.out" 2>&1 || rc=$?
+check "without hooks, only the built-in checks run, so an app with no rows still passes" '[ "${rc}" = 0 ] && ! grep -q "named query" "${work}/bare.out" && [ "$(grep -c "^ok " "${work}/bare.out")" = 11 ]'
 
 # the gateway restarts once after installing its API key: a 503 that clears is retried
 run restart STUB_PING_CODES='503 503 200' WAIT_SECONDS=5

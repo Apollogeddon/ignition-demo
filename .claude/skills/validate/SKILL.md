@@ -96,7 +96,7 @@ uv run --no-sync basedpyright && uv run --no-sync pytest -q
 
 ## 6. website
 
-CI's `website` stages, in `webpage/`. Run them on every validation, not only when the site changed: a shared style or a README mirror breaks pages the change didn't touch.
+CI's `website` stages, in `webpage/`, when the repository has a documentation site there (skip the area otherwise). Run them on every validation, not only when the site changed: a shared style or a README mirror breaks pages the change didn't touch.
 
 ```sh
 cd webpage

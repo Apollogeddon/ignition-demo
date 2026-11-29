@@ -1,0 +1,4 @@
+-- The application's tables. PostgreSQL runs the files in this folder, in name
+-- order, when it initialises an empty database (develop/ and the platform
+-- module mount it at /docker-entrypoint-initdb.d). Add your schema here, and
+-- seed data in 02-seed.sql.

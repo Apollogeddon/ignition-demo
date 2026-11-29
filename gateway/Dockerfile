@@ -36,9 +36,12 @@ COPY --chown=ignition:ignition gateway/install-assets.sh gateway/entrypoint.sh g
 COPY --chown=ignition:ignition gateway/seed/ assets/seed/
 
 # One folder per project, named as the gateway knows it (project.json's parent
-# refers to these names)
+# refers to these names): projects/<name>/src becomes assets/projects/<name>.
+# `ignite sync` writes one line per project between these markers.
+# ignite: projects
 COPY --chown=ignition:ignition projects/library/src/ assets/projects/library/
 COPY --chown=ignition:ignition projects/project/src/ assets/projects/project/
+# ignite: end
 
 # checkouts on Windows give everything mode 777; make it owner-writable only,
 # with the two scripts executable
@@ -48,4 +51,4 @@ RUN chmod -R a-x,u=rwX,go=rX assets user-lib/modules webserver/webapps/main \
 ENTRYPOINT ["/usr/local/bin/ignition/assets/entrypoint.sh"]
 
 LABEL org.opencontainers.image.title="ignition-gateway" \
-      org.opencontainers.image.description="Ignition with the demo projects and assets baked in"
+      org.opencontainers.image.description="Ignition with the repository's projects and assets baked in"
