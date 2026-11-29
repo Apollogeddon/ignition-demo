@@ -38,15 +38,19 @@ jobs:
       e2e: ${{ steps.diff.outputs.e2e }}
       # whether the repository has a documentation site: a project made with `ignite init` starts without one
       website: ${{ steps.site.outputs.website }}
+      # whether this is the template itself, with ignite's CLI: a project made with ignite has no cli/
+      ignite: ${{ steps.site.outputs.ignite }}
     steps:
       - name: Check out
         uses: actions/checkout@v7
         with:
           fetch-depth: 0
           persist-credentials: false
-      - name: Find whether there's a documentation site
+      - name: Find whether there's a documentation site, and ignite's CLI
         id: site
-        run: if [ -f webpage/package.json ]; then echo "website=true"; else echo "website=false"; fi >> "$GITHUB_OUTPUT"
+        run: |
+          if [ -f webpage/package.json ]; then echo "website=true"; else echo "website=false"; fi >> "$GITHUB_OUTPUT"
+          if [ -f cli/pyproject.toml ]; then echo "ignite=true"; else echo "ignite=false"; fi >> "$GITHUB_OUTPUT"
       - name: Find what changed
         id: diff
         env:
@@ -164,6 +168,17 @@ jobs:
       ${{ !cancelled() && ((github.event_name == 'pull_request' && needs.changes.outputs.resources == 'true') ||
       needs.version.outputs.new_release_published == 'true') }}
     uses: ./.github/workflows/scripts.yml
+    permissions:
+      contents: read
+
+  # The ignite CLI's tests, and a starter project made with it from this commit, checked as its own CI would
+  # check it: every pull request, as any template file can break a new project
+  ignite:
+    needs: [changes, version]
+    if: >-
+      ${{ !cancelled() && needs.changes.outputs.ignite == 'true' &&
+      (github.event_name == 'pull_request' || needs.version.outputs.new_release_published == 'true') }}
+    uses: ./.github/workflows/ignite.yml
     permissions:
       contents: read
 
@@ -368,7 +383,7 @@ jobs:
 
   # Dependabot's pull requests: a review request, and a squash merge once every check above passed
   merge:
-    needs: [changes, commits, library, scripts, infra, docker, e2e, e2e-upgrade, website, website-lint-markdown]
+    needs: [changes, commits, library, scripts, ignite, infra, docker, e2e, e2e-upgrade, website, website-lint-markdown]
     if: ${{ !cancelled() && github.event_name == 'pull_request' && github.event.pull_request.user.login == 'dependabot[bot]' }}
     uses: apollogeddon/forgepy/.github/workflows/merge.yml@main
     permissions:

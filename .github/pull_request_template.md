@@ -24,6 +24,7 @@
 - [ ] **A workflow:** actionlint passes, the job table in `.github/WORKFLOWS.md` is updated, and the `changes`
   filter in `.index.yml` covers any new paths.
 - [ ] **Docs:** each README changed with its mirror under `webpage/src/content/docs/`.
+- [ ] **A new file:** placed in `ignite/manifest.toml` (managed, seeded, example or excluded).
 - [ ] **A significant decision:** a record in `webpage/src/content/docs/decisions/`.
 - [ ] **Deployment:** nothing here runs `tofu apply`, `kubectl apply` or `helm upgrade`, or accepts the Ignition
   EULA, outside a test or the local develop image.

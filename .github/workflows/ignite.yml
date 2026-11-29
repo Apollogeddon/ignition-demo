@@ -1,0 +1,78 @@
+name: ignite
+
+# The ignite CLI (cli/) and what it makes: its lint and tests, then a project made with `ignite init` from
+# this commit of the template, checked as its own CI would check it. A template change that breaks a new
+# project, or a file the manifest doesn't place, fails here rather than for whoever runs ignite next.
+on:
+  workflow_call:
+
+jobs:
+  test:
+    name: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: cli
+    steps:
+      - name: Check out
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v7
+      - name: Lint
+        run: |
+          uv run --frozen --group dev ruff format --check .
+          uv run --frozen --group dev ruff check .
+      # init and sync against a copy of the template, including the manifest placing every file
+      - name: Test
+        run: uv run --frozen --group dev pytest -q
+
+  # The starter project, made from this checkout as a consumer makes one (uvx from the repository), with the
+  # project's own checks: the projects' for 8.3 and 8.1, the named queries, the scripts' tests, and its 8.1
+  # event scripts generated from its 8.3 ones
+  starter:
+    name: starter
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - name: Check out
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v7
+      - name: Make a starter project
+        run: |
+          uvx --from ./cli ignite init "$RUNNER_TEMP/starter" --source . --name Starter --no-git
+          uvx --from ./cli ignite sync --check --path "$RUNNER_TEMP/starter"
+      - name: Check the projects (8.3)
+        working-directory: ${{ runner.temp }}/starter/projects
+        run: |
+          uv sync --frozen
+          uv run ruff format --check . && uv run ruff check .
+          uv run poe type && uv run poe compat && uv run poe test && uv run poe sync-check
+      - name: Check the projects (8.1)
+        working-directory: ${{ runner.temp }}/starter/projects
+        env:
+          UV_PROJECT_ENVIRONMENT: ${{ runner.temp }}/venv-81
+        run: |
+          uv sync --frozen --no-default-groups --group dev --group ignition81
+          uv run --no-sync basedpyright && uv run --no-sync pytest -q
+      - name: Test the named queries and the scripts
+        working-directory: ${{ runner.temp }}/starter
+        run: |
+          uv run --no-project --with pytest pytest -q database/tests
+          for test in scripts/tests/*_test.sh gateway/tests/*_test.sh; do bash "$test"; done
+      - name: Check the 8.1 event scripts match the 8.3 ones
+        working-directory: ${{ runner.temp }}/starter
+        run: |
+          git init -q && git add -A
+          scripts/generate-event-scripts.sh
+          git diff --exit-code -- 'projects/*/src/ignition/event-scripts' \
+            || { echo "::error::regenerate ignite/starter's data.bin: run scripts/generate-event-scripts.sh in a starter project"; exit 1; }

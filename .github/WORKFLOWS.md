@@ -9,6 +9,7 @@ The root workflow, [`.index.yml`](./workflows/.index.yml) (`index`), runs on eve
 | Job | Pipeline | Runs |
 | --- | --- | --- |
 | `changes` | (this workflow) | Always: on a pull request, works out which checks the change needs. Each check runs only when its own files, or a workflow, changed |
+| `ignite / test`, `ignite / starter` | `ignite.yml` | On every pull request, and for a release: the CLI's lint and tests, then a project made with `ignite init` from the pull request, checked as its own CI would check it ([ignite](#ignite)) |
 | `commits / lint` | (this workflow) | On a pull request: its title and, unless a bot opened it, each commit, against `commitlint.config.js` |
 | `version / release` | forgepy's `version.yml` | On `main`, except on the weekly schedule ([Releases](#releases)) |
 | `library (8.1)`, `library (8.3)` / `lint`, `scan`, `test` | forgepy's `library.yml` | On a pull request that changes `projects/`, and on `main` when the run creates a release ([Projects](#projects)) |
@@ -60,6 +61,14 @@ There's nothing to build, so the `build` stage is off, and Gitleaks is turned of
 - **Asset installer tests**: tests the gateway image's asset installer.
 - **API key bootstrap tests**: tests the script that installs the 8.3 API key.
 - **Trial keepalive tests**: tests that the 8.1 sign-in sends any admin password as valid JSON, and that failing resets back off.
+
+## ignite
+
+[`ignite.yml`](./workflows/ignite.yml) checks `ignite`, the CLI in `cli/` that makes a new project from this template, and what it makes.
+
+`ignite / test`: ruff, then the CLI's tests against a copy of the template: `ignite/manifest.toml` places every file, `init` makes a starter and an example project, `sync` updates the framework files a project hasn't changed and keeps the ones it has, and `--check` reports drift.
+
+`ignite / starter`: a project made with `uvx --from ./cli ignite init --source .`, then the checks its own CI runs: the projects' for 8.3 and 8.1, the named queries, the scripts' tests, and its 8.1 event scripts regenerated from its 8.3 ones and compared with `ignite/starter`'s. A template change that would break a new project fails here.
 
 ## Infra
 

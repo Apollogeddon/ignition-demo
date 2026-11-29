@@ -57,6 +57,16 @@ npm ci
 npm config set "//npm.pkg.github.com/:_authToken" "<token>"
 ```
 
+## Start your own
+
+`ignite` makes your own repository from this template, with the framework and a starter project, and later keeps the framework current with `ignite sync`. You need [uv](https://docs.astral.sh/uv/) and git:
+
+```sh
+uvx --from "git+https://github.com/apollogeddon/ignition-demo#subdirectory=cli" ignite init my-plant
+```
+
+See [Start your own project](https://apollogeddon.github.io/ignition-demo/docs/guides/ignite/).
+
 ## Quick start
 
 Run a gateway and database locally, with the projects mounted live:

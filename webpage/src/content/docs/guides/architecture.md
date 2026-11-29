@@ -65,5 +65,6 @@ Both keep their state in a Secret in the cluster, locked by a Lease and encrypte
 | `database/` | The application's schema and seed data |
 | `develop/` | Docker Compose for local development, with the projects mounted live |
 | `scripts/` | Repository tooling: the resource sanitiser (`sanitise.py`) and the git setup that enables it (`setup-git.sh`, `setup-git.ps1`); `generate-event-scripts.sh`, which builds 8.1's `data.bin` from the 8.3 event scripts (with `ignition/event_scripts.py`); `check-ignition-versions.sh`, which finds files still on an old Ignition release; `e2e-check.sh`, `perspective_check.py` and `restore-drill.sh`, the e2e pipeline's checks; `release-artifacts.sh`, a release's project zips and image digests; and their tests in `tests/` |
+| `cli/`, `ignite/` | `ignite`, the CLI that makes a new project from this template and keeps its framework current; its manifest, starter project and per-project templates ([Start your own project](../ignite/)) |
 | `webpage/` | This documentation site (Astro); its component pages mirror the folders' READMEs |
 | `.github/` | The CI workflows (`.index.yml` calls one pipeline per job; [`WORKFLOWS.md`](https://github.com/apollogeddon/ignition-demo/blob/main/.github/WORKFLOWS.md) documents each), Dependabot, release-please and CODEOWNERS |
