@@ -1,0 +1,36 @@
+[project]
+name = "ignite"
+version = "0.1.0"
+description = "Start an Ignition-as-code repository from the Ignition template, and keep its framework current"
+readme = "README.md"
+license = "MIT"
+authors = [{ name = "Apollogeddon" }]
+keywords = ["ignition", "scaffolding", "cli", "kubernetes", "opentofu"]
+requires-python = ">=3.11"
+# the standard library only, so `uvx` starts it in a moment
+dependencies = []
+
+[project.urls]
+Homepage = "https://apollogeddon.github.io/ignition-demo/"
+Repository = "https://github.com/apollogeddon/ignition-demo"
+
+[project.scripts]
+ignite = "ignite.cli:main"
+
+[dependency-groups]
+dev = ["pytest>=9.0", "ruff>=0.14"]
+
+[build-system]
+requires = ["uv_build>=0.7,<0.14"]
+build-backend = "uv_build"
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF", "PL", "PTH"]
+ignore = ["PLR0913", "PLR2004"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

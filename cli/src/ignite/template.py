@@ -1,0 +1,159 @@
+"""The Ignition template: fetching it, reading its manifest, and turning its files into a project's."""
+
+from __future__ import annotations
+
+import hashlib
+import re
+import shutil
+import subprocess
+import tempfile
+import tomllib
+from collections.abc import Iterator
+from contextlib import contextmanager
+from dataclasses import dataclass, field
+from pathlib import Path, PurePosixPath
+
+DEFAULT_SOURCE = "https://github.com/apollogeddon/ignition-demo"
+DEFAULT_REF = "main"
+MANIFEST = "ignite/manifest.toml"
+STARTER = "ignite/starter"
+TEMPLATES = "ignite/templates"
+
+CLASSES = ("managed", "seeded", "example", "excluded")
+
+# a block runs from "<comment> ignite: projects..." to "<comment> ignite: end", whatever the comment's indent
+BLOCK = re.compile(
+    r"(?m)^(?P<open>[ \t]*#[^\n]*\bignite: projects\b[^\n]*\n)(?P<body>.*?)(?P<close>^[ \t]*# ignite: end[^\n]*$)", re.S
+)
+
+
+class IgniteError(Exception):
+    """A problem the user can act on: printed without a traceback."""
+
+
+@dataclass(frozen=True)
+class Block:
+    file: str
+    line: str
+
+
+@dataclass(frozen=True)
+class Rendered:
+    source: str
+    path: str
+
+
+@dataclass
+class Manifest:
+    classes: dict[str, tuple[str, ...]]
+    example: str
+    blocks: tuple[Block, ...] = ()
+    templates: tuple[Rendered, ...] = ()
+    # the most specific path first, so it wins
+    _order: list[tuple[str, str]] = field(default_factory=list)
+
+    @classmethod
+    def load(cls, path: Path) -> Manifest:
+        data = tomllib.loads(path.read_text())
+        classes = {name: tuple(data.get(name, {}).get("paths", ())) for name in CLASSES}
+        manifest = cls(
+            classes=classes,
+            example=data.get("example", {}).get("name", "example"),
+            blocks=tuple(Block(b["file"], b["line"]) for b in data.get("block", ())),
+            templates=tuple(Rendered(t["source"], t["path"]) for t in data.get("template", ())),
+        )
+        pairs = [(p.rstrip("/"), name) for name, paths in classes.items() for p in paths]
+        manifest._order = sorted(pairs, key=lambda pair: len(PurePosixPath(pair[0]).parts), reverse=True)
+        return manifest
+
+    def classify(self, path: str) -> str | None:
+        """The class of a template file, from the most specific path that names it; None if none does."""
+        for prefix, name in self._order:
+            if path == prefix or path.startswith(prefix + "/"):
+                return name
+        return None
+
+
+@dataclass
+class Template:
+    """A checked-out template: its files (as git lists them) and its manifest."""
+
+    root: Path
+    commit: str
+    manifest: Manifest
+
+    def files(self) -> list[str]:
+        """Every file git tracks or would track: committed, staged or new, but not ignored."""
+        out = _git(self.root, "ls-files", "--cached", "--others", "--exclude-standard", "-z")
+        return sorted(f for f in out.split("\0") if f and (self.root / f).is_file())
+
+    def starter(self) -> dict[str, Path]:
+        base = self.root / STARTER
+        return {p.relative_to(base).as_posix(): p for p in sorted(base.rglob("*")) if p.is_file()}
+
+
+def _git(cwd: Path, *args: str) -> str:
+    try:
+        return subprocess.run(["git", *args], cwd=cwd, check=True, capture_output=True, text=True).stdout
+    except FileNotFoundError as error:
+        raise IgniteError("git isn't installed, and ignite needs it to fetch the template") from error
+    except subprocess.CalledProcessError as error:
+        raise IgniteError(f"git {' '.join(args)} failed: {error.stderr.strip() or error.stdout.strip()}") from error
+
+
+@contextmanager
+def fetch(source: str, ref: str) -> Iterator[Template]:
+    """The template at ref: a local folder as it is (for working on the template itself), or a git URL fetched
+    at that branch, tag or commit into a temporary folder, removed afterwards."""
+    local = Path(source).expanduser()
+    if local.is_dir():
+        root = local.resolve()
+        commit = _git(root, "rev-parse", "HEAD").strip()
+        yield _open(root, commit)
+        return
+    with tempfile.TemporaryDirectory(prefix="ignite-") as tmp:
+        root = Path(tmp)
+        _git(root, "init", "-q")
+        _git(root, "fetch", "-q", "--depth", "1", source, ref)
+        _git(root, "checkout", "-q", "FETCH_HEAD")
+        yield _open(root, _git(root, "rev-parse", "HEAD").strip())
+
+
+def _open(root: Path, commit: str) -> Template:
+    manifest = root / MANIFEST
+    if not manifest.is_file():
+        raise IgniteError(f"{root} has no {MANIFEST}: is it the Ignition template, at a release with ignite?")
+    return Template(root=root, commit=commit, manifest=Manifest.load(manifest))
+
+
+def projects(target: Path) -> list[str]:
+    """The project's Ignition projects: every projects/<name> with a src folder."""
+    return sorted(p.parent.name for p in (target / "projects").glob("*/src") if p.is_dir())
+
+
+def render_blocks(text: str, block: Block, names: list[str]) -> str:
+    """The file with its ignite block listing these projects."""
+    lines = "".join(block.line.format(name=name) + "\n" for name in names)
+    rendered, count = BLOCK.subn(lambda m: m["open"] + lines + m["close"], text)
+    if count != 1:
+        raise IgniteError(f"{block.file} should have one '# ignite: projects' block, but has {count}")
+    return rendered
+
+
+def normalise(path: str, data: bytes, blocks: tuple[Block, ...]) -> bytes:
+    """What a framework file is compared by: line endings as LF, and its ignite block emptied, as the block
+    follows the project's own folders rather than the template."""
+    data = data.replace(b"\r\n", b"\n")
+    if any(b.file == path for b in blocks):
+        text = data.decode()
+        data = BLOCK.sub(lambda m: m["open"] + m["close"], text).encode()
+    return data
+
+
+def digest(path: str, data: bytes, blocks: tuple[Block, ...]) -> str:
+    return hashlib.sha256(normalise(path, data, blocks)).hexdigest()
+
+
+def copy(source: Path, destination: Path) -> None:
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(source, destination)
