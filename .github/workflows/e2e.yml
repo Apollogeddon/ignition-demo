@@ -7,7 +7,7 @@ name: e2e
 # a user would: both gateways Ready, the active Service routing to one, StatusPing through the ingress,
 # HTTP redirected to HTTPS, the database connection valid through the gateway API, the Assets page's
 # named query returning rows, and the backup jobs; scripts/perspective_check.py opens every Perspective page in
-# a browser. tofu validate and test can't catch a provider or chart
+# a browser; and scripts/restore-drill.sh restores the newest gateway backup into a fresh gateway. tofu validate and test can't catch a provider or chart
 # that the cluster refuses (Pod Security rejecting the database, a Backup that never syncs): this does.
 #
 # chart_repository deploys an ignition-failover chart from a checkout instead of the pinned chart_version,
@@ -224,6 +224,13 @@ jobs:
           path: ${{ runner.temp }}/perspective
           if-no-files-found: ignore
           retention-days: 7
+      # The newest gateway backup, which the checks above had the CronJob take, restored into a fresh
+      # gateway from the same image on the runner: it must start and bring back every core resource.
+      # The backup holds the gateway's secrets, so it isn't kept as an artifact.
+      - name: Restore the gateway backup
+        env:
+          IMAGE: ${{ env.IMAGE_REPOSITORY }}:${{ env.IMAGE_TAG }}
+        run: scripts/restore-drill.sh
       # what went wrong, without the Secrets: the release, its pods, their events and logs
       - name: Show the cluster's state
         if: failure()

@@ -52,7 +52,7 @@ jobs:
           RESOURCES: '^(scripts/|gateway/|projects/|database/|cluster/|develop/|webpage/|.*\.sh$|\.shellcheckrc$)'
           TOFU: '^(cluster/|develop/|gateway/Dockerfile$|\.trivyignore$)'
           IMAGE: '^(gateway/|projects/(library|project)/src/)'
-          E2E: '^(cluster/|gateway/|projects/|database/|scripts/e2e-check\.sh$|scripts/perspective_check\.py$)'
+          E2E: '^(cluster/|gateway/|projects/|database/|scripts/e2e-check\.sh$|scripts/perspective_check\.py$|scripts/restore-drill\.sh$)'
         run: |
           if [ "$EVENT" != pull_request ] || ! git cat-file -e "$BASE^{commit}" 2>/dev/null; then
             for check in projects resources tofu image e2e; do echo "$check=true" >> "$GITHUB_OUTPUT"; done

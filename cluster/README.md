@@ -235,6 +235,14 @@ After the apply:
 
 Copy the claims off the cluster too (Velero, or `kubectl cp`).
 
+`scripts/restore-drill.sh` proves a gateway backup restores: it copies the newest `.gwbk` off `ignition-backup`, restores it into a fresh gateway from the same image with Ignition's `-r`, and checks every resource in the running gateway's `core` configuration came back. The e2e pipeline runs it on every deploy. To run it against your own environment, from somewhere `kubectl` and Docker both reach:
+
+```sh
+IMAGE=<the deployed gateway image> scripts/restore-drill.sh
+```
+
+The backup holds the gateway's secrets; the drill keeps it in a temporary folder and deletes it when it finishes.
+
 #### A failed install
 
 A pair's first install takes about 5 minutes; the module waits up to `timeout` (15 minutes). With `atomic` (default) a failed install is uninstalled, so the next apply retries, and a failed upgrade rolls back. To keep a failing install's pods to debug, apply with `-var gateway_atomic=false`, then `kubectl -n ignition get pods,events`, `kubectl -n ignition logs ignition-1 --all-containers` and `helm -n ignition status ignition`.
