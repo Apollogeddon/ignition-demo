@@ -154,6 +154,37 @@ def digest(path: str, data: bytes, blocks: tuple[Block, ...]) -> str:
     return hashlib.sha256(normalise(path, data, blocks)).hexdigest()
 
 
-def copy(source: Path, destination: Path) -> None:
+# Markdown the template writes for itself and for projects at once, in HTML comments the docs never show:
+#   <!-- ignite: template --> ... <!-- ignite: end -->   the template's own: dropped from a project
+#   <!-- ignite: example --> ... <!-- ignite: end -->    about the example: kept only in a project that has it
+#   <!-- ignite: project
+#   ...
+#   -->                                                  a project's own version: uncommented there
+SECTION = re.compile(
+    r"(?m)^[ \t]*<!-- ignite: (?P<kind>template|example) -->[ \t]*\n(?P<body>.*?)^[ \t]*<!-- ignite: end -->[ \t]*\n",
+    re.S,
+)
+PROJECT = re.compile(r"(?m)^[ \t]*<!-- ignite: project[ \t]*\n(?P<body>.*?)^[ \t]*-->[ \t]*\n", re.S)
+RENDERED = (".md",)
+
+
+def render(path: str, data: bytes, *, example: bool) -> bytes:
+    """A template file as a project gets it: its Markdown's ignite sections resolved; other files as they are."""
+    if not path.endswith(RENDERED) or b"<!-- ignite: " not in data:
+        return data
+    text = data.decode()
+    text = SECTION.sub(lambda m: m["body"] if m["kind"] == "example" and example else "", text)
+    text = PROJECT.sub(lambda m: m["body"], text)
+    # a dropped section can leave two blank lines behind
+    text = re.sub(r"\n{3,}", "\n\n", text)
+    return text.encode()
+
+
+def copy(source: Path, destination: Path, *, path: str = "", example: bool = False) -> None:
     destination.parent.mkdir(parents=True, exist_ok=True)
     shutil.copy2(source, destination)
+    if path:
+        data = source.read_bytes()
+        rendered = render(path, data, example=example)
+        if rendered != data:
+            destination.write_bytes(rendered)

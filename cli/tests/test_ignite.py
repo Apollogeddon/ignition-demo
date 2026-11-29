@@ -13,7 +13,7 @@ import pytest
 from ignite.cli import main
 from ignite.commands import init, sync
 from ignite.state import State
-from ignite.template import IgniteError, Manifest, fetch
+from ignite.template import IgniteError, Manifest, fetch, render
 
 TEMPLATE = Path(__file__).resolve().parents[2]
 
@@ -207,3 +207,34 @@ def test_ignite_toml_is_valid_toml(tmp_path: Path, template: Path) -> None:
     data = tomllib.loads((target / "ignite.toml").read_text())
     assert data["project"]["name"] == "Acme Plant"
     assert all(len(v) == 64 for v in data["managed"].values())
+
+
+def test_render_resolves_the_markdown_sections() -> None:
+    text = (
+        b"# Title\n\nShared.\n\n<!-- ignite: template -->\nTemplate only.\n<!-- ignite: end -->\n\n"
+        b"  <!-- ignite: example -->\n  - Example only.\n  <!-- ignite: end -->\n"
+        b"<!-- ignite: project\nProject only.\n-->\n\nEnd.\n"
+    )
+    starter = render("README.md", text, example=False).decode()
+    assert starter == "# Title\n\nShared.\n\nProject only.\n\nEnd.\n"
+    assert "  - Example only.\n" in render("README.md", text, example=True).decode()
+    assert render("notes.txt", text, example=False) == text
+
+
+def test_project_docs_leave_out_the_template(tmp_path: Path, template: Path) -> None:
+    starter = make(tmp_path, template)
+    for path in starter.rglob("*.md"):
+        text = path.read_text()
+        assert "<!-- ignite:" not in text, path
+        assert "ignite/manifest.toml" not in text, path
+        assert "webpage/src/content/docs" not in text, path
+    claude = (starter / ".claude/CLAUDE.md").read_text()
+    assert "Waterworks example** is live data" not in claude
+    assert "`ignite.toml`" in claude
+    assert "## The demo application" not in (starter / "projects/README.md").read_text()
+
+    example = make(tmp_path, template, example=True)
+    assert "## The demo application" in (example / "projects/README.md").read_text()
+    assert "Waterworks example** is live data" in (example / ".claude/CLAUDE.md").read_text()
+    report = sync(example, ref=None, source=None, check=True, force=False)
+    assert not report.changes and not report.edited

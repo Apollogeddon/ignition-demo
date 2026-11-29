@@ -9,7 +9,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from ignite.state import FILE, State
-from ignite.template import IgniteError, Template, copy, digest, fetch, projects, render_blocks
+from ignite.template import IgniteError, Template, copy, digest, fetch, projects, render, render_blocks
 
 NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9 ._-]*$")
 REPOSITORY = re.compile(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$")
@@ -49,11 +49,11 @@ def init(
             kind = manifest.classify(path)
             if kind == "excluded" or (kind == "example" and not example):
                 continue
-            copy(template.root / path, target / path)
+            copy(template.root / path, target / path, path=path, example=example)
             written.append(path)
         if not example:
             for path, file in template.starter().items():
-                copy(file, target / path)
+                copy(file, target / path, path=path)
                 written.append(path)
         owner_line = f"@{owner.lstrip('@')}" if owner else "@your-github-user"
         for rendered in manifest.templates:
@@ -150,7 +150,11 @@ def sync(target: Path, *, ref: str | None, source: str | None, check: bool, forc
 
         for path in sorted(new_files | set(state.managed)):
             local = target / path
-            content = (template.root / path).read_bytes() if path in new_files else None
+            content = (
+                render(path, (template.root / path).read_bytes(), example=state.example != "none")
+                if path in new_files
+                else None
+            )
             action, record = _decide(
                 local=digest(path, local.read_bytes(), blocks) if local.is_file() else None,
                 recorded=state.managed.get(path),
