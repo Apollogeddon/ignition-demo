@@ -76,6 +76,8 @@ jobs:
     timeout-minutes: 10
     permissions:
       contents: read
+      # the title, read at run time
+      pull-requests: read
       # the root tooling installs @apollogeddon/forgejs from GitHub Packages
       packages: read
     steps:
@@ -96,10 +98,14 @@ jobs:
         run: npm ci --ignore-scripts
         env:
           NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      # the title as it is now, not as the event recorded it: editing a title starts no run, so after a
+      # fix the failed job is re-run, and must read the new one
       - name: Lint the title
         env:
-          TITLE: ${{ github.event.pull_request.title }}
-        run: printf '%s\n' "$TITLE" | npx commitlint --verbose
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          NUMBER: ${{ github.event.pull_request.number }}
+        run: gh api "repos/$REPOSITORY/pulls/$NUMBER" --jq .title | npx commitlint --verbose
       - name: Lint the commits
         if: ${{ github.event.pull_request.user.type != 'Bot' }}
         env:
