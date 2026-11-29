@@ -6,9 +6,22 @@
 # passes, each broken part fails its own check, checks retry, and the API key
 # stays off the command line.
 set -euo pipefail
-script="$(cd "$(dirname "$0")/.." && pwd)/e2e-check.sh"
 work=$(mktemp -d)
 trap 'rm -rf "${work}"' EXIT
+# A copy of the script with a hook of its own, like an application's (scripts/e2e-check.d/*.sh): the
+# tests don't depend on which hooks the repository has, so they pass in a project made with ignite too
+mkdir -p "${work}/root/scripts/e2e-check.d"
+cp "$(cd "$(dirname "$0")/.." && pwd)/e2e-check.sh" "${work}/root/scripts/e2e-check.sh"
+script="${work}/root/scripts/e2e-check.sh"
+cat > "${work}/root/scripts/e2e-check.d/app.sh" <<'HOOK'
+# shellcheck shell=bash
+assets_query_rows() { named_query_rows "${QUERY_FILE}"; }
+live_readings() { count "SELECT count(*) FROM asset_reading WHERE ts > now() - interval '7 minutes';"; }
+historian_tags() { count "SELECT count(*) FROM sqlth_te;"; }
+check "the Assets page's named query returns rows" assets_query_rows
+check "the process timer logged readings in the last 7 minutes" live_readings
+check "the SQL historian has registered the UDTs' tags" historian_tags
+HOOK
 failures=0
 check() { if eval "$2"; then echo "ok   $1"; else echo "FAIL $1"; failures=$((failures + 1)); fi; }
 

@@ -1,0 +1,8 @@
+{
+  "pages": {
+    "/": {
+      "title": "Home",
+      "viewPath": "Page/Home"
+    }
+  }
+}
