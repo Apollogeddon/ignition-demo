@@ -23,5 +23,5 @@ The reference environment runs `ignition-failover` as a redundant pair, with `ac
 
 ## Alternatives considered
 
-- **Scaleout.** It separates user load from device load and scales the frontend horizontally, at the cost of a Gateway Network between tiers, remote tag providers, and more gateways to run and license. The chart supports it; this template doesn't yet include an environment for it.
+- **Scaleout.** It separates user load from device load and scales the frontend horizontally, at the cost of a Gateway Network between tiers, remote tag providers, and more gateways to run and license. The chart supports it; this template doesn't yet include an environment for it, but [Scaling out](../../guides/scaling-out/) covers what moving to it involves.
 - **A single gateway.** Simplest, and enough for development; the pair costs one more gateway and buys a failover measured in seconds.
