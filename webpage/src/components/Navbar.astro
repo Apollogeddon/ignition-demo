@@ -9,6 +9,7 @@ const link = (href: string) => `${base}${href}`.replace(/\/+/g, "/");
 // each link is current while the page is in its section
 const links = [
   ["Guides", "/docs/guides/getting-started/", "/docs/guides/"],
+  ["ignite", "/docs/ignite/overview/", "/docs/ignite/"],
   ["Components", "/docs/components/projects/", "/docs/components/"],
 ].map(([label, href, section]) => ({ label, href: link(href), current: path.includes(section) }));
 ---

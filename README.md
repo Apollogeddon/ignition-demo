@@ -65,7 +65,7 @@ npm config set "//npm.pkg.github.com/:_authToken" "<token>"
 uvx --from "git+https://github.com/apollogeddon/ignition-demo#subdirectory=cli" ignite init my-plant
 ```
 
-See [Start your own project](https://apollogeddon.github.io/ignition-demo/docs/guides/ignite/).
+See [Start your own project](https://apollogeddon.github.io/ignition-demo/docs/ignite/overview/).
 
 ## Quick start
 

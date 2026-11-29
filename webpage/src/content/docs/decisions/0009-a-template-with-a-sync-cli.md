@@ -19,6 +19,8 @@ A team adopting this repository copied it and then deleted the Waterworks exampl
 - **It runs with `uvx`** from this repository's `cli/` folder, and uses only Python's standard library: no install, nothing to publish.
 - **The template generates what depends on a project's folders,** the `# ignite: projects` blocks, rather than copying them.
 
+[ignite](../../ignite/overview/) documents the commands and how sync decides.
+
 ## Consequences
 
 - **A new project passes every check from its first commit,** as CI makes a starter project from each pull request and runs its checks.

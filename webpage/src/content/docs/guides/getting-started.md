@@ -4,7 +4,7 @@ order: 1
 description: Clone the repository, run a local gateway and make your first change.
 ---
 
-This guide is for anyone trying the demo for the first time. It gets a gateway running on your machine with the demo projects loaded, then walks through one change from the Designer to a commit.
+This guide is for anyone trying the demo for the first time. It gets a gateway running on your machine with the demo projects loaded, then walks through one change from the Designer to a commit. To make your own repository from the template instead, see [Start your own project](../../ignite/overview/).
 
 ## Requirements
 
