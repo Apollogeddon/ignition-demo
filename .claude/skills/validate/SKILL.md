@@ -1,6 +1,6 @@
 ---
 name: validate
-description: Run every check CI runs on this repository (OpenTofu fmt/validate/test, the scripts and their tests, the projects' ruff/basedpyright/compat/pytest for 8.1 and 8.3, actionlint, markdownlint) and report pass/fail per area. Use before calling a change done, or when asked to validate, lint or test.
+description: Run every check CI runs on this repository (OpenTofu fmt/validate/test, the scripts and their tests, the projects' ruff/basedpyright/compat/pytest for 8.1 and 8.3, actionlint, markdownlint, the website's Biome, type check and build, and commitlint) and report pass/fail per area. Use before calling a change done, or when asked to validate, lint or test.
 ---
 
 Run from the repository root. Run every area unless the user named some. Never stop at the first failure. End with one table, `area | check | pass/fail/skipped (why)`. Print only the failing output.
@@ -81,4 +81,29 @@ uv run --no-sync basedpyright && uv run --no-sync pytest -q
 
 ## 5. docs
 
-`npx markdownlint-cli2 "**/*.{md,mdx}"` (check only; `npm run lint:md` adds `--fix`). Without `node_modules` (`npm ci` needs a GitHub Packages token for `@apollogeddon/forgejs`), run `npx markdownlint-cli2@0.24.1`, the version `package.json` pins. `webpage/` lint and build (`npm run lint`, `type`, `build` there) run only when the site changed.
+`npx markdownlint-cli2 "**/*.{md,mdx}"` (check only; `npm run lint:md` adds `--fix`). Without `node_modules` (`npm ci` needs a GitHub Packages token for `@apollogeddon/forgejs`), run `npx markdownlint-cli2@0.24.2`, the version `package.json` pins.
+
+## 6. website
+
+CI's `website` stages, in `webpage/`. Run them on every validation, not only when the site changed: a shared style or a README mirror breaks pages the change didn't touch.
+
+```sh
+cd webpage
+npx @biomejs/biome ci .
+npm run type
+npm run build
+```
+
+- `npm ci` needs the GitHub Packages token, as above. Without it: **skipped (no token)**, never passed. Don't check a copy with other dependency versions instead: a different Biome reports differently.
+- `biome ci` checks; `npm run lint` rewrites. Fix what it reports with `npm run lint`, then check again.
+- CI also runs axe on every page of the built site, and lychee on its links. Run axe when a style, colour or component changed: serve `dist/` with `npx astro preview`, then check each page in the sitemap in **both** themes (set `data-theme` on `<html>`). Dark-only and light-only contrast failures both happen.
+
+## 7. commits
+
+The branch's commits against `commitlint.config.js`, as CI's `commits / lint` checks them:
+
+```sh
+npx commitlint --from origin/main --to HEAD --verbose
+```
+
+A header is at most 100 characters. If one fails, say which: rewording a pushed commit needs the user's go-ahead.

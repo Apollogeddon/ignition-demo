@@ -17,6 +17,8 @@ A `PostToolUse` hook (`.claude/hooks/read_counter.py`) reminds you past 10 Read/
   - **projects:** in `projects/`, `uv run poe lint`, `type`, `compat`, `test` and `sync-check`, for both the `ignition83` (default) and `ignition81` groups.
   - **ci:** `actionlint` on changed workflows.
   - **docs:** `npm run lint:md` (markdownlint-cli2, `.markdownlint-cli2.jsonc`).
+  - **website:** in `webpage/`, `npx @biomejs/biome ci .`, `npm run type` and `npm run build`; axe in both themes when a style or component changed.
+  - **commits:** `npx commitlint --from origin/main --to HEAD` (CI's `commits / lint` also checks the PR title).
 - Run `/code-review` (medium+) on non-trivial diffs before considering them done; use `/simplify` as a cleanup pass afterward.
 
 ## Architecture
