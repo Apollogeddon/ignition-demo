@@ -17,3 +17,7 @@ description: Move the repository to a new Ignition patch release on the 8.1 or 8
 4. **API stubs.** `ignition-api-stubs` follows its own releases. If one exists for the new release, update the `ignition81`/`ignition83` group in `projects/pyproject.toml` and its comment, then `cd projects && uv lock`. If none exists, leave the group and update the comment.
 5. **Validate:** run `scripts/check-ignition-versions.sh` until it prints `Ignition versions match gateway/base`, then `bash scripts/tests/check-ignition-versions_test.sh` and `bash gateway/tests/*_test.sh`, and `tofu test` in `cluster/modules/gateway` and `cluster/environments/k3s/infra` if tftest files changed. Run the projects' checks if the stubs moved (see `/validate`). The image itself is smoke-tested by CI's `docker / test`, or locally with `gateway/tests/smoke.sh` when asked.
 6. **Commit:** `fix(gateway): move ignition 8.3 to <new release>, so the image runs the latest patch release` (stage the files by name).
+
+## Moving a running environment
+
+The steps above change the repository. A running environment moves only when its `TFVARS` names a release image on the new version, and that is the user's call: never deploy it yourself. When they ask how, walk them through `cluster/README.md` (Upgrading Ignition on a running environment): check that `gateway/modules/` supports the new version, back up first, deploy to staging and let it run, then roll prod, and don't fail over mid-rollout. 8.1 to 8.3 is a new environment, not an upgrade in place.

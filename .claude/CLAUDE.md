@@ -61,7 +61,8 @@ Ignition 8.1 or 8.3 as code: one repository builds the gateway image, its config
 - **An Ignition version:** follow `/bump-ignition`; `scripts/check-ignition-versions.sh` lists every place still on the old release.
 - **A `resource.json`:** keep it sanitised (`scripts/sanitise.py --fix`), and regenerate the 8.1 event scripts with `scripts/generate-event-scripts.sh` when a gateway event, timer or message handler changes.
 - **A UDT** (`projects/library/src/udts`): on a running develop gateway, import the edited file (8.3: `POST /data/api/v1/tags/import`) before the project is scanned, as the update event exports the gateway's definitions back over the files.
-- **A project script:** Jython 2.7 rules (type comments, `.format()`, `from .code import *` in `__init__.py`, listed in `resource.json`), plus a test in `projects/<project>/tests`.
+- **A project script, named query, view or UDT:** start with `/new-script`, `/new-query`, `/new-view` or `/edit-udt` (`uv run poe scaffold` lays the files out); a script from the Designer or another project goes through `/adopt-script`.
+- **A project script:** Jython 2.7 rules (type comments, `.format()`, `from .code import *` in `__init__.py`, listed in `resource.json`), plus a test in `projects/<project>/tests`. A script inside a view (a transform, event or handler) is checked by `uv run poe views`; keep a transform to one call into a script module.
 - **A workflow:** actionlint, the job table in `.github/WORKFLOWS.md`, and the `changes` filter in `.index.yml` if it adds paths.
 - **A significant decision** (a pattern others will follow, something hard to reverse, or an alternative ruled out): a record in `.claude/decisions/`, from the template in its `README.md`.
 <!-- ignite: template -->

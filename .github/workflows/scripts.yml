@@ -33,11 +33,13 @@ jobs:
         run: git ls-files -z -- '*resource.json' | xargs -0 uv run --no-project scripts/sanitise.py --check
       - name: Check the Ignition versions match the pinned base images
         run: scripts/check-ignition-versions.sh
+      # ignite: 8.1 only
       - name: Check the 8.1 gateway events match the event script files
         run: |
           scripts/generate-event-scripts.sh
           git diff --exit-code -- 'projects/*/src/ignition/event-scripts' \
             || { echo "::error::run scripts/generate-event-scripts.sh and commit the result"; exit 1; }
+      # ignite: end 8.1
 
   test:
     name: test
@@ -62,8 +64,13 @@ jobs:
           persist-credentials: false
       - name: Set up uv
         uses: astral-sh/setup-uv@v7
-      - name: Test the sanitiser
-        run: uv run --no-project --with pytest pytest -q scripts/tests
+      # the projects' environment, as adopt and the view check run ruff, vermin and forgepy from it
+      - name: Test the scripts
+        run: uv run --frozen --project projects pytest -q -p no:cacheprovider scripts/tests
+      # transforms, events, message handlers and custom methods inside the views
+      - name: Check the scripts in the views
+        working-directory: projects
+        run: uv run --frozen poe views
       # database/init as PostgreSQL's entrypoint runs it, then each named query in a rolled-back transaction
       - name: Test the named queries against the schema
         env:
@@ -77,6 +84,8 @@ jobs:
           uv run --no-project --with pytest --with 'psycopg[binary]==3.3.3' pytest -q database/tests
       - name: Test the Ignition version check
         run: bash scripts/tests/check-ignition-versions_test.sh
+      - name: Test the convergence watch
+        run: bash scripts/tests/convergence-watch_test.sh
       - name: Test the e2e checks
         run: bash scripts/tests/e2e-check_test.sh
       - name: Test the restore drill

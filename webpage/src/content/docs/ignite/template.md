@@ -49,6 +49,10 @@ uvx --from ./cli ignite init "$TMPDIR/example" --source . --no-git --example
 
 `--source .` uses this checkout as it is on disk, uncommitted changes included.
 
+## Ignition 8.1's parts
+
+A file only 8.1 needs goes under `[line."8.1"]` in `ignite/manifest.toml`, as well as in its class. Lines only 8.1 needs inside a shared file go between `# ignite: 8.1 only` and `# ignite: end 8.1`, indented with them. The wording keeps ruff from taking them for commented-out code. `ignite / starter (8.3 only)` makes a project with `--no-81` and runs its checks.
+
 ## A project folder line
 
 A framework file that lists every Ignition project gets a `# ignite: projects` … `# ignite: end` block and a `[[block]]` entry with the line to write per project, `{name}` standing for the project's folder. Sync writes it from the project's `projects/*/src`, and leaves it out of the file's hash.

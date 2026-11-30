@@ -23,6 +23,7 @@ ignite init my-plant --owner my-org/ignition-team --repository my-org/my-plant
 | `path` | The folder to make it in: new, or empty |
 | `--name` | The system's name, for the README (default: the folder's name) |
 | `--example` | The Waterworks example (the live plant model, its pages, database and checks) instead of the starter |
+| `--no-81` | 8.3 only: leaves out 8.1's seed, event scripts, configuration adapter, API stubs and CI jobs, and their lines in shared files. `ignite.toml` records it (`lines`), and sync keeps them out. Not with `--example` |
 | `--owner` | The GitHub user or `org/team` that reviews every change, for `.github/CODEOWNERS` (default: a placeholder) |
 | `--repository` | The GitHub repository it will live in, as `owner/name`, for `.github/SECURITY.md` |
 | `--ref` | The template's branch, tag or commit (default: `main`). `ignite.toml` records it, and `sync` follows it |
@@ -34,6 +35,7 @@ It writes:
 
 - every framework and seeded file, with its Markdown's [ignite sections](../sync/#markdown-for-the-template-and-for-projects) resolved;
 - the starter, or with `--example` the example's files;
+- with `--no-81`, none of the files `ignite/manifest.toml` lists under `[line."8.1"]`, and none of the lines marked `# ignite: 8.1 only` in the rest;
 - `README.md`, `.github/CODEOWNERS`, `.github/SECURITY.md` and the release-please files from the template's `ignite/templates`, with the name, owner and repository;
 - the [project blocks](../sync/#project-blocks), listing the projects it made;
 - `ignite.toml`, the template's source, ref and commit, and a hash of every framework file.

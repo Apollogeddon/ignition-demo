@@ -15,7 +15,7 @@ The root workflow, [`.index.yml`](./workflows/.index.yml) (`index`), runs on eve
 | `scripts / lint`, `scripts / test` | `scripts.yml` | On a pull request that changes the scripts, the gateway, the projects or the database, and for a release ([Scripts](#scripts)) |
 | `infra / lint`, `infra / test`, `infra / scan` | `infra.yml` | On a pull request that changes the OpenTofu code or the Dockerfile, and for a release ([Infra](#infra)) |
 | `docker (8.1)`, `docker (8.3)` / `build`, `test`, `push` | `docker.yml` | On a pull request that changes the image, once the library and scripts checks pass; on every push to `main`, which pushes the image ([Gateway image](#gateway-image)) |
-| `e2e (published) / deploy`, `e2e (ignition-helm) / deploy`, `e2e (upgrade) / deploy` | `e2e.yml` | On a pull request that changes the cluster code, the gateway, the projects or the database, against the pinned chart, and as an upgrade from its base when it changes the cluster code or the image; nightly and on a manual run, also against an ignition-helm branch ([E2E](#e2e)) |
+| `e2e (published) / deploy`, `e2e (ignition-helm) / deploy`, `e2e (upgrade) / deploy`, `e2e (convergence) / deploy` | `e2e.yml` | On a pull request that changes the cluster code, the gateway, the projects or the database, against the pinned chart, and as an upgrade from its base when it changes the cluster code or the image; nightly and on a manual run, also against an ignition-helm branch ([E2E](#e2e)) |
 | `deploy / plan`, `deploy / apply` | `deploy.yml` | On a manual run, and on a push to `main` when the `DEPLOY_ON_PUSH` variable is `true` ([Deploy](#deploy)) |
 | `publish / assets` | (this workflow) | When the run creates a release, once its checks and images pass ([Releases](#releases)) |
 | `website / lint`, `scan`, `build`, `check` | forgejs's `website.yml` | Every run but the weekly one, when there's a site in `webpage/` ([Documentation site](#documentation-site)) |
@@ -26,7 +26,7 @@ The root workflow, [`.index.yml`](./workflows/.index.yml) (`index`), runs on eve
 
 <!-- ignite: template -->
 
-In the template itself, `ignite / test` and `ignite / starter` (`ignite.yml`) run on every pull request, and for a release: the CLI's lint and tests, then a project made with `ignite init` from the pull request, checked as its own CI would check it ([ignite](#ignite)).
+In the template itself, `ignite / test`, `ignite / starter` and `ignite / starter (8.3 only)` (`ignite.yml`) run on every pull request, and for a release: the CLI's lint and tests, then a project made with `ignite init` from the pull request, checked as its own CI would check it ([ignite](#ignite)).
 
 <!-- ignite: end -->
 
@@ -77,6 +77,8 @@ There's nothing to build, so the `build` stage is off, and Gitleaks is turned of
 
 `ignite / starter`: a project made with `uvx --from ./cli ignite init --source .`, then the checks its own CI runs: the projects' for 8.3 and 8.1, the named queries, the scripts' tests, and its 8.1 event scripts regenerated from its 8.3 ones and compared with `ignite/starter`'s. A template change that would break a new project fails here.
 
+`ignite / starter (8.3 only)`: the same for a project made with `--no-81`. It also fails if any `# ignite: 8.1 only` line is left in it.
+
 <!-- ignite: end -->
 
 ## Infra
@@ -115,8 +117,11 @@ On a failure it prints pods, events, certificates and gateway logs, never Secret
 | `e2e (published)` | the gateway module's `chart_version` | On a pull request that changes `cluster/`, `gateway/`, `projects/`, `database/` or the check scripts; nightly; manual |
 | `e2e (ignition-helm)` | [ignition-helm](https://github.com/apollogeddon/ignition-helm)'s `charts/failover` at `E2E_CHART_REF` (default `main`), through `chart_path` | Nightly; manual |
 | `e2e (upgrade)` | the gateway module's `chart_version` | On a pull request that changes the cluster code or the image: the base commit deployed first, then the pull request applied over it |
+| `e2e (convergence)` | the gateway module's `chart_version` | Nightly; manual: an upgrade from the same commit with a marked page title, watching what the new Backup serves while the Master restarts |
 
 `e2e (upgrade)` passes the pull request's base as `upgrade_from`. The pipeline checks that commit out, builds its image, applies its own `infra` and `config` stages and runs its own `e2e-check.sh`. Then the usual steps apply the pull request's stages over the same state, as an upgrade of a running pair, and every check above runs against the upgraded deployment. A fresh deploy hides what only an upgrade meets: a field Kubernetes won't change in place, a renamed resource OpenTofu would replace, a chart upgrade the release refuses.
+
+`e2e (convergence)` answers a question about the gateway rather than about a change: during a rolling upgrade, does the new Backup serve the new image's projects, or the old Master's copied by redundancy sync? It sets `convergence`, which builds this commit's image with the `/` page's title set to `convergence-<run id>`, deploys the same commit unmarked first, and runs `scripts/convergence-watch.sh` beside the upgrade's apply. While the Backup runs the new image and the Master is old or restarting, the ingress routes to the Backup, and the watch loads the page there (`scripts/page_title.py`). It fails if the Backup served the old title, and warns if it got no reading in that window.
 
 To test another repository laid out as ignition-helm, call `e2e.yml` with `chart_repository` and `chart_ref`.
 
@@ -143,6 +148,10 @@ Give `k3s` required reviewers, both environments a deployment branch rule for `m
 - Without `KUBECONFIG`, `TF_STATE_PASSPHRASE` or `TFVARS`, `plan` leaves a notice and `apply` is skipped, so forks pass.
 - The jobs share a concurrency group, and the state's Lease stops a second apply.
 - The runner must reach the cluster's API, and the ingress for `config`.
+
+**Staging and prod.** Several environments can share one set of stages. A manual run takes `environment` (say `prod`) and `stages` (`k3s`), and a push deploys `DEPLOY_ENVIRONMENT` from `DEPLOY_STAGES` (repository variables, say `staging` and `k3s`). Each environment then has its own GitHub environments (`staging-plan` and `staging`, `prod-plan` and `prod`), its own secrets, and its own state, `ignition-infra-<environment>` and `ignition-config-<environment>`. Its `TFVARS` sets its own `namespace` and `hostname`, so the two can share a cluster (`cluster/environments/k3s/infra/staging.example.tfvars`). An environment in its own folder, such as plain `k3s`, keeps the state names it had.
+
+Promotion is the same image moving on: staging deploys the release's tag (or digest) from its `TFVARS`; once it has run there, set the same tag in prod's `TFVARS` and run `index` with `environment: prod`. The release's `images-<version>.txt` records which digest that was ([Releases](#releases)).
 
 **Cloud clusters.** For EKS, GKE or AKS, use OIDC instead of a kubeconfig: grant `id-token: write` in `deploy.yml` and in `.index.yml`'s `deploy` job, add the cloud's login action (`aws-actions/configure-aws-credentials`, `google-github-actions/auth`, `azure/login`) trusting the `environment:k3s` and `environment:k3s-plan` subjects, and write the kubeconfig with its CLI (`aws eks update-kubeconfig`, `gcloud container clusters get-credentials`, `az aks get-credentials`).
 

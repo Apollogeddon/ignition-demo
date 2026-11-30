@@ -10,7 +10,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from ignite.state import FILE, State
-from ignite.template import IgniteError, Template, copy, digest, fetch, projects, render, render_blocks
+from ignite.template import ALL_LINES, IgniteError, Template, copy, digest, fetch, projects, render, render_blocks
 
 NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9 ._-]*$")
 REPOSITORY = re.compile(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$")
@@ -30,12 +30,15 @@ def init(
     repository: str | None,
     force: bool,
     git: bool,
+    lines: tuple[str, ...] = ALL_LINES,
 ) -> list[str]:
     """Make a new project in target from the template; returns what it wrote, for the summary."""
     if not NAME.match(name):
         raise IgniteError(f"{name!r} isn't a usable name: use letters, digits, spaces, dots, dashes or underscores")
     if repository and not REPOSITORY.match(repository):
         raise IgniteError(f"{repository!r} isn't a GitHub repository: give it as owner/name")
+    if example and "8.1" not in lines:
+        raise IgniteError("the Waterworks example needs 8.1's event scripts: make it without --no-81")
     if target.exists() and any(target.iterdir()) and not force:
         raise IgniteError(f"{target} isn't empty: choose a new folder, or pass --force to write into it")
 
@@ -48,13 +51,15 @@ def init(
         written: list[str] = []
         for path in template.files():
             kind = manifest.classify(path)
-            if kind == "excluded" or (kind == "example" and not example):
+            if kind == "excluded" or (kind == "example" and not example) or manifest.line_only(path, lines):
                 continue
-            copy(template.root / path, target / path, path=path, example=example)
+            copy(template.root / path, target / path, path=path, example=example, lines=lines)
             written.append(path)
         if not example:
             for path, file in template.starter().items():
-                copy(file, target / path, path=path)
+                if manifest.line_only(path, lines):
+                    continue
+                copy(file, target / path, path=path, lines=lines)
                 written.append(path)
         owner_line = f"@{owner.lstrip('@')}" if owner else "@your-github-user"
         for rendered in manifest.templates:
@@ -72,7 +77,8 @@ def init(
             commit=template.commit,
             name=name,
             example=manifest.example if example else "none",
-            managed=_managed_digests(target, template),
+            managed=_managed_digests(target, template, lines),
+            lines=tuple(lines),
         )
         state.save(target)
 
@@ -89,15 +95,16 @@ def _write_blocks(target: Path, template: Template) -> None:
             path.write_text(render_blocks(path.read_text(), block, names))
 
 
-def _managed_files(template: Template) -> list[str]:
-    return [f for f in template.files() if template.manifest.classify(f) == "managed"]
+def _managed_files(template: Template, lines: tuple[str, ...] = ALL_LINES) -> list[str]:
+    manifest = template.manifest
+    return [f for f in template.files() if manifest.classify(f) == "managed" and not manifest.line_only(f, lines)]
 
 
-def _managed_digests(target: Path, template: Template) -> dict[str, str]:
+def _managed_digests(target: Path, template: Template, lines: tuple[str, ...] = ALL_LINES) -> dict[str, str]:
     blocks = template.manifest.blocks
     return {
         path: digest(path, (target / path).read_bytes(), blocks)
-        for path in _managed_files(template)
+        for path in _managed_files(template, lines)
         if (target / path).is_file()
     }
 
@@ -146,13 +153,13 @@ def sync(target: Path, *, ref: str | None, source: str | None, check: bool, forc
         blocks = template.manifest.blocks
         report.commit = template.commit
         names = projects(target)
-        new_files = set(_managed_files(template))
+        new_files = set(_managed_files(template, state.lines))
         managed: dict[str, str] = {}
 
         for path in sorted(new_files | set(state.managed)):
             local = target / path
             content = (
-                render(path, (template.root / path).read_bytes(), example=state.example != "none")
+                render(path, (template.root / path).read_bytes(), example=state.example != "none", lines=state.lines)
                 if path in new_files
                 else None
             )

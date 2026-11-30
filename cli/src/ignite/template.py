@@ -43,12 +43,19 @@ class Rendered:
     path: str
 
 
+def _line(key: str) -> str:
+    """An Ignition line as the manifest names it ("8.1", or "81"), as the project records it ("8.1")."""
+    return key if "." in key else f"{key[0]}.{key[1:]}"
+
+
 @dataclass
 class Manifest:
     classes: dict[str, tuple[str, ...]]
     example: str
     blocks: tuple[Block, ...] = ()
     templates: tuple[Rendered, ...] = ()
+    # paths only an Ignition line needs, by line: a project without that line doesn't get them
+    lines: dict[str, tuple[str, ...]] = field(default_factory=dict)
     # the most specific path first, so it wins
     _order: list[tuple[str, str]] = field(default_factory=list)
 
@@ -61,10 +68,23 @@ class Manifest:
             example=data.get("example", {}).get("name", "example"),
             blocks=tuple(Block(b["file"], b["line"]) for b in data.get("block", ())),
             templates=tuple(Rendered(t["source"], t["path"]) for t in data.get("template", ())),
+            # [line."8.1"] in TOML; a bare [line.81] means the same line
+            lines={_line(line): tuple(v.get("paths", ())) for line, v in data.get("line", {}).items()},
         )
         pairs = [(p.rstrip("/"), name) for name, paths in classes.items() for p in paths]
         manifest._order = sorted(pairs, key=lambda pair: len(PurePosixPath(pair[0]).parts), reverse=True)
         return manifest
+
+    def line_only(self, path: str, lines: tuple[str, ...]) -> bool:
+        """Whether a path belongs only to an Ignition line the project doesn't have."""
+        for line, paths in self.lines.items():
+            if line in lines:
+                continue
+            for entry in paths:
+                prefix = entry.rstrip("/")
+                if path == prefix or path.startswith(prefix + "/"):
+                    return True
+        return False
 
     def classify(self, path: str) -> str | None:
         """The class of a template file, from the most specific path that names it; None if none does."""
@@ -166,10 +186,33 @@ SECTION = re.compile(
 )
 PROJECT = re.compile(r"(?m)^[ \t]*<!-- ignite: project[ \t]*\n(?P<body>.*?)^[ \t]*-->[ \t]*\n", re.S)
 RENDERED = (".md",)
+# Any other text file can mark lines only an Ignition line needs, with its own comment syntax:
+#   # ignite: 8.1 only  ...  # ignite: end 8.1      dropped from a project without 8.1
+# (worded so ruff doesn't take the markers for commented-out code)
+LINE = re.compile(
+    r"(?m)^[ \t]*# ignite: (?P<line>\d+\.\d+) only[^\n]*\n(?P<body>.*?)^[ \t]*# ignite: end[^\n]*\n", re.S
+)
+ALL_LINES = ("8.1", "8.3")
 
 
-def render(path: str, data: bytes, *, example: bool) -> bytes:
-    """A template file as a project gets it: its Markdown's ignite sections resolved; other files as they are."""
+def _drop_lines(text: str, lines: tuple[str, ...]) -> str:
+    def keep(match: re.Match[str]) -> str:
+        return match[0] if match["line"] in lines else ""
+
+    return LINE.sub(keep, text)
+
+
+def render(path: str, data: bytes, *, example: bool, lines: tuple[str, ...] = ALL_LINES) -> bytes:
+    """A template file as a project gets it: its Markdown's ignite sections resolved, and any line-only
+    blocks of a line it doesn't have dropped; other files as they are."""
+    if b"# ignite: " in data and not path.endswith(RENDERED) and set(lines) != set(ALL_LINES):
+        try:
+            text = _drop_lines(data.decode(), lines)
+        except UnicodeDecodeError:
+            return data
+        if path.endswith(".py"):  # a dropped block can leave more blank lines than ruff's two
+            text = re.sub(r"\n{4,}", "\n\n\n", text)
+        data = text.encode()
     if not path.endswith(RENDERED) or b"<!-- ignite: " not in data:
         return data
     text = data.decode()
@@ -180,11 +223,13 @@ def render(path: str, data: bytes, *, example: bool) -> bytes:
     return text.encode()
 
 
-def copy(source: Path, destination: Path, *, path: str = "", example: bool = False) -> None:
+def copy(
+    source: Path, destination: Path, *, path: str = "", example: bool = False, lines: tuple[str, ...] = ALL_LINES
+) -> None:
     destination.parent.mkdir(parents=True, exist_ok=True)
     shutil.copy2(source, destination)
     if path:
         data = source.read_bytes()
-        rendered = render(path, data, example=example)
+        rendered = render(path, data, example=example, lines=lines)
         if rendered != data:
             destination.write_bytes(rendered)

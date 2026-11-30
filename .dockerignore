@@ -2,7 +2,9 @@
 *
 !gateway/modules/
 !gateway/assets/
+# ignite: 8.1 only
 !gateway/seed/
+# ignite: end 8.1
 !gateway/install-assets.sh
 !gateway/entrypoint.sh
 !gateway/api-token.sh

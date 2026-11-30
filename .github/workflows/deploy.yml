@@ -1,6 +1,7 @@
 name: deploy
 
-# Deploys an environment (cluster/environments/<environment>) with OpenTofu. plan plans the infra stage
+# Deploys an environment (cluster/environments/<environment>, or <stages> for several environments on the
+# same stages, such as staging and prod) with OpenTofu. plan plans the infra stage
 # into an encrypted plan file; apply, once the environment's required reviewers approve, applies that
 # plan and then the config stage. Each job reads the cluster's secrets from its GitHub environment:
 # plan from <environment>-plan (no reviewers), apply from <environment> (required reviewers), each with
@@ -25,6 +26,11 @@ on:
         required: false
         type: string
         default: k3s
+      stages:
+        description: "The folder under cluster/environments with the stages, when several environments share one (e.g. staging and prod both on k3s); empty: the environment's own folder. A shared folder keeps each environment's state apart, as ignition-infra-<environment> and ignition-config-<environment>"
+        required: false
+        type: string
+        default: ""
       runs_on:
         description: "The runner: one that reaches the cluster's API, and the gateway's ingress for the config stage"
         required: false
@@ -33,6 +39,8 @@ on:
 
 env:
   TOFU_VERSION: 1.13.1
+  # an environment in its own folder keeps the original state names; one sharing a folder gets its own
+  STATE_SUFFIX: ${{ (inputs.stages != '' && inputs.stages != inputs.environment) && format('-{0}', inputs.environment) || '' }}
 
 jobs:
   plan:
@@ -49,7 +57,7 @@ jobs:
     outputs:
       ready: ${{ steps.secrets.outputs.ready }}
     env:
-      STAGE: cluster/environments/${{ inputs.environment }}/infra
+      STAGE: cluster/environments/${{ inputs.stages || inputs.environment }}/infra
     steps:
       - name: Check the environment's secrets
         id: secrets
@@ -90,7 +98,7 @@ jobs:
           printf '%s\n' "$TFVARS" >"$STAGE/terraform.tfvars"
           export TF_VAR_kubeconfig="$RUNNER_TEMP/kubeconfig" TF_VAR_kube_context="$KUBE_CONTEXT"
           tofu -chdir="$STAGE" init -input=false \
-            -backend-config="secret_suffix=ignition-infra" -backend-config="namespace=$STATE_NAMESPACE" \
+            -backend-config="secret_suffix=ignition-infra$STATE_SUFFIX" -backend-config="namespace=$STATE_NAMESPACE" \
             -backend-config="config_path=$RUNNER_TEMP/kubeconfig" -backend-config="config_context=$KUBE_CONTEXT"
           tofu -chdir="$STAGE" plan -input=false -lock-timeout=5m -out=infra.tfplan
       # encrypted with the state passphrase (the stage's encryption block), as a plan holds every password
@@ -117,8 +125,8 @@ jobs:
     permissions:
       contents: read
     env:
-      INFRA: cluster/environments/${{ inputs.environment }}/infra
-      CONFIG: cluster/environments/${{ inputs.environment }}/config
+      INFRA: cluster/environments/${{ inputs.stages || inputs.environment }}/infra
+      CONFIG: cluster/environments/${{ inputs.stages || inputs.environment }}/config
     steps:
       - name: Check the environment's secrets
         env:
@@ -170,7 +178,7 @@ jobs:
         run: |
           export TF_VAR_kubeconfig="$RUNNER_TEMP/kubeconfig" TF_VAR_kube_context="$KUBE_CONTEXT"
           tofu -chdir="$INFRA" init -input=false \
-            -backend-config="secret_suffix=ignition-infra" -backend-config="namespace=$STATE_NAMESPACE" \
+            -backend-config="secret_suffix=ignition-infra$STATE_SUFFIX" -backend-config="namespace=$STATE_NAMESPACE" \
             -backend-config="config_path=$RUNNER_TEMP/kubeconfig" -backend-config="config_context=$KUBE_CONTEXT"
           tofu -chdir="$INFRA" apply -input=false -lock-timeout=5m infra.tfplan
       # The config stage reads the infra stage's outputs, so it can only be planned once infra is applied:
@@ -199,8 +207,8 @@ jobs:
           }
           CONFIG
           export TF_CLI_CONFIG_FILE="$RUNNER_TEMP/tofurc"
-          export TF_VAR_infra_state="{namespace = \"$STATE_NAMESPACE\", config_path = \"$RUNNER_TEMP/kubeconfig\", config_context = \"$KUBE_CONTEXT\"}"
+          export TF_VAR_infra_state="{secret_suffix = \"ignition-infra$STATE_SUFFIX\", namespace = \"$STATE_NAMESPACE\", config_path = \"$RUNNER_TEMP/kubeconfig\", config_context = \"$KUBE_CONTEXT\"}"
           tofu -chdir="$CONFIG" init -input=false \
-            -backend-config="secret_suffix=ignition-config" -backend-config="namespace=$STATE_NAMESPACE" \
+            -backend-config="secret_suffix=ignition-config$STATE_SUFFIX" -backend-config="namespace=$STATE_NAMESPACE" \
             -backend-config="config_path=$RUNNER_TEMP/kubeconfig" -backend-config="config_context=$KUBE_CONTEXT"
           tofu -chdir="$CONFIG" apply -input=false -lock-timeout=5m -auto-approve

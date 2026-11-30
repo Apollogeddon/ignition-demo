@@ -69,4 +69,19 @@ Every published tag starts with the Ignition version:
 | `<ignition version>-sha-<commit>` | Every push to `main` |
 | `<ignition version>-<release version>` | Each release |
 
-To deploy, set the new release's image tag (and optionally its digest) in the environment and apply it: by hand, or with a manual run of `index`, whose `deploy / apply` applies the `deploy / plan` the `k3s` environment's reviewers approved (see [Cluster](../../components/cluster/#from-ci)). Because the projects are in the image, a rollback is deploying the previous tag.
+To deploy, set the new release's image tag (and optionally its digest) in the environment and apply it: by hand, or with a manual run of `index`, whose `deploy / apply` applies the `deploy / plan` the `k3s` environment's reviewers approved (see [Cluster](../../components/cluster/#from-ci)). With a staging environment, a push to `main` can deploy there, and prod gets the same tag once staging has run it ([Cluster](../../components/cluster/#several-environments)). Because the projects are in the image, a rollback is deploying the previous tag.
+
+## A hotfix
+
+A deployed gateway's projects come from its image, so even a one-line fix to a production script is a pull request, a release and a deploy. Editing the gateway in the Designer would last only until its next restart. The route, with rough times: step 2's are from this repository's own CI runs on GitHub's hosted runners, and the rest are estimates to replace with your own:
+
+| Step | What happens | Time |
+| --- | --- | --- |
+| 1. Fix | A branch from `main`, the fix and its test, checked locally (`uv run poe lint`, `type`, `compat`, `test`, and the develop stack) | Yours |
+| 2. Pull request | The checks for what changed: for a script, `library` (about a minute), `scripts` (under a minute), `docker` (3 to 4 minutes, build and smoke test) and `e2e (published)` (about 10 minutes) | About 12 minutes |
+| 3. Review and merge | A reviewer approves; merging runs `main`'s pipeline, which pushes the `<ignition version>-main` and `-sha-<commit>` images | About 5 minutes |
+| 4. Release | Merging release-please's pull request (a `fix:` makes a patch release) runs the release's checks, pushes its images and attaches its files | About 10 minutes |
+| 5. Staging | The release's tag in staging's `TFVARS`, then a deploy (on the push, or a manual run): plan, approval, apply, and the gateways' rolling restart | 10 to 15 minutes, plus the approval |
+| 6. Prod | The same tag in prod's `TFVARS`, and a manual run with `environment: prod` | 10 to 15 minutes, plus the approval |
+
+That's about an hour from a reviewed fix to prod, most of it waiting on checks and approvals that a direct edit would skip. For an outage, steps 3 and 4 can run back to back as soon as the checks pass. Deploy times depend on the cluster, chiefly how long the gateways take to start, so time your own staging deploy once and keep the number here.

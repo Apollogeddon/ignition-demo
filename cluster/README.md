@@ -304,6 +304,29 @@ export SSL_CERT_FILE="$PWD/ca-bundle.pem"
 
 A manual run of `index` plans both stages and applies them once reviewers approve ([`.github/WORKFLOWS.md`](../.github/WORKFLOWS.md#deploy)).
 
+### Several environments
+
+Staging and prod can share these stages, and a cluster: each environment's `TFVARS` sets its own `namespace` and `hostname` (`k3s/infra/staging.example.tfvars`), and its state is its own (`secret_suffix` `ignition-infra-<environment>` and `ignition-config-<environment>`, which `deploy.yml` uses when `stages` names a shared folder). Everything an environment creates is in its namespace, apart from the namespace itself; the cert-manager ClusterIssuer is shared. Promote by moving prod's `image_tag` (or `image_digest`) to the one staging has run ([`.github/WORKFLOWS.md`](../.github/WORKFLOWS.md#deploy)).
+
+## Upgrading Ignition on a running environment
+
+`/bump-ignition` moves the repository to a new Ignition release; this is moving a running environment to it. Do it in staging first.
+
+1. **Check what the release changes.** Read Inductive Automation's release notes, and check that every third-party module in `gateway/modules/` supports the new version: a module that doesn't load stops the gateway's start.
+2. **Back up first.** Run the backup jobs now rather than waiting for the night, and keep the files outside the cluster:
+
+   ```sh
+   kubectl -n <namespace> create job --from=cronjob/ignition-backup pre-upgrade
+   kubectl -n <namespace> create job --from=cronjob/database-backup pre-upgrade-db
+   ```
+
+   `scripts/restore-drill.sh` restores the newest `.gwbk` into a throwaway gateway, so a backup that won't restore shows up now, not during a rollback.
+3. **Deploy to staging and let it run.** Set the new release's `image_tag` in staging's `TFVARS` and deploy. Then run `scripts/e2e-check.sh` and `scripts/perspective_check.py` against it, and leave it running through at least a day of its normal load: historian writes, alarm journal, scheduled scripts.
+4. **Roll prod.** The StatefulSet replaces the Backup (`ignition-1`) first, then the Master. While they run different versions the Backup reports `Incompatible`, which the chart's readiness tolerates. Don't fail over until both are on the new image: redundancy sync can copy the old Master's projects to the new Backup ([Gateway image](../gateway/README.md)).
+5. **Rolling back** is the previous `image_tag`, and, if the new version had already upgraded the gateway's internal database, a restore of the pre-upgrade backup: Ignition doesn't downgrade its own data.
+
+8.1 to 8.3 isn't an upgrade in place: it's one-way, and 8.3 stores its configuration differently. Stand 8.3 up as a new environment beside the 8.1 one, configure it through the `config` stage, and move clients over once it has run.
+
 ## Metrics
 
 A stock gateway has no Prometheus endpoint, but its REST API has what monitoring needs. With `metrics` set (the k3s environment's default), the `gateway` module runs Prometheus's [json_exporter](https://github.com/prometheus-community/json_exporter) beside the gateways. It reads each gateway's API with the module's key, through the chart's `<name>-primary` and `<name>-backup` headless Services, and publishes:

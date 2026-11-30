@@ -8,7 +8,9 @@ set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
 
 status=0
-for line in 8.1 8.3; do
+# each line the repository supports has a pin (a project made with `ignite init --no-81` has only 8.3's)
+for dir in gateway/base/*/; do
+  line=$(basename "${dir}")
   pin=$(sed -n 's|^FROM docker\.io/inductiveautomation/ignition:||p' "gateway/base/${line}/Dockerfile")
   if [ -z "${pin}" ]; then
     echo "gateway/base/${line}/Dockerfile: no ignition image tag" >&2

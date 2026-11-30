@@ -57,6 +57,7 @@ jobs:
           uv sync --frozen
           uv run ruff format --check . && uv run ruff check .
           uv run poe type && uv run poe compat && uv run poe test && uv run poe sync-check
+          uv run poe views && uv run poe adopt --check
       - name: Check the projects (8.1)
         working-directory: ${{ runner.temp }}/starter/projects
         env:
@@ -76,3 +77,36 @@ jobs:
           scripts/generate-event-scripts.sh
           git diff --exit-code -- 'projects/*/src/ignition/event-scripts' \
             || { echo "::error::regenerate ignite/starter's data.bin: run scripts/generate-event-scripts.sh in a starter project"; exit 1; }
+
+  # An 8.3-only starter (`ignite init --no-81`): none of 8.1's files or lines, and its checks still pass
+  starter-83:
+    name: starter (8.3 only)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - name: Check out
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v7
+      - name: Make an 8.3-only starter project
+        run: |
+          uvx --from ./cli ignite init "$RUNNER_TEMP/starter" --source . --name Starter --no-git --no-81
+          uvx --from ./cli ignite sync --check --path "$RUNNER_TEMP/starter"
+          if grep -rl --exclude-dir=.git 'ignite: 8[.]1 only' "$RUNNER_TEMP/starter"; then
+            echo "::error::8.1-only lines left in an 8.3-only project"; exit 1
+          fi
+      - name: Check the projects
+        working-directory: ${{ runner.temp }}/starter/projects
+        run: |
+          uv sync --frozen
+          uv run ruff format --check . && uv run ruff check .
+          uv run poe type && uv run poe compat && uv run poe test && uv run poe views
+      - name: Test the scripts
+        working-directory: ${{ runner.temp }}/starter
+        run: |
+          uv run --no-project --with pytest pytest -q database/tests
+          for test in scripts/tests/*_test.sh gateway/tests/*_test.sh; do bash "$test"; done

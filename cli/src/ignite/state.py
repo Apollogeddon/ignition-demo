@@ -26,6 +26,8 @@ class State:
     name: str
     example: str
     managed: dict[str, str] = field(default_factory=dict)
+    # the Ignition lines the project supports; a project without 8.1 has none of its files
+    lines: tuple[str, ...] = ("8.1", "8.3")
 
     @classmethod
     def load(cls, root: Path) -> State:
@@ -43,6 +45,7 @@ class State:
             name=project["name"],
             example=project["example"],
             managed=dict(data.get("managed", {})),
+            lines=tuple(project.get("lines", ("8.1", "8.3"))),
         )
 
     def save(self, root: Path) -> None:
@@ -53,6 +56,7 @@ class State:
             for key, value in (("source", self.source), ("ref", self.ref), ("commit", self.commit))
         ]
         lines += ["", "[project]", f"name = {json.dumps(self.name)}", f"example = {json.dumps(self.example)}"]
+        lines += [f"lines = {json.dumps(list(self.lines))}"]
         lines += ["", "[managed]"]
         lines += [f"{json.dumps(path)} = {json.dumps(digest)}" for path, digest in sorted(self.managed.items())]
         (root / FILE).write_text("\n".join(lines) + "\n")

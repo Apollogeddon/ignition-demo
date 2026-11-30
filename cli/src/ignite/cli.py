@@ -1,6 +1,6 @@
 """The ignite command line.
 
-ignite init my-plant [--example] [--owner USER] [--repository OWNER/NAME] [--ref REF]
+ignite init my-plant [--example | --no-81] [--owner USER] [--repository OWNER/NAME] [--ref REF]
 ignite sync [--ref REF] [--check] [--force]
 ignite doctor
 """
@@ -40,6 +40,14 @@ def _parser() -> argparse.ArgumentParser:
     p.add_argument("--source", default=DEFAULT_SOURCE, help="the template: a git URL, or a local checkout")
     p.add_argument("--force", action="store_true", help="write into a folder that isn't empty")
     p.add_argument("--no-git", dest="git", action="store_false", help="don't run git init")
+    p.add_argument(
+        "--no-81",
+        dest="lines",
+        action="store_const",
+        const=("8.3",),
+        default=("8.1", "8.3"),
+        help="8.3 only: leave out 8.1's seed, event scripts, adapter, stubs and CI (starter projects)",
+    )
 
     p = commands.add_parser("sync", help="update the framework files to the template at a ref")
     p.add_argument("--ref", help="the template's branch, tag or commit (default: the one recorded in ignite.toml)")
@@ -79,6 +87,7 @@ def _init(args: argparse.Namespace) -> int:
         repository=args.repository,
         force=args.force,
         git=args.git,
+        lines=args.lines,
     )
     what = f"the {EXAMPLE.title()} example" if args.example else "the starter project"
     print(f"Made {name} in {target} with {what}: {len(written)} files.")

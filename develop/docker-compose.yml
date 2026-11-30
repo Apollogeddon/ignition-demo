@@ -29,6 +29,7 @@ services:
       IGNITION_EDITION: standard
       GATEWAY_ADMIN_USERNAME: admin
       GATEWAY_ADMIN_PASSWORD: ${IGNITION_ADMIN_PASSWORD:?set it in develop/.env}
+      # ignite: 8.1 only
       # 8.1 only: variables for the seed spec (gateway/seed/seed.json), which
       # the startup event applies; 8.3 gets its configuration from
       # develop/config through the REST API
@@ -36,6 +37,7 @@ services:
       GATEWAY_DB_DEMO_USER: demo
       GATEWAY_DB_DEMO_PASSWORD: ${DB_PASSWORD:?set it in develop/.env}
       DEMO_USERS_PASSWORD: ${DEMO_USERS_PASSWORD:?set it in develop/.env}
+      # ignite: end 8.1
       # 8.3 only: the API key develop/config authenticates with (installed by
       # gateway/api-token.sh; empty installs none)
       GATEWAY_API_TOKEN: ${GATEWAY_API_TOKEN:-}
@@ -58,8 +60,10 @@ services:
       - ../projects/library/src:/usr/local/bin/ignition/assets/projects/library
       - ../projects/project/src:/usr/local/bin/ignition/assets/projects/project
       # ignite: end
+      # ignite: 8.1 only
       # the seed spec, live (8.1 applies it on start and after project changes)
       - ../gateway/seed:/usr/local/bin/ignition/assets/seed:ro
+      # ignite: end 8.1
     depends_on:
       database:
         condition: service_healthy

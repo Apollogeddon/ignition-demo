@@ -5,6 +5,17 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+    inputs:
+      environment:
+        description: "The environment to deploy (the deploy job): e.g. k3s, or prod to promote what staging runs"
+        required: false
+        type: string
+        default: ""
+      stages:
+        description: "The folder under cluster/environments its stages are in, when it isn't the environment's name (e.g. k3s for staging and prod)"
+        required: false
+        type: string
+        default: ""
   # sent by the merge pipeline, as a merge it makes starts no push run on main
   repository_dispatch:
     types: [auto-merged]
@@ -138,8 +149,10 @@ jobs:
     strategy:
       matrix:
         include:
+          # ignite: 8.1 only
           - ignition: "8.1"
             group: ignition81
+          # ignite: end 8.1
           - ignition: "8.3"
             group: ignition83
     uses: apollogeddon/forgepy/.github/workflows/library.yml@main
@@ -199,8 +212,10 @@ jobs:
     strategy:
       matrix:
         include:
+          # ignite: 8.1 only
           - ignition: "8.1"
             version: "8.1.55"
+          # ignite: end 8.1
           - ignition: "8.3"
             version: "8.3.10"
     uses: ./.github/workflows/docker.yml
@@ -251,6 +266,23 @@ jobs:
       ignition_version: "8.3.10"
       upgrade_from: ${{ github.event.pull_request.base.sha }}
 
+  # Whether a redundant pair converges on the image's projects during a rolling upgrade: this commit
+  # deployed, then the same commit with a marked page title applied over it, watching what the new Backup
+  # serves while the Master restarts. Nightly and on a manual run, as it answers a question about the
+  # gateway rather than about a change (cluster/README.md, Upgrading Ignition on a running environment)
+  e2e-convergence:
+    name: e2e (convergence)
+    if: >-
+      ${{ (github.event_name == 'schedule' && github.event.schedule == '43 1 * * *') ||
+      github.event_name == 'workflow_dispatch' }}
+    uses: ./.github/workflows/e2e.yml
+    permissions:
+      contents: read
+    with:
+      ignition_version: "8.3.10"
+      upgrade_from: ${{ github.sha }}
+      convergence: true
+
   # The release's files: a published release is immutable, so release-please leaves it a draft, and this
   # attaches the project exports, the images by digest and their checksums, then publishes it. A release
   # whose checks or images failed stays a draft; re-running the failed jobs finishes it.
@@ -298,7 +330,10 @@ jobs:
     permissions:
       contents: read
     with:
-      environment: k3s
+      # a manual run deploys the environment it names; a push deploys DEPLOY_ENVIRONMENT (staging, say),
+      # and the same release reaches prod by a manual run once it's proven there
+      environment: ${{ inputs.environment || vars.DEPLOY_ENVIRONMENT || 'k3s' }}
+      stages: ${{ inputs.stages || vars.DEPLOY_STAGES || '' }}
       runs_on: ${{ vars.DEPLOY_RUNNER || 'ubuntu-latest' }}
 
   # forgejs's website pipeline for the documentation site: Gitleaks over the whole repository (so it
