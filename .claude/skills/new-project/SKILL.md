@@ -11,7 +11,7 @@ description: Add another Ignition project to the repository (a folder under proj
    uv run poe scaffold project <name> --title "<Title>"
    ```
 
-   It writes `projects/<name>/src/project.json` (parent `library`), a `home` module with its test, a `Page/Home` view on the `Hmi` classes mapped to `/`, and adds the project to `pyrightconfig.json`, coverage, and the `# ignite: projects` blocks in `gateway/Dockerfile`, `.dockerignore` and `develop/docker-compose.yml`.
+   It writes `projects/<name>/src/project.json` (parent `library`), a `home` module with its test, a `Page/Home` view on the `Hmi` classes mapped to `/`, session properties with its look (`custom.skin`, `hmi` by default; set `web` for a dashboard application) and the colours (`custom.palette`), and adds the project to `pyrightconfig.json`, coverage, and the `# ignite: projects` blocks in `gateway/Dockerfile`, `.dockerignore` and `develop/docker-compose.yml`.
 3. **Give it a header,** if it's an application users navigate: copy the `project` project's `Shell/Header` view and its `page-config` dock, and its `getAlarmSummary` (or move them into `library` once two projects share them).
 4. **Check:** `uv run poe lint`, `type`, `test`, `views` and `styles`; then rebuild the develop stack (`docker compose -f develop/docker-compose.yml up -d --build`): the new project is mounted and baked into the image, at `/data/perspective/client/<name>`.
 5. In a project made with ignite, `ignite sync` keeps the blocks in step too. The project's own files are yours: sync never touches them.
