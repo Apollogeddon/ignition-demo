@@ -40,6 +40,8 @@ test = "pytest"
 adopt = "python ../scripts/adopt.py"
 # the scripts inside the views (transforms, events, handlers): see scripts/view_scripts.py (--strict)
 views = "python ../scripts/view_scripts.py"
+# start a script module, named query or page view: see scripts/scaffold.py
+scaffold = "python ../scripts/scaffold.py"
 
 [tool.poe.tasks.lint]
 shell = "ruff check --fix . && ruff format ."
