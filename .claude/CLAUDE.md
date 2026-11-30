@@ -47,6 +47,7 @@ Ignition 8.1 or 8.3 as code: one repository builds the gateway image, its config
 <!-- ignite: project
 - **`ignite.toml`** records the Ignition template this repository was made from with `ignite`. The framework files (`cluster/`, `gateway/`, `scripts/`, `.github/`, `.claude/`, `library`'s scripts) come from it: `ignite sync` updates the ones you haven't changed. Change them here when you need to, and say so in the commit, as sync then keeps your version. An application's own e2e checks go in `scripts/e2e-check.d/`, beside `e2e-check.sh`.
 -->
+- **`.claude/decisions/`** records why the significant choices were made, and the alternatives ruled out. Read the relevant one before changing a pattern it covers, or proposing an alternative it rejects.
 - **CI.** `.github/workflows/.index.yml` is the root workflow. Its `changes` job path-filters the checks, and each job calls one pipeline: forgepy's `library`/`version`/`patch`/`merge` at `@main` (and forgejs's `website`/`pages` for a documentation site in `webpage/`), plus the repository's own `scripts.yml`, `infra.yml`, `docker.yml` and `deploy.yml`. `deploy.yml` runs only on a manual run (or `DEPLOY_ON_PUSH`), and plans in the `k3s-plan` environment and applies the reviewed, encrypted plan in `k3s`. `.github/WORKFLOWS.md` documents every job.
 
 ## Change checklist
@@ -62,7 +63,7 @@ Ignition 8.1 or 8.3 as code: one repository builds the gateway image, its config
 - **A UDT** (`projects/library/src/udts`): on a running develop gateway, import the edited file (8.3: `POST /data/api/v1/tags/import`) before the project is scanned, as the update event exports the gateway's definitions back over the files.
 - **A project script:** Jython 2.7 rules (type comments, `.format()`, `from .code import *` in `__init__.py`, listed in `resource.json`), plus a test in `projects/<project>/tests`.
 - **A workflow:** actionlint, the job table in `.github/WORKFLOWS.md`, and the `changes` filter in `.index.yml` if it adds paths.
-- **A significant decision** (a pattern others will follow, something hard to reverse, or an alternative ruled out): a record in `docs/decisions/`, from the template in its `README.md`.
+- **A significant decision** (a pattern others will follow, something hard to reverse, or an alternative ruled out): a record in `.claude/decisions/`, from the template in its `README.md`.
 <!-- ignite: template -->
 - **Docs:** update the README, and its mirror under `webpage/src/content/docs/`, in the same change.
 - **A new file in the template:** place it in `ignite/manifest.toml` (cli's tests fail on an unplaced file). A Waterworks-only file is `example`; if the starter then needs a stand-in, add it under `ignite/starter`, and check the starter with `uvx --from ./cli ignite init <tmp> --source .` and its checks. Markdown that ignite copies can hold `<!-- ignite: template -->`, `<!-- ignite: example -->` and `<!-- ignite: project ... -->` sections ([Start your own project](https://apollogeddon.github.io/ignition-demo/docs/ignite/overview/)).

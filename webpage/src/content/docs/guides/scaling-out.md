@@ -4,7 +4,7 @@ order: 5
 description: When a redundant pair isn't enough, and what changes to run this template as frontend and backend gateways.
 ---
 
-The reference environment runs one redundant pair ([decision 0006](https://github.com/apollogeddon/ignition-demo/blob/main/docs/decisions/0006-failover-as-the-reference-architecture.md)). This guide covers the other architecture the [Ignition Helm charts](https://apollogeddon.github.io/ignition-helm/) support, **scaleout**, and what moving this template to it involves. The template doesn't include a scaleout environment yet, so treat this as a design to start from, not a tested recipe.
+The reference environment runs one redundant pair. This guide covers the other architecture the [Ignition Helm charts](https://apollogeddon.github.io/ignition-helm/) support, **scaleout**, and what moving this template to it involves. The template doesn't include a scaleout environment yet, so treat this as a design to start from, not a tested recipe.
 
 ## When to scale out
 
@@ -57,7 +57,7 @@ Gateway-scoped scripts run on every gateway that has the project. Here, the `pro
 - **The Perspective project, on the frontends:** the views, and the scripts they call.
 - **`library`, inherited by both:** shared code, as now.
 
-Both can still ship in one image ([decision 0001](https://github.com/apollogeddon/ignition-demo/blob/main/docs/decisions/0001-bake-projects-into-the-image.md)), with each tier's `-Dignition.projects.dir` pointing at its own folder, or as two images.
+Both can still ship in one image, with each tier's `-Dignition.projects.dir` pointing at its own folder, or as two images.
 
 ### 3. Tag paths in the views
 

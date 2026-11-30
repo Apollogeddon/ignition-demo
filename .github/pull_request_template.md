@@ -23,7 +23,7 @@
   `projects/<project>/tests`.
 - [ ] **A workflow:** actionlint passes, the job table in `.github/WORKFLOWS.md` is updated, and the `changes`
   filter in `.index.yml` covers any new paths.
-- [ ] **A significant decision:** a record in `docs/decisions/`.
+- [ ] **A significant decision:** a record in `.claude/decisions/`.
 <!-- ignite: template -->
 - [ ] **Docs:** each README changed with its mirror under `webpage/src/content/docs/`.
 - [ ] **A new file:** placed in `ignite/manifest.toml` (managed, seeded, example or excluded).

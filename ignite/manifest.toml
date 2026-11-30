@@ -30,7 +30,6 @@ paths = [
   "gateway",
   "scripts",
   "database/README.md",
-  "docs/decisions/README.md",
   "database/tests",
   "projects/.forgepy",
   "projects/.python-version",
@@ -87,7 +86,7 @@ paths = [
 
 [excluded]
 paths = [
-  "docs/decisions",
+  ".claude/decisions/0009-a-template-with-a-sync-cli.md",
   "CHANGELOG.md",
   "LICENSE",
   "README.md",
