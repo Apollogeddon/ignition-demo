@@ -62,7 +62,7 @@ done
 ```sh
 scripts/check-ignition-versions.sh
 uv run --frozen --project projects pytest -q -p no:cacheprovider scripts/tests
-(cd projects && uv run --frozen poe views)   # the scripts inside the views
+(cd projects && uv run --frozen poe views && uv run --frozen poe styles)   # the scripts inside the views; the style catalog
 # the named queries: the parameter checks always; the database run with DATABASE_URL (database/README.md)
 uv run --no-project --with pytest --with 'psycopg[binary]' pytest -q -p no:cacheprovider database/tests
 for t in scripts/tests/*_test.sh gateway/tests/*_test.sh; do bash "$t" >/dev/null || echo "FAIL $t"; done

@@ -46,6 +46,8 @@ adopt = "python ../scripts/adopt.py"
 views = "python ../scripts/view_scripts.py"
 # start a script module, named query or page view: see scripts/scaffold.py
 scaffold = "python ../scripts/scaffold.py"
+# projects/library/README.md lists every style class: see scripts/styles.py
+styles = "python ../scripts/styles.py"
 
 [tool.poe.tasks.lint]
 shell = "ruff check --fix . && ruff format ."

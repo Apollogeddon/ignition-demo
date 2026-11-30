@@ -1,10 +1,35 @@
 /*
  * What style classes can't express: the gateway drops CSS variables and
- * filters from them, and a style class can't restyle its children. Kept to the
- * Plant page's symbols and the layout on narrow screens; every other style is
- * a style class. A container's position props are inline styles, so the layout
- * rules need !important to override them.
+ * filters from them, and a style class can't restyle its children. Every other
+ * style is a style class. A container's position props are inline styles, so
+ * layout rules need !important to override them.
  */
+
+/* Hmi: what its style classes can't hold. The gateway drops gap, height and the
+   border shorthand from a class, so the design system's spacing, sizes and
+   borders live here, keyed on the same class names */
+.psc-Hmi\/Page { gap: 16px; }
+.psc-Hmi\/Header { gap: 16px; border-bottom: 1px solid #262626; }
+.psc-Hmi\/Panel { gap: 10px; border: 1px solid #A6A6A6; }
+.psc-Hmi\/Row { gap: 16px; }
+.psc-Hmi\/Analog\/Track { height: 14px !important; border: 1px solid #808080; }
+.psc-Hmi\/Analog\/Fill { height: 6px !important; }
+.psc-Hmi\/Chip { border: 1px solid #808080; }
+.psc-Hmi\/State\/On,
+.psc-Hmi\/State\/Off { border: 1px solid #4D4D4D; }
+
+/* on a phone the header keeps its links and the priorities that have active
+   alarms: the clock, the system name and the zero counts give way */
+@media (max-width: 640px) {
+  .psc-Hmi\/HeaderMeta,
+  .psc-Hmi\/HeaderTitle,
+  .psc-Hmi\/Header .psc-Hmi\/Alarm\/None {
+    display: none !important;
+  }
+}
+
+/* ignite: example */
+/* the Waterworks example's symbols, tables and layouts */
 
 /* the symbols' running state: green, pulsing while it animates */
 .psc-Plant\/Equipment {
@@ -209,3 +234,4 @@
     flex: 0 0 340px !important;
   }
 }
+/* ignite: end */

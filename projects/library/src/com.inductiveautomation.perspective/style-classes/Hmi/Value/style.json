@@ -1,0 +1,11 @@
+{
+  "base": {
+    "style": {
+      "color": "#000000",
+      "fontSize": "15px",
+      "fontVariantNumeric": "tabular-nums",
+      "fontWeight": "600",
+      "textAlign": "right"
+    }
+  }
+}

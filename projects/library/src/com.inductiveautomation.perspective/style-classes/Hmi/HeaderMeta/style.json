@@ -1,0 +1,9 @@
+{
+  "base": {
+    "style": {
+      "color": "#E0E0E0",
+      "fontSize": "13px",
+      "fontVariantNumeric": "tabular-nums"
+    }
+  }
+}
