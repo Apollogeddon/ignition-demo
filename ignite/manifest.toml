@@ -116,6 +116,20 @@ paths = [
   "projects/stubs/com/inductiveautomation/ignition/gateway",
 ]
 
+# Paths only a Kubernetes production needs: `ignite init --deploy none` (and, later, compose) leaves them
+# out. cluster/modules/resources stays, as develop/config applies it to the develop gateway. Lines only
+# a choice needs inside other files are marked `# ignite: <tag> only` ... `# ignite: end <tag>`, and an
+# alternative to the template's own is a commented-out `# ignite: <tag> instead` block.
+[only.kubernetes]
+paths = [
+  "cluster/environments",
+  "cluster/modules/platform",
+  "cluster/modules/gateway",
+  ".github/workflows/e2e.yml",
+  ".github/workflows/deploy.yml",
+  ".claude/skills/deploy-k3s",
+]
+
 [excluded]
 paths = [
   ".claude/decisions/0009-a-template-with-a-sync-cli.md",

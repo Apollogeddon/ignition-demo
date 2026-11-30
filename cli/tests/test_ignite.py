@@ -3,6 +3,7 @@ project, sync updates what the project hasn't changed and keeps what it has, and
 
 from __future__ import annotations
 
+import re
 import shutil
 import subprocess
 import tomllib
@@ -13,7 +14,7 @@ import pytest
 from ignite.cli import main
 from ignite.commands import init, node_too_old, sync
 from ignite.state import State
-from ignite.template import IgniteError, Manifest, fetch, render
+from ignite.template import Choices, IgniteError, Manifest, fetch, render
 
 TEMPLATE = Path(__file__).resolve().parents[2]
 
@@ -251,7 +252,7 @@ def test_doctor_notes_a_node_older_than_package_json_asks_for() -> None:
 def test_render_drops_a_line_it_doesnt_have() -> None:
     text = b"a: 1\n  # ignite: 8.1 only\n  b: 2\n  # ignite: end 8.1\nc: 3\n"
     assert render("x.yml", text, example=False) == text
-    assert render("x.yml", text, example=False, lines=("8.3",)) == b"a: 1\nc: 3\n"
+    assert render("x.yml", text, example=False, choices=Choices(lines=("8.3",))) == b"a: 1\nc: 3\n"
 
 
 def test_an_83_only_project(tmp_path: Path, template: Path) -> None:
@@ -266,7 +267,7 @@ def test_an_83_only_project(tmp_path: Path, template: Path) -> None:
         repository=None,
         force=False,
         git=False,
-        lines=("8.3",),
+        choices=Choices(lines=("8.3",)),
     )
     assert State.load(target).lines == ("8.3",)
     for gone in (
@@ -295,17 +296,155 @@ def test_the_example_needs_81(tmp_path: Path, template: Path) -> None:
             repository=None,
             force=False,
             git=False,
-            lines=("8.3",),
+            choices=Choices(lines=("8.3",)),
         )
 
 
 def test_render_drops_a_line_from_markdown() -> None:
     text = b"| a | b |\n<!-- ignite: 8.1 only -->\n| seed | 8.1 |\n<!-- ignite: end 8.1 -->\nafter\n"
     assert b"seed" in render("x.md", text, example=False)
-    assert render("x.md", text, example=False, lines=("8.3",)) == b"| a | b |\nafter\n"
+    assert render("x.md", text, example=False, choices=Choices(lines=("8.3",))) == b"| a | b |\nafter\n"
 
 
 def test_render_resolves_css_sections() -> None:
     text = b"a {}\n/* ignite: example */\n.x {}\n/* ignite: end */\nb {}\n"
     assert render("s.css", text, example=False) == b"a {}\nb {}\n"
     assert b".x {}" in render("s.css", text, example=True)
+
+
+def made(tmp_path: Path, template: Path, choices: Choices, name: str = "chosen") -> Path:
+    target = tmp_path / name
+    init(
+        target,
+        name="Plant",
+        source=str(template),
+        ref="main",
+        example=False,
+        owner=None,
+        repository=None,
+        force=False,
+        git=False,
+        choices=choices,
+    )
+    return target
+
+
+def test_render_uncomments_an_alternative_it_chose() -> None:
+    text = b"a = 1\n  # ignite: single instead\n  # redundancy = false\n  # ignite: end single\nb = 2\n"
+    assert render("x.tfvars", text, example=False) == b"a = 1\nb = 2\n"
+    single = Choices(gateways=1)
+    assert render("x.tfvars", text, example=False, choices=single) == b"a = 1\n  redundancy = false\nb = 2\n"
+
+
+def test_render_needs_every_tag_of_a_combined_marker() -> None:
+    text = b"a\n# ignite: kubernetes+pair only\nb\n# ignite: end kubernetes+pair\nc\n"
+    assert render("x.yml", text, example=False) == text
+    assert render("x.yml", text, example=False, choices=Choices(gateways=1)) == b"a\nc\n"
+    assert render("x.yml", text, example=False, choices=Choices(deploy="none")) == b"a\nc\n"
+
+
+def test_render_shows_a_markdown_alternative() -> None:
+    text = b"a\n<!-- ignite: single instead\nOne gateway.\n-->\nb\n"
+    assert render("x.md", text, example=False) == b"a\nb\n"
+    assert render("x.md", text, example=False, choices=Choices(gateways=1)) == b"a\nOne gateway.\nb\n"
+
+
+def test_a_project_with_no_production_yet(tmp_path: Path, template: Path) -> None:
+    target = made(tmp_path, template, Choices(deploy="none"))
+    assert State.load(target).choices.deploy == "none"
+    for gone in (
+        "cluster/environments",
+        "cluster/modules/gateway",
+        ".github/workflows/e2e.yml",
+        ".claude/skills/deploy-k3s",
+    ):
+        assert not (target / gone).exists(), gone
+    # develop/config still applies the resources module
+    assert (target / "cluster/modules/resources/main.tf").is_file()
+    index = (target / ".github/workflows/.index.yml").read_text()
+    assert "e2e.yml" not in index and "deploy.yml" not in index
+    assert "/cluster/environments" not in (target / ".github/dependabot.yml").read_text()
+    report = sync(target, ref=None, source=None, check=True, force=False)
+    assert not report.changes and not report.edited and not report.deleted
+
+
+def test_a_single_gateway_project(tmp_path: Path, template: Path) -> None:
+    target = made(tmp_path, template, Choices(gateways=1))
+    assert "\nredundancy = false" in (target / "cluster/environments/k3s/infra/k3s.example.tfvars").read_text()
+    e2e = (target / ".github/workflows/e2e.yml").read_text()
+    assert "redundancy        = false" in e2e and "export GATEWAYS=1" in e2e and "ignite: single" not in e2e
+    assert "e2e (convergence)" not in (target / ".github/workflows/.index.yml").read_text()
+    assert sync(target, ref=None, source=None, check=True, force=False).changes is False
+
+
+def test_choices_are_recorded_and_described(tmp_path: Path, template: Path) -> None:
+    target = made(tmp_path, template, Choices(lines=("8.3",), deploy="none", gateways=1))
+    data = tomllib.loads((target / "ignite.toml").read_text())["project"]
+    assert (data["deploy"], data["gateways"], data["database"], data["external_database"]) == (
+        "none",
+        1,
+        "postgres",
+        False,
+    )
+    assert State.load(target).choices.describe() == ("Ignition 8.3, no production yet, PostgreSQL")
+
+
+def test_an_old_ignite_toml_gets_the_defaults(tmp_path: Path, template: Path) -> None:
+    target = made(tmp_path, template, Choices())
+    text = (target / "ignite.toml").read_text()
+    for key in ("deploy", "gateways", "database", "external_database"):
+        text = "\n".join(line for line in text.splitlines() if not line.startswith(key + " ="))
+    (target / "ignite.toml").write_text(text + "\n")
+    assert State.load(target).choices == Choices()
+
+
+@pytest.mark.parametrize(
+    ("choices", "example", "message"),
+    [
+        (Choices(deploy="compose"), False, "Docker Compose runs one gateway"),
+        (Choices(database="sqlserver"), False, "a sqlserver database is external"),
+        (Choices(database="mysql", external_database=True), True, "needs PostgreSQL"),
+        (Choices(lines=("8.1", "9.0")), False, "aren't Ignition lines"),
+    ],
+)
+def test_choices_it_refuses(tmp_path: Path, template: Path, choices: Choices, example: bool, message: str) -> None:
+    with pytest.raises(IgniteError, match=message):
+        init(
+            tmp_path / "x",
+            name="Plant",
+            source=str(template),
+            ref="main",
+            example=example,
+            owner=None,
+            repository=None,
+            force=False,
+            git=False,
+            choices=choices,
+        )
+
+
+def test_help_says_what_it_assumes(capsys: pytest.CaptureFixture[str]) -> None:
+    with pytest.raises(SystemExit):
+        main(["init", "--help"])
+    out = capsys.readouterr().out
+    assert "redundant gateway" in out and "docs/ignite/choices/" in out and "examples:" in out
+    with pytest.raises(SystemExit):
+        main(["init", "x", "--example", "--no-81"])
+    assert "not allowed with" in capsys.readouterr().err
+
+
+def test_every_marker_tag_is_one_ignite_knows(template: Path) -> None:
+    """A misspelt tag would quietly drop its block from every project."""
+    known = {"8.1", "8.3", "kubernetes", "compose", "pair", "single", "postgres", "sqlserver", "mysql"}
+    known |= {"external-db", "bundled-db", "no-deploy"}
+    marker = re.compile(r"(?:#|<!--) ignite: ([\w.+-]+) (?:only|instead)")
+    with fetch(str(template), "main") as checkout:
+        for path in checkout.files():
+            if path.startswith(("cli/", "webpage/")):
+                continue
+            try:
+                text = (checkout.root / path).read_text()
+            except UnicodeDecodeError:
+                continue
+            for tag in marker.findall(text):
+                assert set(tag.split("+")) <= known, (path, tag)

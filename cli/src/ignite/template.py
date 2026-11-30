@@ -31,6 +31,55 @@ class IgniteError(Exception):
     """A problem the user can act on: printed without a traceback."""
 
 
+ALL_LINES = ("8.1", "8.3")
+DEPLOYS = ("kubernetes", "compose", "none")
+DATABASES = ("postgres", "sqlserver", "mysql")
+
+
+@dataclass(frozen=True)
+class Choices:
+    """What a project was made for. The template itself is the default, and runs its own CI as one.
+
+    Each choice gives the project tags (tags()); the manifest's [only.<tag>] paths and a file's
+    "ignite: <tag> only" blocks are kept only in a project with that tag, and its "ignite: <tag> instead"
+    blocks, commented out in the template, are uncommented there."""
+
+    # the Ignition lines it supports
+    lines: tuple[str, ...] = ALL_LINES
+    # where production runs: Kubernetes (cluster/), Docker Compose (compose/), or nowhere yet
+    deploy: str = "kubernetes"
+    # a redundant Master/Backup pair, or one gateway
+    gateways: int = 2
+    # the database engine, and whether production runs its own (bundled) or uses one it's given
+    database: str = "postgres"
+    external_database: bool = False
+
+    def tags(self) -> frozenset[str]:
+        tags = set(self.lines)
+        tags.add(self.deploy if self.deploy != "none" else "no-deploy")
+        tags.add("pair" if self.gateways > 1 else "single")
+        tags.add(self.database)
+        tags.add("external-db" if self.external_database else "bundled-db")
+        return frozenset(tags)
+
+    def describe(self) -> str:
+        """One line for doctor and init's summary."""
+        deploy = {"kubernetes": "Kubernetes", "compose": "Docker Compose", "none": "no production yet"}
+        database = {"postgres": "PostgreSQL", "sqlserver": "SQL Server", "mysql": "MySQL"}[self.database]
+        # without production, only the develop stack's one gateway and its own database
+        gateways = ("a redundant pair" if self.gateways > 1 else "one gateway") if self.deploy != "none" else ""
+        where = ("external" if self.external_database else "run by the stack") if self.deploy != "none" else ""
+        return (
+            f"Ignition {' and '.join(self.lines)}, {deploy[self.deploy]}, "
+            + (f"{gateways}, " if gateways else "")
+            + database
+            + (f" ({where})" if where else "")
+        )
+
+
+DEFAULT_CHOICES = Choices()
+
+
 @dataclass(frozen=True)
 class Block:
     file: str
@@ -54,8 +103,8 @@ class Manifest:
     example: str
     blocks: tuple[Block, ...] = ()
     templates: tuple[Rendered, ...] = ()
-    # paths only an Ignition line needs, by line: a project without that line doesn't get them
-    lines: dict[str, tuple[str, ...]] = field(default_factory=dict)
+    # paths only a choice needs, by its tag ("8.1", "kubernetes", ...): a project without it doesn't get them
+    only: dict[str, tuple[str, ...]] = field(default_factory=dict)
     # the most specific path first, so it wins
     _order: list[tuple[str, str]] = field(default_factory=list)
 
@@ -68,17 +117,21 @@ class Manifest:
             example=data.get("example", {}).get("name", "example"),
             blocks=tuple(Block(b["file"], b["line"]) for b in data.get("block", ())),
             templates=tuple(Rendered(t["source"], t["path"]) for t in data.get("template", ())),
-            # [line."8.1"] in TOML; a bare [line.81] means the same line
-            lines={_line(line): tuple(v.get("paths", ())) for line, v in data.get("line", {}).items()},
+            # [line."8.1"] in TOML (a bare [line.81] means the same line), and [only.<tag>] for any choice
+            only={
+                **{_line(line): tuple(v.get("paths", ())) for line, v in data.get("line", {}).items()},
+                **{tag: tuple(v.get("paths", ())) for tag, v in data.get("only", {}).items()},
+            },
         )
         pairs = [(p.rstrip("/"), name) for name, paths in classes.items() for p in paths]
         manifest._order = sorted(pairs, key=lambda pair: len(PurePosixPath(pair[0]).parts), reverse=True)
         return manifest
 
-    def line_only(self, path: str, lines: tuple[str, ...]) -> bool:
-        """Whether a path belongs only to an Ignition line the project doesn't have."""
-        for line, paths in self.lines.items():
-            if line in lines:
+    def left_out(self, path: str, choices: Choices) -> bool:
+        """Whether a path belongs only to a choice the project didn't make."""
+        tags = choices.tags()
+        for tag, paths in self.only.items():
+            if tag in tags:
                 continue
             for entry in paths:
                 prefix = entry.rstrip("/")
@@ -191,46 +244,61 @@ CSS_SECTION = re.compile(
     r"(?m)^[ \t]*/\* ignite: (?P<kind>template|example) \*/[ \t]*\n(?P<body>.*?)^[ \t]*/\* ignite: end \*/[ \t]*\n",
     re.S,
 )
-# Any other text file can mark lines only an Ignition line needs, with its own comment syntax:
-#   # ignite: 8.1 only  ...  # ignite: end 8.1      dropped from a project without 8.1
-# (worded so ruff doesn't take the markers for commented-out code)
-LINE = re.compile(
-    r"(?m)^[ \t]*# ignite: (?P<line>\d+\.\d+) only[^\n]*\n(?P<body>.*?)^[ \t]*# ignite: end[^\n]*\n", re.S
+# Any other text file can mark what one choice needs, with its own comment syntax (worded so ruff doesn't
+# take the markers for commented-out code):
+#   # ignite: 8.1 only  ...  # ignite: end 8.1       kept only in a project with the tag (8.1, kubernetes, pair...)
+#   # ignite: single instead                         an alternative to the template's own: commented out here,
+#   # redundancy = false                             uncommented in a project with the tag, and dropped from
+#   # ignite: end single                             the others
+ONLY = re.compile(r"(?m)^[ \t]*# ignite: (?P<tag>[\w.+-]+) only[^\n]*\n(?P<body>.*?)^[ \t]*# ignite: end[^\n]*\n", re.S)
+INSTEAD = re.compile(
+    r"(?m)^[ \t]*# ignite: (?P<tag>[\w.+-]+) instead[^\n]*\n(?P<body>.*?)^[ \t]*# ignite: end[^\n]*\n", re.S
 )
-ALL_LINES = ("8.1", "8.3")
-# and Markdown, the same with HTML comments: <!-- ignite: 8.1 only --> ... <!-- ignite: end 8.1 -->
-MD_LINE = re.compile(
-    r"(?m)^[ \t]*<!-- ignite: (?P<line>\d+\.\d+) only -->[ \t]*\n(?P<body>.*?)"
+UNCOMMENT = re.compile(r"(?m)^([ \t]*)# ?")
+# and Markdown, the same with HTML comments: <!-- ignite: 8.1 only --> ... <!-- ignite: end 8.1 -->, and
+# <!-- ignite: single instead ... --> for an alternative, hidden in the template
+MD_ONLY = re.compile(
+    r"(?m)^[ \t]*<!-- ignite: (?P<tag>[\w.+-]+) only -->[ \t]*\n(?P<body>.*?)"
     r"^[ \t]*<!-- ignite: end [^\n]*-->[ \t]*\n",
     re.S,
 )
+MD_INSTEAD = re.compile(
+    r"(?m)^[ \t]*<!-- ignite: (?P<tag>[\w.+-]+) instead[ \t]*\n(?P<body>.*?)^[ \t]*-->[ \t]*\n", re.S
+)
 
 
-def _drop_lines(text: str, lines: tuple[str, ...]) -> str:
-    def keep(match: re.Match[str]) -> str:
-        return match[0] if match["line"] in lines else ""
-
-    return LINE.sub(keep, text)
+def has(tags: frozenset[str], tag: str) -> bool:
+    """Whether a project's tags include a marker's tag; "kubernetes+pair" needs both."""
+    return all(part in tags for part in tag.split("+"))
 
 
-def render(path: str, data: bytes, *, example: bool, lines: tuple[str, ...] = ALL_LINES) -> bytes:
-    """A template file as a project gets it: its Markdown's ignite sections resolved, and any line-only
-    blocks of a line it doesn't have dropped; other files as they are."""
-    if b"# ignite: " in data and not path.endswith(RENDERED) and set(lines) != set(ALL_LINES):
+def _resolve(text: str, tags: frozenset[str]) -> str:
+    text = ONLY.sub(lambda m: m[0] if has(tags, m["tag"]) else "", text)
+    return INSTEAD.sub(lambda m: UNCOMMENT.sub(r"\1", m["body"]) if has(tags, m["tag"]) else "", text)
+
+
+def render(path: str, data: bytes, *, example: bool, choices: Choices = DEFAULT_CHOICES) -> bytes:
+    """A template file as a project gets it: its Markdown's ignite sections resolved, the blocks of choices
+    it didn't make dropped, and the alternatives it chose uncommented; other files as they are."""
+    tags = choices.tags()
+    if b"# ignite: " in data and not path.endswith(RENDERED):
         try:
-            text = _drop_lines(data.decode(), lines)
+            text = data.decode()
         except UnicodeDecodeError:
             return data
-        if path.endswith(".py"):  # a dropped block can leave more blank lines than ruff's two
-            text = re.sub(r"\n{4,}", "\n\n\n", text)
-        data = text.encode()
+        resolved = _resolve(text, tags)
+        if resolved != text:
+            if path.endswith(".py"):  # a dropped block can leave more blank lines than ruff's two
+                resolved = re.sub(r"\n{4,}", "\n\n\n", resolved)
+            data = resolved.encode()
     if path.endswith(".css") and b"/* ignite: " in data:
         text = CSS_SECTION.sub(lambda m: m["body"] if m["kind"] == "example" and example else "", data.decode())
         return re.sub(r"\n{3,}", "\n\n", text).encode()
     if not path.endswith(RENDERED) or b"<!-- ignite: " not in data:
         return data
     text = data.decode()
-    text = MD_LINE.sub(lambda m: m["body"] if m["line"] in lines else "", text)
+    text = MD_ONLY.sub(lambda m: m["body"] if has(tags, m["tag"]) else "", text)
+    text = MD_INSTEAD.sub(lambda m: m["body"] if has(tags, m["tag"]) else "", text)
     text = SECTION.sub(lambda m: m["body"] if m["kind"] == "example" and example else "", text)
     text = PROJECT.sub(lambda m: m["body"], text)
     # a dropped section can leave two blank lines behind
@@ -239,12 +307,12 @@ def render(path: str, data: bytes, *, example: bool, lines: tuple[str, ...] = AL
 
 
 def copy(
-    source: Path, destination: Path, *, path: str = "", example: bool = False, lines: tuple[str, ...] = ALL_LINES
+    source: Path, destination: Path, *, path: str = "", example: bool = False, choices: Choices = DEFAULT_CHOICES
 ) -> None:
     destination.parent.mkdir(parents=True, exist_ok=True)
     shutil.copy2(source, destination)
     if path:
         data = source.read_bytes()
-        rendered = render(path, data, example=example, lines=lines)
+        rendered = render(path, data, example=example, choices=choices)
         if rendered != data:
             destination.write_bytes(rendered)

@@ -12,6 +12,10 @@ image_tag = "8.3.10-2.0.1"
 # image_digest = "sha256:<64 hex digits>"
 # any name resolving to the k3s node; nip.io maps <ip>.nip.io to <ip>, so use your node's IP
 hostname = "ignition.192.0.2.10.nip.io"
+# ignite: single instead
+# # one gateway rather than a redundant Master/Backup pair
+# redundancy = false
+# ignite: end single
 # Seconds a browser keeps to HTTPS for the hostname after a visit (default a year); 0 for none
 # hsts_max_age = 31536000
 

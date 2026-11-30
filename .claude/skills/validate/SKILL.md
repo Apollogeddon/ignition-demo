@@ -31,12 +31,14 @@ export TF_CLI_CONFIG_FILE="$SCRATCH/tofurc"
 tofu fmt -check -recursive cluster develop
 for dir in cluster/modules/platform cluster/modules/gateway cluster/modules/resources \
            cluster/environments/k3s/infra cluster/environments/k3s/config develop/config; do
+  [ -d "$dir" ] || continue  # a project made with --deploy none has only the resources module
   export TF_DATA_DIR="$SCRATCH/tfdata/${dir//\//_}"
   lock=; case "$dir" in cluster/modules/*) ;; *) lock=-lockfile=readonly ;; esac
   tofu -chdir="$dir" init -backend=false -input=false $lock >/dev/null && tofu -chdir="$dir" validate
 done
 # tofu test (mock providers): the three modules and the k3s infra stage
 for dir in cluster/modules/platform cluster/modules/gateway cluster/modules/resources cluster/environments/k3s/infra; do
+  [ -d "$dir" ] || continue
   TF_DATA_DIR="$SCRATCH/tfdata/${dir//\//_}" tofu -chdir="$dir" test
 done
 ```
