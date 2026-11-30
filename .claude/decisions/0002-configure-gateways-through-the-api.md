@@ -25,6 +25,7 @@ On 8.1, the gateway seeds the same resources itself on start from `gateway/seed/
 
 ## Alternatives considered
 
+- **8.3's configuration files and deployment modes,** Inductive Automation's own route: commit the gateway's `config/resources`, keep each environment's differences in a deployment mode, and have the gateway scan them. It needs no extra tool and no running gateway to apply. It was set aside because OpenTofu shows a plan before every change and detects drift on the next one, keeps secrets out of git (a mode's files hold them in plain text), and manages the cluster and the gateway with one tool and one review. A team that doesn't want OpenTofu can take this route instead: the image already bakes in the projects, and the config files would sit beside them.
 - **Bake the configuration into the image,** as 8.3 stores it as files. Environment-specific values and secrets would then be in the image, so each environment would need its own image.
 - **Configure by hand and back up.** Fast to start, but unreviewed, and every environment drifts.
 - **A gateway backup per environment.** The same drawbacks as a hand-made configuration, in an opaque archive.

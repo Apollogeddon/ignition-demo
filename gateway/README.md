@@ -20,7 +20,7 @@ Start the gateway with these arguments, which point it at the baked-in projects.
 ## Why the projects live in the image
 
 - **One source of truth.** The tag a gateway runs fully describes its projects; there is nothing to drift.
-- **Redundancy.** Master and Backup run the same image, so they always have the same projects, independent of redundancy sync.
+- **Redundancy.** Master and Backup run the same image, so once both run it they have the same projects. Redundancy sync can still copy the Master's projects to the Backup, so while a rolling upgrade has replaced only one of them, the two may differ: don't fail over mid-rollout.
 - **Rollback.** Rolling back is deploying the previous tag.
 
 The flip side is that the deployed gateway's projects are read-only in practice: Designer edits there are lost on the next restart. Make changes with the develop stack, where the project folders are mounted live, and commit them.

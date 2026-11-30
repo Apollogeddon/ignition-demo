@@ -1,14 +1,16 @@
 ---
-title: Best practices
+title: Practices
 order: 4
 description: The practices this template follows for running Ignition as code, why, and where each one lives.
 ---
 
-This template is one way to run Ignition as code. Each practice below says what it is, why it's there, and where the repository implements it, so you can adopt it as-is or change it knowing what it was for.
+This template is one way to run Ignition as code, not the only one: Inductive Automation's own guidance for 8.3 takes a different route for gateway configuration (see [gateway configuration](#gateway-configuration)). Each practice below says what it is, why it's there, and where the repository implements it, so you can adopt it as-is or change it knowing what it was for.
+
+The practices fit best a Perspective application on 8.3, built by a team that works in pull requests and deploys to Kubernetes. The script checks, the resource sanitiser and the review workflow apply to any Ignition project; the image and cluster practices assume containers.
 
 ## Principles
 
-1. **Everything is code.** A gateway is rebuilt from the repository, never configured by hand. If a setting matters, it's in a file and reviewed.
+1. **Everything covered is code.** A gateway is rebuilt from the repository rather than configured by hand, for everything [listed below](#not-covered-yet) as covered. If a setting matters, it's in a file and reviewed.
 2. **One owner per setting.** Each setting has exactly one place that manages it: the image, the Helm chart or OpenTofu ([Architecture](../architecture/#who-owns-what)). Two owners means one silently overwrites the other.
 3. **Immutable releases.** What runs is a versioned artifact. Changing a gateway means shipping a new one, and rolling back means running the previous one.
 4. **Checks before review.** Every change is formatted, linted, type-checked and tested before a person reads it, so review is about intent.
@@ -43,7 +45,8 @@ This template is one way to run Ignition as code. Each practice below says what 
 | Configure gateway resources through the API, from code | Database connections, journals, providers and users are reviewed and reproducible | `cluster/modules/resources` with the Ignition provider, on 8.3 |
 | Seed what an older gateway can't take through an API | 8.1 has no configuration API, but its settings still come from the repository | `gateway/seed/seed.json`, applied by the startup event |
 | Apply in two stages: platform, then configuration | The provider can only connect once the gateway runs, and each stage stays small | `cluster/environments/k3s/{infra,config}` |
-| Don't change a deployed gateway in the Designer | The next restart discards it; changes go through the develop stack and a commit | `develop/` mounts the project folders live |
+| Don't change a deployed gateway in the Designer | The next restart discards it; changes go through the develop stack and a commit. A team has to be able to live with this: even a hotfix is a branch, an image and a deploy | `develop/` mounts the project folders live |
+| Plan and review gateway configuration, rather than ship it as files | A plan shows every change before it's made, drift shows on the next plan, and secrets stay out of git. Inductive Automation's 8.3 route, configuration files with deployment modes, is the alternative; [decision 0002](https://github.com/apollogeddon/ignition-demo/blob/main/.claude/decisions/0002-configure-gateways-through-the-api.md) says why this template doesn't take it | `cluster/modules/resources` |
 
 ## Secrets
 
@@ -107,3 +110,13 @@ Each layer catches what the one below can't:
 | Move a release line in one change, everywhere it's named | Nothing is left on the old release by accident | `scripts/check-ignition-versions.sh`, the `/bump-ignition` agent skill |
 | Test both lines on every change | 8.1 and 8.3 share the projects, so a change can break either | the `library (8.1)`/`(8.3)` and `docker (8.1)`/`(8.3)` jobs |
 | Test a change as an upgrade, not only a fresh deploy | Running systems are upgraded; an immutable field or a renamed resource only fails then | `e2e (upgrade)`: the base deployed, then the change applied over it |
+
+## Not covered yet
+
+What the repository doesn't manage yet, so a gateway's copy is the only one:
+
+- **Tag instances.** UDT definitions are files; instances, and the alarm and history settings on them, are made on the gateway (the example creates its own from the database on start). A site's OPC tags would be edited in the Designer, and nothing here versions or promotes them.
+- **Security levels and zones,** and roles beyond the identity provider's. The Ignition provider doesn't manage them yet.
+- **Modules' own configuration,** such as MQTT or a third-party module's settings, beyond dropping the module into `gateway/modules/`.
+- **Devices and OPC UA connections.** The provider can create them, but the template has none.
+- **Gateway configuration on 8.1,** which is seeded on start and not checked for drift afterwards.

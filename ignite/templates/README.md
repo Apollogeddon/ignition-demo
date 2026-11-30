@@ -25,4 +25,4 @@ The framework files (the gateway image, the cluster modules, the workflows, the 
 uvx --from "git+https://github.com/apollogeddon/ignition-demo#subdirectory=cli" ignite sync
 ```
 
-`ignite.toml` records the template's version and the framework files as ignite last wrote them. The template's documentation covers the [architecture](https://apollogeddon.github.io/ignition-demo/docs/guides/architecture/), [best practices](https://apollogeddon.github.io/ignition-demo/docs/guides/best-practices/) and [deploying to Kubernetes](https://apollogeddon.github.io/ignition-demo/docs/components/cluster/).
+`ignite.toml` records the template's version and the framework files as ignite last wrote them. The template's documentation covers the [architecture](https://apollogeddon.github.io/ignition-demo/docs/guides/architecture/), [practices](https://apollogeddon.github.io/ignition-demo/docs/guides/best-practices/) and [deploying to Kubernetes](https://apollogeddon.github.io/ignition-demo/docs/components/cluster/).

@@ -12,7 +12,7 @@ The gateway image contains the projects. `gateway/Dockerfile` copies `projects/*
 
 ## Consequences
 
-- **The image tag describes the projects completely.** Two gateways on the same tag run the same projects, Master and Backup included, whatever the state of redundancy sync.
+- **The image tag describes the projects completely.** Two gateways on the same tag run the same projects, Master and Backup included. During a rolling upgrade, redundancy sync can copy the old Master's projects to a Backup already on the new tag, until the Master is replaced too.
 - **Shipping a project is shipping an image,** with the image's checks: the smoke test, the scan and the end-to-end tests.
 - **Rolling back is deploying the previous tag.**
 - **Designer edits on a deployed gateway are lost on the next restart.** Development happens in the develop stack, where the project folders are mounted live, and changes reach a gateway only through a commit.
