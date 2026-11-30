@@ -82,7 +82,7 @@ On 8.3 the gateway takes its API key over HTTPS or the ingress's TLS only. The k
 | `namespace` | required | Namespace to install into |
 | `name` | `ignition` | The chart's `applicationName` |
 | `accept_eula` | required | Accept the [Ignition EULA](https://inductiveautomation.com/ignition/license); must be `true` |
-| `chart_version` | `5.1.1` | Chart version to install |
+| `chart_version` | `5.1.4` | Chart version to install |
 | `chart_path` | none | Local chart to install instead ([A local chart](#a-local-chart-chart_path)) |
 | `timeout` | `900` | Seconds an install or upgrade may take, at least 300 |
 | `atomic` | `true` | Uninstall a failed first install, roll back a failed upgrade ([A failed install](#a-failed-install)) |
@@ -238,6 +238,8 @@ After the apply:
 | --- | --- | --- | --- |
 | `database-backup` | `pg_dump -Fc` | 02:23 | `pg_restore` |
 | `ignition-backup` (8.3) | a `.gwbk` from `GET /data/api/v1/backup` through the ingress, checked against its TLS Secret's `ca.crt` | 02:47 | the gateway's web UI, or the chart's `ignition.restore` on an empty data volume |
+
+A pair's gateway refuses a backup while its redundant peer is away, as after a restart or a failover, so `ignition-backup` waits up to 10 minutes for the two to reconnect. It fails at once on any other refusal, such as a wrong API key, and logs the gateway's answer.
 
 Copy the claims off the cluster too (Velero, or `kubectl cp`).
 
