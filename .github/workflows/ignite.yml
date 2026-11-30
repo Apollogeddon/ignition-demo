@@ -96,7 +96,7 @@ jobs:
         run: |
           uvx --from ./cli ignite init "$RUNNER_TEMP/starter" --source . --name Starter --no-git --no-81
           uvx --from ./cli ignite sync --check --path "$RUNNER_TEMP/starter"
-          if grep -rl --exclude-dir=.git 'ignite: 8.1 only' "$RUNNER_TEMP/starter"; then
+          if grep -rl --exclude-dir=.git 'ignite: 8[.]1 only' "$RUNNER_TEMP/starter"; then
             echo "::error::8.1-only lines left in an 8.3-only project"; exit 1
           fi
       - name: Check the projects
