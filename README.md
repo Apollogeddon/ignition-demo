@@ -24,7 +24,7 @@
 
 Ignition Demo Stack is a template for teams that want to run Ignition 8.1 or 8.3 as code. The gateway, its configuration and its projects all come from this repository, so every environment is built the same way. It brings together the [Ignition Helm charts](https://github.com/apollogeddon/ignition-helm) and the [Ignition Terraform provider](https://github.com/apollogeddon/ignition-tofu).
 
-The [best practices](https://apollogeddon.github.io/ignition-demo/docs/guides/best-practices/) guide lists the practices it follows and where each lives, and the [decision records](https://apollogeddon.github.io/ignition-demo/docs/decisions/overview/) explain the larger choices.
+The [best practices](https://apollogeddon.github.io/ignition-demo/docs/guides/best-practices/) guide lists the practices it follows and where each lives, and the [decision records](https://github.com/apollogeddon/ignition-demo/tree/main/docs/decisions) explain the larger choices.
 
 ## Features
 

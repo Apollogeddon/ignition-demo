@@ -1,11 +1,21 @@
----
-title: About these records
-order: 0
-description: What a decision record is, when to write one, and the template to use.
----
+# Decision records
 
 A decision record captures one significant choice: the situation, what was decided, what follows from it, and what else was considered. Code shows *what* a system does; these say *why*, so a team adopting this template can change a decision knowing what it was for, instead of rediscovering it.
 
+<!-- ignite: template -->
+## Records
+
+- [0001: Bake the projects into the gateway image](0001-bake-projects-into-the-image.md)
+- [0002: Configure gateway resources through the API with OpenTofu](0002-configure-gateways-through-the-api.md)
+- [0003: Strip the Designer's noise with a git filter](0003-strip-designer-noise-with-a-git-filter.md)
+- [0004: Test project scripts under CPython against the Ignition API](0004-test-scripts-under-cpython.md)
+- [0005: Deploy in two stages, with encrypted state in the cluster](0005-two-stage-deployment.md)
+- [0006: A redundant pair as the reference architecture](0006-failover-as-the-reference-architecture.md)
+- [0007: Support Ignition 8.1 and 8.3 from one repository](0007-support-8-1-and-8-3-from-one-repository.md)
+- [0008: Gateway metrics from its REST API, through json_exporter](0008-metrics-from-the-gateway-api.md)
+- [0009: Adopt by template, kept current by a sync CLI](0009-a-template-with-a-sync-cli.md)
+
+<!-- ignite: end -->
 ## When to write one
 
 Write a record when a change:
@@ -18,16 +28,12 @@ A bug fix or a routine update doesn't need one.
 
 ## How
 
-1. Copy the template below to `webpage/src/content/docs/decisions/NNNN-short-title.md`, with the next number. Set `order` to that number.
+1. Copy the template below to `docs/decisions/NNNN-short-title.md`, with the next number, and add it to the list above.
 2. Open it in the same pull request as the change it explains.
 3. Never rewrite an accepted record's decision. To change one, write a new record, and set the old one's status to *Superseded by NNNN*.
 
 ```markdown
----
-title: "NNNN: The decision, as a short sentence"
-order: NNNN
-description: One line on what was decided.
----
+# NNNN: The decision, as a short sentence
 
 **Status:** Proposed | Accepted | Superseded by NNNN
 

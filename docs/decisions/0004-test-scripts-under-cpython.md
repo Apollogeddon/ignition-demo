@@ -1,8 +1,4 @@
----
-title: "0004: Test project scripts under CPython against the Ignition API"
-order: 4
-description: Project scripts are linted, type-checked and unit tested with Python tooling, with system.* mocked.
----
+# 0004: Test project scripts under CPython against the Ignition API
 
 **Status:** Accepted
 

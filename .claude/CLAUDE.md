@@ -62,14 +62,13 @@ Ignition 8.1 or 8.3 as code: one repository builds the gateway image, its config
 - **A UDT** (`projects/library/src/udts`): on a running develop gateway, import the edited file (8.3: `POST /data/api/v1/tags/import`) before the project is scanned, as the update event exports the gateway's definitions back over the files.
 - **A project script:** Jython 2.7 rules (type comments, `.format()`, `from .code import *` in `__init__.py`, listed in `resource.json`), plus a test in `projects/<project>/tests`.
 - **A workflow:** actionlint, the job table in `.github/WORKFLOWS.md`, and the `changes` filter in `.index.yml` if it adds paths.
+- **A significant decision** (a pattern others will follow, something hard to reverse, or an alternative ruled out): a record in `docs/decisions/`, from the template in its `README.md`.
 <!-- ignite: template -->
 - **Docs:** update the README, and its mirror under `webpage/src/content/docs/`, in the same change.
 - **A new file in the template:** place it in `ignite/manifest.toml` (cli's tests fail on an unplaced file). A Waterworks-only file is `example`; if the starter then needs a stand-in, add it under `ignite/starter`, and check the starter with `uvx --from ./cli ignite init <tmp> --source .` and its checks. Markdown that ignite copies can hold `<!-- ignite: template -->`, `<!-- ignite: example -->` and `<!-- ignite: project ... -->` sections ([Start your own project](https://apollogeddon.github.io/ignition-demo/docs/ignite/overview/)).
-- **A significant decision** (a pattern others will follow, something hard to reverse, or an alternative ruled out): a record in `webpage/src/content/docs/decisions/`, from the template in its `overview.md`.
 <!-- ignite: end -->
 <!-- ignite: project
 - **Docs:** update the README of the folder you change in the same change.
-- **A significant decision** (a pattern others will follow, something hard to reverse, or an alternative ruled out): a record in `docs/decisions/`, as the template's [decision records](https://apollogeddon.github.io/ignition-demo/docs/decisions/overview/) do.
 - **A framework file** (one `ignite.toml` lists): prefer `ignite sync` to editing it; if you do edit it, sync reports it from then on and keeps your version.
 -->
 

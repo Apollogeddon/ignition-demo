@@ -1,8 +1,4 @@
----
-title: "0007: Support Ignition 8.1 and 8.3 from one repository"
-order: 7
-description: One set of projects, one Dockerfile and one set of modules serve both release lines.
----
+# 0007: Support Ignition 8.1 and 8.3 from one repository
 
 **Status:** Accepted
 

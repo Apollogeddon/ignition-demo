@@ -1,8 +1,4 @@
----
-title: "0005: Deploy in two stages, with encrypted state in the cluster"
-order: 5
-description: Each environment applies infra, then config; both keep encrypted state in a Kubernetes Secret.
----
+# 0005: Deploy in two stages, with encrypted state in the cluster
 
 **Status:** Accepted
 
@@ -15,7 +11,7 @@ The Ignition provider connects to a running gateway, but the gateway itself is c
 Each environment has two root modules, applied in order:
 
 1. **`infra`** installs the platform (namespace, database, backups) and the gateway, with the kubernetes and helm providers.
-2. **`config`** reads `infra`'s outputs from its state and configures the running gateway with the Ignition provider ([0002](../0002-configure-gateways-through-the-api/)).
+2. **`config`** reads `infra`'s outputs from its state and configures the running gateway with the Ignition provider ([0002](0002-configure-gateways-through-the-api.md)).
 
 Both use the kubernetes backend: state in a Secret, locked by a Lease, in a `tofu-state` namespace. State and plans are encrypted with a passphrase (`TF_VAR_state_passphrase`).
 

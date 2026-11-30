@@ -1,8 +1,4 @@
----
-title: "0008: Gateway metrics from its REST API, through json_exporter"
-order: 8
-description: Prometheus gets the gateway's metrics from a json_exporter reading its API, not from a module or custom code.
----
+# 0008: Gateway metrics from its REST API, through json_exporter
 
 **Status:** Accepted
 

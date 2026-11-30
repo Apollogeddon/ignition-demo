@@ -7,7 +7,6 @@ const SECTIONS: { label: string; match: (id: string) => boolean }[] = [
   { label: "Guides", match: (id) => id.startsWith("guides/") },
   { label: "Ignite CLI", match: (id) => id.startsWith("ignite/") },
   { label: "Components", match: (id) => id.startsWith("components/") },
-  { label: "Decisions", match: (id) => id.startsWith("decisions/") },
 ];
 
 /** How a page is named in the sidebar and in the previous and next links */
