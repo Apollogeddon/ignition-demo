@@ -13,6 +13,7 @@ from library.format import EM_DASH, percent
 from library.history import averages
 from project.assets import getStatus
 from project.overview import areaColor, areaOrder
+from project.skin import colour
 from system.date import addMinutes, now
 
 MYPY = False
@@ -32,10 +33,10 @@ LPS_TO_M3_PER_HOUR = 3.6
 HOURS_PER_DAY = 24
 
 # the heatmap's sequential scale, light to dark, and the colour of an hour with no data
-HEAT = ("#E4EAF0", "#CFDAE4", "#B5C5D5", "#9AB0C6", "#7F9BB7", "#6787A8", "#4E6E8E", "#3E5C7A")
-HEAT_EMPTY = "#F2F2F2"
-# from this step of HEAT on, a cell's text is white
-HEAT_DARK = 5
+HEAT = tuple("wwHeat{}".format(step) for step in range(8))
+HEAT_EMPTY = "uiSurfaceAlt"
+# from this step of HEAT on, a cell's text is white (4.5:1 or more against either look's scale)
+HEAT_DARK = 6
 # hours of the day the heatmap's header labels
 HEAT_LABELS = (0, 3, 6, 9, 12, 15, 18, 21)
 
@@ -113,6 +114,7 @@ def heatmap(
 	points,  # type: Iterable[Dict[str, Any]]
 	measure="intake",  # type: str
 	unit="L/s",  # type: str
+	skin=None,  # type: Optional[str]
 ):
 	# type: (...) -> Dict[str, Any]
 	"""Return a day-by-hour grid of one measure: a row per day, a cell per hour.
@@ -140,7 +142,7 @@ def heatmap(
 			when = "{} {:02d}:00".format(day["label"], hour)
 			cells.append(
 				{
-					"color": HEAT_EMPTY if step is None else HEAT[step],
+					"color": colour(HEAT_EMPTY if step is None else HEAT[step], skin),
 					"dark": step is not None and step >= HEAT_DARK,
 					"text": "" if value is None else "{:.0f}".format(value),
 					"tooltip": when
@@ -156,7 +158,7 @@ def heatmap(
 		],
 		"low": "{:.0f} {}".format(low, unit) if values else EM_DASH,
 		"high": "{:.0f} {}".format(high, unit) if values else EM_DASH,
-		"scale": [{"color": color} for color in HEAT],
+		"scale": [{"color": colour(name, skin)} for name in HEAT],
 	}
 
 
@@ -202,6 +204,7 @@ def gauges(
 
 def utilisation(
 	rows,  # type: Iterable[Dict[str, Any]]
+	skin=None,  # type: Optional[str]
 ):
 	# type: (...) -> List[Dict[str, Any]]
 	"""Return each area's load: the mean share of rated capacity its assets run at.
@@ -225,7 +228,7 @@ def utilisation(
 		result.append(
 			{
 				"area": name,
-				"color": areaColor(name),
+				"color": areaColor(name, skin),
 				"value": round(load, 1),
 				"text": "{:.0f}%".format(load),
 				"caption": "{} of {} online".format(online, len(assets)),
@@ -237,23 +240,26 @@ def utilisation(
 def analytics(
 	statusRows,  # type: List[Dict[str, Any]]
 	hourlyRows,  # type: Iterable[Dict[str, Any]]
+	skin=None,  # type: Optional[str]
 ):
 	# type: (...) -> Dict[str, Any]
-	"""Return everything the Analytics page shows."""
+	"""Return everything the Analytics page shows, in a skin's colours."""
 	points = hourly(hourlyRows)
 	return {
 		"gauges": gauges(statusRows),
 		"output": output(points),
 		"chart": chart(points),
-		"heatmap": heatmap(points),
-		"areas": utilisation(statusRows),
+		"heatmap": heatmap(points, skin=skin),
+		"areas": utilisation(statusRows, skin),
 	}
 
 
-def getAnalytics():
+def getAnalytics(
+	skin=None,  # type: Optional[str]
+):
 	# type: (...) -> Dict[str, Any]
-	"""Query the assets' status and hourly readings and shape them for the Analytics page."""
-	return analytics(getStatus(), toRows(namedQuery("readings/hourly")))
+	"""Query the assets' status and hourly readings, shaped for the Analytics page in a skin."""
+	return analytics(getStatus(), toRows(namedQuery("readings/hourly")), skin)
 
 
 # the tanks whose level history the Analytics page charts, from the demo SQL historian

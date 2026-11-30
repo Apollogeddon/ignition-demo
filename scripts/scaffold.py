@@ -41,7 +41,11 @@ class ScaffoldError(Exception):
 
 def _resource(files: list[str], scope: str, version: int, **attributes: object) -> str:
     resource = {
-        "attributes": {"lastModification": {}, "lastModificationSignature": "", **attributes},
+        "attributes": {
+            "lastModification": {},
+            "lastModificationSignature": "",
+            **attributes,
+        },
         "files": files,
         "overridable": True,
         "restricted": False,
@@ -54,7 +58,9 @@ def _resource(files: list[str], scope: str, version: int, **attributes: object) 
 def _write(files: dict[Path, str]) -> list[Path]:
     taken = [path for path in files if path.exists()]
     if taken:
-        raise ScaffoldError("already there, so nothing was written: " + ", ".join(map(str, taken)))
+        raise ScaffoldError(
+            "already there, so nothing was written: " + ", ".join(map(str, taken))
+        )
     for path, text in files.items():
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(text, "utf-8")
@@ -63,8 +69,30 @@ def _write(files: dict[Path, str]) -> list[Path]:
 
 def _check_name(value: str, what: str) -> str:
     if not NAME.match(value):
-        raise ScaffoldError(f"{value!r} isn't a usable {what}: letters, digits and underscores, starting with a letter")
+        raise ScaffoldError(
+            f"{value!r} isn't a usable {what}: letters, digits and underscores, starting with a letter"
+        )
     return value
+
+
+# a view root's look: Skin/Hmi or Skin/Web, from session.custom.skin (projects/README.md, Two looks)
+SKIN = 'if({session.custom.skin} = "web", "Skin/Web", "Skin/Hmi")'
+SESSION_PROPS = {
+    "custom": {"palette": {}, "skin": "hmi"},
+    "propConfig": {
+        "custom.palette": {
+            "binding": {
+                "config": {"path": "session.custom.skin"},
+                "transforms": [
+                    {"code": "\treturn library.skin.palette(value)", "type": "script"}
+                ],
+                "type": "property",
+            },
+            "persistent": True,
+        },
+        "custom.skin": {"persistent": True},
+    },
+}
 
 
 def module(root: Path, project: str, name: str) -> list[Path]:
@@ -104,14 +132,19 @@ def test_{name.lower()}_has_a_title() -> None:
     return _write(
         {
             package / "code.py": code,
-            package / "__init__.py": f'"""The {title} logic."""\n\nfrom .code import *\n',
-            package / "resource.json": _resource(["code.py", "__init__.py"], "A", 1, hintScope=2),
+            package
+            / "__init__.py": f'"""The {title} logic."""\n\nfrom .code import *\n',
+            package / "resource.json": _resource(
+                ["code.py", "__init__.py"], "A", 1, hintScope=2
+            ),
             root / project / "tests" / f"test_{name.lower()}.py": test,
         }
     )
 
 
-def query(root: Path, project: str, path: str, params: list[str], database: str) -> list[Path]:
+def query(
+    root: Path, project: str, path: str, params: list[str], database: str
+) -> list[Path]:
     """A named query with its declared parameters, each used in the SQL as the tests require."""
     parts = path.strip("/").split("/")
     for part in parts:
@@ -121,9 +154,18 @@ def query(root: Path, project: str, path: str, params: list[str], database: str)
         ident, _, kind = param.partition(":")
         _check_name(ident, "parameter name")
         if kind not in SQL_TYPES:
-            raise ScaffoldError(f"{param}: give each parameter a type, one of {', '.join(SQL_TYPES)} (as name:int)")
-        parameters.append({"identifier": ident, "sqlType": SQL_TYPES[kind], "type": "Parameter"})
-    where = "\nWHERE " + "\n  AND ".join(f":{p['identifier']} IS NOT NULL" for p in parameters) if parameters else ""
+            raise ScaffoldError(
+                f"{param}: give each parameter a type, one of {', '.join(SQL_TYPES)} (as name:int)"
+            )
+        parameters.append(
+            {"identifier": ident, "sqlType": SQL_TYPES[kind], "type": "Parameter"}
+        )
+    where = (
+        "\nWHERE "
+        + "\n  AND ".join(f":{p['identifier']} IS NOT NULL" for p in parameters)
+        if parameters
+        else ""
+    )
     sql = (
         f"-- {'/'.join(parts)}: replace with the real query. Each declared parameter must appear as :name,\n"
         f"-- and database/tests runs it against database/init's schema.\nSELECT 1 AS id{where}\n"
@@ -150,7 +192,9 @@ def query(root: Path, project: str, path: str, params: list[str], database: str)
     return _write({folder / "query.sql": sql, folder / "resource.json": resource})
 
 
-def view(root: Path, project: str, path: str, url: str | None, module_name: str | None) -> list[Path]:
+def view(
+    root: Path, project: str, path: str, url: str | None, module_name: str | None
+) -> list[Path]:
     """A page view whose data is one call into a script module, optionally mapped to a URL."""
     parts = path.strip("/").split("/")
     for part in parts:
@@ -163,7 +207,14 @@ def view(root: Path, project: str, path: str, url: str | None, module_name: str 
     title = {
         "meta": {"name": "Title"},
         "position": {"shrink": 0},
-        "propConfig": {"props.text": {"binding": {"config": {"path": "view.custom.data.title"}, "type": "property"}}},
+        "propConfig": {
+            "props.text": {
+                "binding": {
+                    "config": {"path": "view.custom.data.title"},
+                    "type": "property",
+                }
+            }
+        },
         "props": {"style": {"classes": "Hmi/PageTitle"}},
         "type": "ia.display.label",
     }
@@ -181,7 +232,9 @@ def view(root: Path, project: str, path: str, url: str | None, module_name: str 
                 "propConfig": {
                     "props.text": {
                         "binding": {
-                            "config": {"expression": "if(len({view.custom.data.items}) = 0, 'Nothing to show yet', '')"},
+                            "config": {
+                                "expression": "if(len({view.custom.data.items}) = 0, 'Nothing to show yet', '')"
+                            },
                             "type": "expr",
                         }
                     }
@@ -202,7 +255,12 @@ def view(root: Path, project: str, path: str, url: str | None, module_name: str 
             "custom.data": {
                 "binding": {
                     "config": {"expression": "now(30000)"},
-                    "transforms": [{"code": f"\treturn {project}.{module_name}.{function}()", "type": "script"}],
+                    "transforms": [
+                        {
+                            "code": f"\treturn {project}.{module_name}.{function}()",
+                            "type": "script",
+                        }
+                    ],
                     "type": "expr",
                 }
             }
@@ -211,7 +269,19 @@ def view(root: Path, project: str, path: str, url: str | None, module_name: str 
         "root": {
             "children": [title, panel],
             "meta": {"name": "root"},
-            "props": {"direction": "column", "style": {"classes": "Hmi/Page", "overflow": "auto"}},
+            # the page's look follows session.custom.skin: Skin/Hmi or Skin/Web (library's stylesheet)
+            "propConfig": {
+                "props.style.classes": {
+                    "binding": {
+                        "config": {"expression": f'"Hmi/Page " + {SKIN}'},
+                        "type": "expr",
+                    }
+                }
+            },
+            "props": {
+                "direction": "column",
+                "style": {"classes": "Hmi/Page", "overflow": "auto"},
+            },
             "type": "ia.container.flex",
         },
     }
@@ -224,9 +294,13 @@ def view(root: Path, project: str, path: str, url: str | None, module_name: str 
     )
     if url:
         config = perspective / "page-config" / "config.json"
-        pages = json.loads(config.read_text("utf-8")) if config.is_file() else {"pages": {}}
+        pages = (
+            json.loads(config.read_text("utf-8")) if config.is_file() else {"pages": {}}
+        )
         if url in pages.setdefault("pages", {}):
-            raise ScaffoldError(f"{url} is already a page in {config}; the view was written, but not mapped")
+            raise ScaffoldError(
+                f"{url} is already a page in {config}; the view was written, but not mapped"
+            )
         pages["pages"][url] = {"title": name, "viewPath": "/".join(parts)}
         pages["pages"] = dict(sorted(pages["pages"].items()))
         config.parent.mkdir(parents=True, exist_ok=True)
@@ -241,7 +315,10 @@ BLOCKS = {
     ".dockerignore": "!projects/{name}/src/",
     "develop/docker-compose.yml": "      - ../projects/{name}/src:/usr/local/bin/ignition/assets/projects/{name}",
 }
-BLOCK = re.compile(r"(?m)^(?P<open>[ \t]*#[^\n]*\bignite: projects\b[^\n]*\n)(?P<body>.*?)(?P<close>^[ \t]*# ignite: end)", re.S)
+BLOCK = re.compile(
+    r"(?m)^(?P<open>[ \t]*#[^\n]*\bignite: projects\b[^\n]*\n)(?P<body>.*?)(?P<close>^[ \t]*# ignite: end)",
+    re.S,
+)
 PROJECT = re.compile(r"^[a-z][a-z0-9_]*$")
 
 
@@ -268,22 +345,42 @@ def _blocks(repo: Path, names: list[str]) -> list[Path]:
 def project(root: Path, name: str, title: str | None) -> list[Path]:
     """Another Ignition project: inherits library, has a home page, and joins every list of projects."""
     if not PROJECT.match(name):
-        raise ScaffoldError(f"{name!r} isn't a usable project name: lower case letters, digits and underscores")
+        raise ScaffoldError(
+            f"{name!r} isn't a usable project name: lower case letters, digits and underscores"
+        )
     # its scripts import as <name>.<module>: a Python package of the same name would shadow them in the checks
     if name not in _list_projects(root) and importlib.util.find_spec(name) is not None:
-        raise ScaffoldError(f"{name!r} is already a Python module's name, which would shadow the project's scripts")
+        raise ScaffoldError(
+            f"{name!r} is already a Python module's name, which would shadow the project's scripts"
+        )
     title = title or name.replace("_", " ").title()
     src = root / name / "src"
     perspective = src / "com.inductiveautomation.perspective"
     written = _write(
         {
             src / "project.json": json.dumps(
-                {"description": "", "enabled": True, "inheritable": False, "parent": "library", "title": title},
+                {
+                    "description": "",
+                    "enabled": True,
+                    "inheritable": False,
+                    "parent": "library",
+                    "title": title,
+                },
                 indent=2,
                 sort_keys=True,
             )
             + "\n",
-            perspective / "page-config" / "resource.json": _resource(["config.json"], "G", 1),
+            perspective / "page-config" / "resource.json": _resource(
+                ["config.json"], "G", 1
+            ),
+            # the session's look (hmi or web) and its colours, for the views' Skin/* class and palette bindings
+            perspective / "session-props" / "props.json": json.dumps(
+                SESSION_PROPS, indent=2, sort_keys=True
+            )
+            + "\n",
+            perspective / "session-props" / "resource.json": _resource(
+                ["props.json"], "G", 1
+            ),
         }
     )
     written += module(root, name, "home")
@@ -301,7 +398,12 @@ def project(root: Path, name: str, title: str | None) -> list[Path]:
     pyproject = root / "pyproject.toml"
     if pyproject.is_file():
         text = pyproject.read_text("utf-8")
-        new = re.sub(r'(?m)^(source = \[[^\]]*)\]', lambda m: m[1] + f', "{scripts}"]', text, count=1)
+        new = re.sub(
+            r"(?m)^(source = \[[^\]]*)\]",
+            lambda m: m[1] + f', "{scripts}"]',
+            text,
+            count=1,
+        )
         if new != text and f'"{scripts}"' not in text:
             pyproject.write_text(new, "utf-8")
             written.append(pyproject)
@@ -320,13 +422,22 @@ def main(argv: list[str] | None = None) -> int:
     p = kinds.add_parser("query", help="a named query")
     p.add_argument("project")
     p.add_argument("path", help="group/name")
-    p.add_argument("params", nargs="*", help="name:type (int, long, float, bool, string)")
-    p.add_argument("--database", default="demo", help="the database connection (default: demo)")
+    p.add_argument(
+        "params", nargs="*", help="name:type (int, long, float, bool, string)"
+    )
+    p.add_argument(
+        "--database", default="demo", help="the database connection (default: demo)"
+    )
     p = kinds.add_parser("view", help="a page view bound to a script module")
     p.add_argument("project")
     p.add_argument("path", help="Folder/Name, such as Page/Pumps")
-    p.add_argument("--url", help="map it to this page URL in page-config, such as /pumps")
-    p.add_argument("--module", help="the script module its data comes from (default: the name in lower case)")
+    p.add_argument(
+        "--url", help="map it to this page URL in page-config, such as /pumps"
+    )
+    p.add_argument(
+        "--module",
+        help="the script module its data comes from (default: the name in lower case)",
+    )
     p = kinds.add_parser("project", help="another Ignition project, inheriting library")
     p.add_argument("name", help="the project's folder and name, such as packaging")
     p.add_argument("--title", help="the project's title (default: from the name)")
@@ -340,10 +451,15 @@ def main(argv: list[str] | None = None) -> int:
             return 2
         for path in written:
             print(f"wrote {path.resolve().relative_to(root.parent.resolve())}")
-        print("then: uv run poe test, and rebuild the develop stack (docker compose ... up -d --build)")
+        print(
+            "then: uv run poe test, and rebuild the develop stack (docker compose ... up -d --build)"
+        )
         return 0
     if not (root / args.project / "src").is_dir():
-        print(f"scaffold: there's no project {args.project!r} here (run it from projects/)", file=sys.stderr)
+        print(
+            f"scaffold: there's no project {args.project!r} here (run it from projects/)",
+            file=sys.stderr,
+        )
         return 2
     try:
         if args.kind == "module":

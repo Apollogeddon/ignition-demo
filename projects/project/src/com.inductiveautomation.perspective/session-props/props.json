@@ -1,0 +1,26 @@
+{
+  "custom": {
+    "palette": {},
+    "skin": "hmi"
+  },
+  "propConfig": {
+    "custom.palette": {
+      "binding": {
+        "config": {
+          "path": "session.custom.skin"
+        },
+        "transforms": [
+          {
+            "code": "\treturn project.skin.palette(value)",
+            "type": "script"
+          }
+        ],
+        "type": "property"
+      },
+      "persistent": true
+    },
+    "custom.skin": {
+      "persistent": true
+    }
+  }
+}

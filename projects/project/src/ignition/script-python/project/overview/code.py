@@ -10,23 +10,25 @@ from library.data import toRows
 from library.db import namedQuery
 from library.format import EM_DASH, duration, percent
 from project.assets import getStatus, tableRows
+from project.skin import colour
 
 MYPY = False
 if MYPY:
 	from typing import Any, Dict, Iterable, List, Optional
 
-# the plant's areas in display order, and the colour each has on every chart
+# the plant's areas in display order, and the colour (project.skin) each has on every chart
 AREAS = ("North", "South", "East")
-AREA_COLORS = {"North": "#4E6E8E", "South": "#5F8F86", "East": "#A08660"}
-OTHER_COLOR = "#5E5E5E"
+AREA_COLORS = {"North": "wwNorth", "South": "wwSouth", "East": "wwEast"}
+OTHER_COLOR = "uiSubtle"
 
 
 def areaColor(
 	area,  # type: str
+	skin=None,  # type: Optional[str]
 ):
 	# type: (...) -> str
-	"""Return an area's chart colour; areas outside AREAS share a grey."""
-	return AREA_COLORS.get(area, OTHER_COLOR)
+	"""Return an area's chart colour in a skin; areas outside AREAS share a grey."""
+	return colour(AREA_COLORS.get(area, OTHER_COLOR), skin)
 
 
 def areaOrder(
@@ -82,6 +84,7 @@ def kpis(
 
 def areas(
 	rows,  # type: Iterable[Dict[str, Any]]
+	skin=None,  # type: Optional[str]
 ):
 	# type: (...) -> List[Dict[str, Any]]
 	"""Return one card per area: its asset counts, pumped flow and colour."""
@@ -93,7 +96,7 @@ def areas(
 			{
 				"area": name,
 				"description": row.get("area_description") or "",
-				"color": areaColor(name),
+				"color": areaColor(name, skin),
 				"count": 0,
 				"online": 0,
 				"offline": 0,
@@ -125,10 +128,11 @@ def pie(
 def overview(
 	rows,  # type: List[Dict[str, Any]]
 	nowMs,  # type: float
+	skin=None,  # type: Optional[str]
 ):
 	# type: (...) -> Dict[str, Any]
-	"""Return everything the Overview page shows from one assets/status query."""
-	cards = areas(rows)
+	"""Return everything the Overview page shows from one assets/status query, in a skin."""
+	cards = areas(rows, skin)
 	summary = kpis(rows, nowMs)
 	summary["areas"] = len(cards)
 	return {
@@ -139,10 +143,12 @@ def overview(
 	}
 
 
-def getOverview():
+def getOverview(
+	skin=None,  # type: Optional[str]
+):
 	# type: (...) -> Dict[str, Any]
-	"""Query the assets' status and shape it for the Overview page."""
-	return overview(getStatus(), time.time() * 1000)
+	"""Query the assets' status and shape it for the Overview page in a skin."""
+	return overview(getStatus(), time.time() * 1000, skin)
 
 
 def areaAssets(

@@ -13,6 +13,7 @@ Each is a package under `src/ignition/script-python/library/`, called as `librar
 | `library.format` | `duration(seconds)` ("1h 05m") and `percent(ratio, digits)`, with an em dash for unknown values |
 | `library.history` | `averages(paths, names, start, end, points)`: tag history as chart points, on 8.1's and 8.3's historian alike |
 | `library.log` | `get(name)`: a gateway logger named consistently |
+| `library.skin` | `palette(skin, extra)`: every colour in the `hmi` or `web` look, for `session.custom.palette`; `UI`, the shared colours, and `cssName(name)`, a colour's CSS variable ([Two looks](../README.md#two-looks)) |
 | `library.udts` | `importAll(project)` and `exportAll(project)`: UDT definitions kept as files (`src/udts/`), imported on start and exported after a save |
 <!-- ignite: 8.1 only -->
 | `library.seed` | `applyFile()`: an 8.1 gateway's configuration from `gateway/seed/seed.json`; nothing on 8.3 |
@@ -30,6 +31,8 @@ Views with parameters, under `src/com.inductiveautomation.perspective/views/Hmi/
 ## Style classes
 
 A component names classes instead of carrying styles (projects/README.md, Design principles). The gateway drops `gap`, `height` and the `border` shorthand from a class, so `stylesheet.css` sets those for the same class names, along with the narrow-screen rules. `uv run poe styles` checks this list against the classes in `src/`.
+
+Each class is in the HMI look. A view root carries `Skin/Hmi` or `Skin/Web` (from `session.custom.skin`), classes with no style of their own: under `Skin/Web`, `stylesheet.css` gives the same classes the web look (white rounded cards on slate, a navy header), and defines the shared colours as CSS variables for both, `var(--ui-text)` to `var(--ui-highlight)` (the names in `library.skin`). The alarm classes look the same in both.
 
 | Class | Use it for |
 | --- | --- |
@@ -72,6 +75,6 @@ The Waterworks example's own classes, which only the template and projects made 
 - **Plant:** `Plant/Band`, `Plant/Button`, `Plant/Canvas`, `Plant/Equipment`, `Plant/GaugeRow`, `Plant/Panel`, `Plant/Popup`, `Plant/Schematic`, `Plant/Spark`, `Plant/Tag`, `Plant/Value`
 - **Progress:** `Progress/Bar`, `Progress/Track`
 - **Section:** `Section/Subtitle`, `Section/Title`
-- **Shell:** `Shell/Badge`, `Shell/Brand`, `Shell/Header`, `Shell/Links`, `Shell/Meta`, `Shell/Nav`, `Shell/NavActive`
+- **Shell:** `Shell/Badge`, `Shell/Brand`, `Shell/Header`, `Shell/Links`, `Shell/Meta`, `Shell/Nav`, `Shell/NavActive`, `Shell/Skin`
 - **Text:** `Text/Body`, `Text/Muted`, `Text/Strong`
 <!-- ignite: end -->
