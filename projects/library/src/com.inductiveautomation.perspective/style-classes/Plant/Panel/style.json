@@ -1,9 +1,9 @@
 {
   "base": {
     "style": {
-      "backgroundColor": "#F8FAFC",
-      "borderColor": "#E2E8F0",
-      "borderRadius": "10px",
+      "backgroundColor": "#F2F2F2",
+      "borderColor": "#D0D0D0",
+      "borderRadius": "2px",
       "borderStyle": "solid",
       "borderWidth": "1px",
       "padding": "12px 14px"

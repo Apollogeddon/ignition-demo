@@ -2,7 +2,7 @@
   "base": {
     "style": {
       "border": "none",
-      "color": "#1E293B",
+      "color": "#262626",
       "fontFamily": "Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif",
       "fontSize": "13px"
     }

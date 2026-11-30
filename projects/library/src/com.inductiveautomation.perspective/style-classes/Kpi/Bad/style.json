@@ -1,7 +1,8 @@
 {
   "base": {
     "style": {
-      "color": "#DC2626"
+      "color": "#000000",
+      "paddingLeft": "8px"
     }
   }
 }

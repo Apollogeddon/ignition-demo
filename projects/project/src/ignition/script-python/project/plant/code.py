@@ -35,10 +35,10 @@ SLOTS = {
 }
 
 # the pipes' colours: water while its stage flows, air while a blower runs, else idle
-WATER = "#38BDF8"
-AIR = "#A5B4FC"
-DOSE = "#34D399"
-IDLE = "#CBD5E1"
+WATER = "#5B7FA3"
+AIR = "#8A82B0"
+DOSE = "#7C9A84"
+IDLE = "#BFBFBF"
 
 
 # the popup's trend covers the day up to the newest reading: the seeded
@@ -48,8 +48,8 @@ TREND_MS = 24 * 3600 * 1000
 HIGH = 0.85
 # below this share a tank's level is low
 LOW = 0.15
-AMBER = "#F59E0B"
-TRACK = "#E2E8F0"
+AMBER = "#FDD835"  # an abnormal range: the Medium alarm colour
+TRACK = "#D0D0D0"
 # the gauge bands' width, and how far outside the scale (a share of it) they start
 BAND = 8
 OUTSIDE = 0.01

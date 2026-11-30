@@ -1,8 +1,8 @@
 {
   "base": {
     "style": {
-      "borderRadius": "8px",
-      "color": "#CBD5E1",
+      "borderRadius": "2px",
+      "color": "#BFBFBF",
       "fontSize": "14px",
       "fontWeight": "500",
       "padding": "8px 14px",

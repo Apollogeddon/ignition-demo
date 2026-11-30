@@ -9,7 +9,7 @@
     {
       "pseudo": "hover",
       "style": {
-        "borderColor": "#7DD3FC",
+        "borderColor": "#4D4D4D",
         "boxShadow": "0 4px 12px rgba(15, 23, 42, 0.08)"
       }
     }

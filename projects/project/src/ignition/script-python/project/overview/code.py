@@ -17,8 +17,8 @@ if MYPY:
 
 # the plant's areas in display order, and the colour each has on every chart
 AREAS = ("North", "South", "East")
-AREA_COLORS = {"North": "#2563EB", "South": "#0D9488", "East": "#D97706"}
-OTHER_COLOR = "#64748B"
+AREA_COLORS = {"North": "#4E6E8E", "South": "#5F8F86", "East": "#A08660"}
+OTHER_COLOR = "#5E5E5E"
 
 
 def areaColor(

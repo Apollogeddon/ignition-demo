@@ -43,7 +43,7 @@
                 },
                 "props": {
                   "style": {
-                    "classes": "Layout/PageTitle"
+                    "classes": "Hmi/PageTitle"
                   },
                   "text": "Events"
                 },
@@ -68,7 +68,7 @@
                 },
                 "props": {
                   "style": {
-                    "classes": "Layout/PageSubtitle"
+                    "classes": "Hmi/Muted"
                   },
                   "text": ""
                 },
@@ -133,7 +133,7 @@
                       "shrink": 0
                     },
                     "props": {
-                      "color": "#94A3B8",
+                      "color": "#8C8C8C",
                       "path": "material/list_alt",
                       "style": {}
                     },
@@ -214,7 +214,7 @@
             "props": {
               "direction": "column",
               "style": {
-                "classes": "Card",
+                "classes": "Hmi/Panel",
                 "gap": "6px"
               }
             },
@@ -248,7 +248,7 @@
                       "shrink": 0
                     },
                     "props": {
-                      "color": "#0EA5E9",
+                      "color": "#4D4D4D",
                       "path": "material/schedule",
                       "style": {}
                     },
@@ -329,7 +329,7 @@
             "props": {
               "direction": "column",
               "style": {
-                "classes": "Card",
+                "classes": "Hmi/Panel",
                 "gap": "6px"
               }
             },
@@ -363,7 +363,7 @@
                       "shrink": 0
                     },
                     "props": {
-                      "color": "#D97706",
+                      "color": "#A08660",
                       "path": "material/create",
                       "style": {}
                     },
@@ -444,7 +444,7 @@
             "props": {
               "direction": "column",
               "style": {
-                "classes": "Card",
+                "classes": "Hmi/Panel",
                 "gap": "6px"
               }
             },
@@ -478,7 +478,7 @@
                       "shrink": 0
                     },
                     "props": {
-                      "color": "#4F46E5",
+                      "color": "#333333",
                       "path": "material/done_all",
                       "style": {}
                     },
@@ -559,7 +559,7 @@
             "props": {
               "direction": "column",
               "style": {
-                "classes": "Card",
+                "classes": "Hmi/Panel",
                 "gap": "6px"
               }
             },
@@ -575,8 +575,8 @@
         "props": {
           "direction": "row",
           "style": {
-            "gap": "16px",
-            "classes": "Layout/Kpis"
+            "classes": "Layout/Kpis",
+            "gap": "16px"
           }
         },
         "type": "ia.container.flex"
@@ -596,7 +596,7 @@
                     },
                     "props": {
                       "style": {
-                        "classes": "Section/Title"
+                        "classes": "Hmi/PanelTitle"
                       },
                       "text": "Event log"
                     },
@@ -611,7 +611,7 @@
                     },
                     "props": {
                       "style": {
-                        "classes": "Section/Subtitle"
+                        "classes": "Hmi/Muted"
                       },
                       "text": "Refreshes when any page of this session records an event (the eventRecorded session message)"
                     },
@@ -665,7 +665,7 @@
             },
             "props": {
               "bodyStyle": {
-                "backgroundColor": "#FFFFFF"
+                "backgroundColor": "#F2F2F2"
               },
               "cells": {
                 "allowEditOn": "double-click",
@@ -899,9 +899,9 @@
                 }
               },
               "headerStyle": {
-                "backgroundColor": "#F8FAFC",
-                "borderBottom": "1px solid #E2E8F0",
-                "color": "#64748B",
+                "backgroundColor": "#F2F2F2",
+                "borderBottom": "1px solid #D0D0D0",
+                "color": "#5E5E5E",
                 "fontSize": "12px",
                 "fontWeight": "600",
                 "letterSpacing": "0.04em",
@@ -923,7 +923,7 @@
               "rows": {
                 "height": 40,
                 "highlight": {
-                  "color": "#E0F2FE",
+                  "color": "#E6E6E6",
                   "enabled": true
                 },
                 "striped": {
@@ -934,7 +934,7 @@
                   "enabled": false
                 },
                 "style": {
-                  "borderBottom": "1px solid #F1F5F9"
+                  "borderBottom": "1px solid #D9D9D9"
                 },
                 "subview": {
                   "enabled": false,
@@ -952,7 +952,7 @@
                 "selectedRow": null
               },
               "style": {
-                "border": "1px solid #E2E8F0",
+                "border": "1px solid #D0D0D0",
                 "borderRadius": "8px",
                 "classes": "Layout/Table",
                 "overflow": "hidden"
@@ -971,7 +971,7 @@
         "props": {
           "direction": "column",
           "style": {
-            "classes": "Card",
+            "classes": "Hmi/Panel",
             "gap": "12px"
           }
         },
@@ -997,7 +997,7 @@
     "props": {
       "direction": "column",
       "style": {
-        "classes": "Layout/Page",
+        "classes": "Hmi/Page",
         "gap": "20px",
         "overflow": "auto"
       }

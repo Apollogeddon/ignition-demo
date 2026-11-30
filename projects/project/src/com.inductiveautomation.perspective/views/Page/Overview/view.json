@@ -68,7 +68,7 @@
                 },
                 "props": {
                   "style": {
-                    "classes": "Layout/PageTitle"
+                    "classes": "Hmi/PageTitle"
                   },
                   "text": "Overview"
                 },
@@ -93,7 +93,7 @@
                 },
                 "props": {
                   "style": {
-                    "classes": "Layout/PageSubtitle"
+                    "classes": "Hmi/Muted"
                   },
                   "text": ""
                 },
@@ -158,7 +158,7 @@
                       "shrink": 0
                     },
                     "props": {
-                      "color": "#94A3B8",
+                      "color": "#8C8C8C",
                       "path": "material/view_module",
                       "style": {}
                     },
@@ -239,7 +239,7 @@
             "props": {
               "direction": "column",
               "style": {
-                "classes": "Card",
+                "classes": "Hmi/Panel",
                 "gap": "6px"
               }
             },
@@ -273,7 +273,7 @@
                       "shrink": 0
                     },
                     "props": {
-                      "color": "#16A34A",
+                      "color": "#1F1F1F",
                       "path": "material/check_circle",
                       "style": {}
                     },
@@ -354,7 +354,7 @@
             "props": {
               "direction": "column",
               "style": {
-                "classes": "Card",
+                "classes": "Hmi/Panel",
                 "gap": "6px"
               }
             },
@@ -388,7 +388,7 @@
                       "shrink": 0
                     },
                     "props": {
-                      "color": "#DC2626",
+                      "color": "#EF6C00",
                       "path": "material/error",
                       "style": {}
                     },
@@ -477,7 +477,7 @@
             "props": {
               "direction": "column",
               "style": {
-                "classes": "Card",
+                "classes": "Hmi/Panel",
                 "gap": "6px"
               }
             },
@@ -511,7 +511,7 @@
                       "shrink": 0
                     },
                     "props": {
-                      "color": "#0EA5E9",
+                      "color": "#4D4D4D",
                       "path": "material/waves",
                       "style": {}
                     },
@@ -592,7 +592,7 @@
             "props": {
               "direction": "column",
               "style": {
-                "classes": "Card",
+                "classes": "Hmi/Panel",
                 "gap": "6px"
               }
             },
@@ -626,7 +626,7 @@
                       "shrink": 0
                     },
                     "props": {
-                      "color": "#94A3B8",
+                      "color": "#8C8C8C",
                       "path": "material/history",
                       "style": {}
                     },
@@ -707,7 +707,7 @@
             "props": {
               "direction": "column",
               "style": {
-                "classes": "Card",
+                "classes": "Hmi/Panel",
                 "gap": "6px"
               }
             },
@@ -723,8 +723,8 @@
         "props": {
           "direction": "row",
           "style": {
-            "gap": "16px",
-            "classes": "Layout/Kpis"
+            "classes": "Layout/Kpis",
+            "gap": "16px"
           }
         },
         "type": "ia.container.flex"
@@ -746,7 +746,7 @@
                         },
                         "props": {
                           "style": {
-                            "classes": "Section/Title"
+                            "classes": "Hmi/PanelTitle"
                           },
                           "text": "Pumped flow by area"
                         },
@@ -761,7 +761,7 @@
                         },
                         "props": {
                           "style": {
-                            "classes": "Section/Subtitle"
+                            "classes": "Hmi/Muted"
                           },
                           "text": "Hourly mean of the online pumps, the last 72 hours of readings"
                         },
@@ -830,7 +830,7 @@
                         {
                           "alignment": "left",
                           "grid": {
-                            "color": "#E2E8F0",
+                            "color": "#D0D0D0",
                             "dashArray": 0,
                             "opacity": 0.9,
                             "style": {
@@ -840,7 +840,7 @@
                           },
                           "label": {
                             "font": {
-                              "color": "#64748B",
+                              "color": "#5E5E5E",
                               "size": 11
                             },
                             "offset": 0,
@@ -857,11 +857,11 @@
                             "classes": ""
                           },
                           "tick": {
-                            "color": "#E2E8F0",
+                            "color": "#D0D0D0",
                             "count": 5,
                             "label": {
                               "font": {
-                                "color": "#64748B",
+                                "color": "#5E5E5E",
                                 "size": 11
                               },
                               "format": ",.0f",
@@ -885,16 +885,16 @@
                           "breakLine": true,
                           "columns": [
                             {
-                              "color": "#2563EB",
+                              "color": "#4E6E8E",
                               "key": "North",
                               "styles": {
                                 "highlighted": {
                                   "fill": {
-                                    "color": "#2563EB",
+                                    "color": "#4E6E8E",
                                     "opacity": 0.32
                                   },
                                   "stroke": {
-                                    "color": "#2563EB",
+                                    "color": "#4E6E8E",
                                     "dashArray": null,
                                     "opacity": 1,
                                     "width": 3
@@ -914,11 +914,11 @@
                                 },
                                 "normal": {
                                   "fill": {
-                                    "color": "#2563EB",
+                                    "color": "#4E6E8E",
                                     "opacity": 0.12
                                   },
                                   "stroke": {
-                                    "color": "#2563EB",
+                                    "color": "#4E6E8E",
                                     "dashArray": null,
                                     "opacity": 1,
                                     "width": 2
@@ -939,16 +939,16 @@
                               }
                             },
                             {
-                              "color": "#0D9488",
+                              "color": "#5F8F86",
                               "key": "South",
                               "styles": {
                                 "highlighted": {
                                   "fill": {
-                                    "color": "#0D9488",
+                                    "color": "#5F8F86",
                                     "opacity": 0.32
                                   },
                                   "stroke": {
-                                    "color": "#0D9488",
+                                    "color": "#5F8F86",
                                     "dashArray": null,
                                     "opacity": 1,
                                     "width": 3
@@ -968,11 +968,11 @@
                                 },
                                 "normal": {
                                   "fill": {
-                                    "color": "#0D9488",
+                                    "color": "#5F8F86",
                                     "opacity": 0.12
                                   },
                                   "stroke": {
-                                    "color": "#0D9488",
+                                    "color": "#5F8F86",
                                     "dashArray": null,
                                     "opacity": 1,
                                     "width": 2
@@ -993,16 +993,16 @@
                               }
                             },
                             {
-                              "color": "#D97706",
+                              "color": "#A08660",
                               "key": "East",
                               "styles": {
                                 "highlighted": {
                                   "fill": {
-                                    "color": "#D97706",
+                                    "color": "#A08660",
                                     "opacity": 0.32
                                   },
                                   "stroke": {
-                                    "color": "#D97706",
+                                    "color": "#A08660",
                                     "dashArray": null,
                                     "opacity": 1,
                                     "width": 3
@@ -1022,11 +1022,11 @@
                                 },
                                 "normal": {
                                   "fill": {
-                                    "color": "#D97706",
+                                    "color": "#A08660",
                                     "opacity": 0.12
                                   },
                                   "stroke": {
-                                    "color": "#D97706",
+                                    "color": "#A08660",
                                     "dashArray": null,
                                     "opacity": 1,
                                     "width": 2
@@ -1067,9 +1067,9 @@
                     "classes": ""
                   },
                   "timeAxis": {
-                    "color": "#E2E8F0",
+                    "color": "#D0D0D0",
                     "grid": {
-                      "color": "#E2E8F0",
+                      "color": "#D0D0D0",
                       "dashArray": 0,
                       "opacity": 0.9,
                       "style": {
@@ -1082,11 +1082,11 @@
                       "classes": ""
                     },
                     "tick": {
-                      "color": "#E2E8F0",
+                      "color": "#D0D0D0",
                       "label": {
                         "angled": false,
                         "font": {
-                          "color": "#64748B",
+                          "color": "#5E5E5E",
                           "size": 11
                         },
                         "format": "ddd HH:mm",
@@ -1131,7 +1131,7 @@
                       "width": "auto"
                     },
                     "line": {
-                      "color": "#94A3B8",
+                      "color": "#8C8C8C",
                       "dashArray": 3,
                       "opacity": 0.8,
                       "style": {
@@ -1157,7 +1157,7 @@
             "props": {
               "direction": "column",
               "style": {
-                "classes": "Card",
+                "classes": "Hmi/Panel",
                 "gap": "12px"
               }
             },
@@ -1178,7 +1178,7 @@
                         },
                         "props": {
                           "style": {
-                            "classes": "Section/Title"
+                            "classes": "Hmi/PanelTitle"
                           },
                           "text": "Assets by area"
                         },
@@ -1193,7 +1193,7 @@
                         },
                         "props": {
                           "style": {
-                            "classes": "Section/Subtitle"
+                            "classes": "Hmi/Muted"
                           },
                           "text": "Click an area below for its assets"
                         },
@@ -1262,7 +1262,7 @@
                   "labels": {
                     "align": true,
                     "bent": false,
-                    "color": "#64748B",
+                    "color": "#5E5E5E",
                     "inside": {
                       "color": "#FFFFFF",
                       "enabled": false,
@@ -1285,7 +1285,7 @@
                     },
                     "position": "right"
                   },
-                  "legendLabelColor": "#1E293B",
+                  "legendLabelColor": "#262626",
                   "sectionOutline": {
                     "color": "#FFFFFF",
                     "opacity": 1,
@@ -1319,7 +1319,7 @@
             "props": {
               "direction": "column",
               "style": {
-                "classes": "Card",
+                "classes": "Hmi/Panel",
                 "gap": "12px"
               }
             },
@@ -1336,8 +1336,8 @@
         "props": {
           "direction": "row",
           "style": {
-            "gap": "16px",
-            "classes": "Layout/ChartRow"
+            "classes": "Layout/ChartRow",
+            "gap": "16px"
           }
         },
         "type": "ia.container.flex"
@@ -1358,7 +1358,7 @@
                     },
                     "props": {
                       "style": {
-                        "backgroundColor": "#2563EB",
+                        "backgroundColor": "#4E6E8E",
                         "borderRadius": "3px",
                         "height": "12px"
                       },
@@ -1375,7 +1375,7 @@
                     },
                     "props": {
                       "style": {
-                        "classes": "Section/Title"
+                        "classes": "Hmi/PanelTitle"
                       },
                       "text": "North"
                     },
@@ -1442,7 +1442,7 @@
                 },
                 "props": {
                   "style": {
-                    "classes": "Text/Muted"
+                    "classes": "Hmi/Muted"
                   },
                   "text": ""
                 },
@@ -1488,7 +1488,7 @@
                         },
                         "props": {
                           "style": {
-                            "classes": "Text/Muted"
+                            "classes": "Hmi/Muted"
                           },
                           "text": "online"
                         },
@@ -1554,7 +1554,7 @@
                         },
                         "props": {
                           "style": {
-                            "classes": "Text/Muted"
+                            "classes": "Hmi/Muted"
                           },
                           "text": "offline"
                         },
@@ -1612,7 +1612,7 @@
                         },
                         "props": {
                           "style": {
-                            "classes": "Text/Muted"
+                            "classes": "Hmi/Muted"
                           },
                           "text": "L/s pumped"
                         },
@@ -1671,7 +1671,7 @@
               "props.style.classes": {
                 "binding": {
                   "config": {
-                    "expression": "if({view.custom.area} = \"North\", \"Card Layout/CardClickable Layout/CardSelected\", \"Card Layout/CardClickable\")"
+                    "expression": "if({view.custom.area} = \"North\", \"Hmi/Panel Layout/CardClickable Layout/CardSelected\", \"Hmi/Panel Layout/CardClickable\")"
                   },
                   "type": "expr"
                 }
@@ -1680,7 +1680,7 @@
             "props": {
               "direction": "column",
               "style": {
-                "classes": "Card Layout/CardClickable",
+                "classes": "Hmi/Panel Layout/CardClickable",
                 "gap": "8px"
               }
             },
@@ -1700,7 +1700,7 @@
                     },
                     "props": {
                       "style": {
-                        "backgroundColor": "#0D9488",
+                        "backgroundColor": "#5F8F86",
                         "borderRadius": "3px",
                         "height": "12px"
                       },
@@ -1717,7 +1717,7 @@
                     },
                     "props": {
                       "style": {
-                        "classes": "Section/Title"
+                        "classes": "Hmi/PanelTitle"
                       },
                       "text": "South"
                     },
@@ -1784,7 +1784,7 @@
                 },
                 "props": {
                   "style": {
-                    "classes": "Text/Muted"
+                    "classes": "Hmi/Muted"
                   },
                   "text": ""
                 },
@@ -1830,7 +1830,7 @@
                         },
                         "props": {
                           "style": {
-                            "classes": "Text/Muted"
+                            "classes": "Hmi/Muted"
                           },
                           "text": "online"
                         },
@@ -1896,7 +1896,7 @@
                         },
                         "props": {
                           "style": {
-                            "classes": "Text/Muted"
+                            "classes": "Hmi/Muted"
                           },
                           "text": "offline"
                         },
@@ -1954,7 +1954,7 @@
                         },
                         "props": {
                           "style": {
-                            "classes": "Text/Muted"
+                            "classes": "Hmi/Muted"
                           },
                           "text": "L/s pumped"
                         },
@@ -2013,7 +2013,7 @@
               "props.style.classes": {
                 "binding": {
                   "config": {
-                    "expression": "if({view.custom.area} = \"South\", \"Card Layout/CardClickable Layout/CardSelected\", \"Card Layout/CardClickable\")"
+                    "expression": "if({view.custom.area} = \"South\", \"Hmi/Panel Layout/CardClickable Layout/CardSelected\", \"Hmi/Panel Layout/CardClickable\")"
                   },
                   "type": "expr"
                 }
@@ -2022,7 +2022,7 @@
             "props": {
               "direction": "column",
               "style": {
-                "classes": "Card Layout/CardClickable",
+                "classes": "Hmi/Panel Layout/CardClickable",
                 "gap": "8px"
               }
             },
@@ -2042,7 +2042,7 @@
                     },
                     "props": {
                       "style": {
-                        "backgroundColor": "#D97706",
+                        "backgroundColor": "#A08660",
                         "borderRadius": "3px",
                         "height": "12px"
                       },
@@ -2059,7 +2059,7 @@
                     },
                     "props": {
                       "style": {
-                        "classes": "Section/Title"
+                        "classes": "Hmi/PanelTitle"
                       },
                       "text": "East"
                     },
@@ -2126,7 +2126,7 @@
                 },
                 "props": {
                   "style": {
-                    "classes": "Text/Muted"
+                    "classes": "Hmi/Muted"
                   },
                   "text": ""
                 },
@@ -2172,7 +2172,7 @@
                         },
                         "props": {
                           "style": {
-                            "classes": "Text/Muted"
+                            "classes": "Hmi/Muted"
                           },
                           "text": "online"
                         },
@@ -2238,7 +2238,7 @@
                         },
                         "props": {
                           "style": {
-                            "classes": "Text/Muted"
+                            "classes": "Hmi/Muted"
                           },
                           "text": "offline"
                         },
@@ -2296,7 +2296,7 @@
                         },
                         "props": {
                           "style": {
-                            "classes": "Text/Muted"
+                            "classes": "Hmi/Muted"
                           },
                           "text": "L/s pumped"
                         },
@@ -2355,7 +2355,7 @@
               "props.style.classes": {
                 "binding": {
                   "config": {
-                    "expression": "if({view.custom.area} = \"East\", \"Card Layout/CardClickable Layout/CardSelected\", \"Card Layout/CardClickable\")"
+                    "expression": "if({view.custom.area} = \"East\", \"Hmi/Panel Layout/CardClickable Layout/CardSelected\", \"Hmi/Panel Layout/CardClickable\")"
                   },
                   "type": "expr"
                 }
@@ -2364,7 +2364,7 @@
             "props": {
               "direction": "column",
               "style": {
-                "classes": "Card Layout/CardClickable",
+                "classes": "Hmi/Panel Layout/CardClickable",
                 "gap": "8px"
               }
             },
@@ -2380,8 +2380,8 @@
         "props": {
           "direction": "row",
           "style": {
-            "gap": "16px",
-            "classes": "Layout/Row"
+            "classes": "Layout/Row",
+            "gap": "16px"
           }
         },
         "type": "ia.container.flex"
@@ -2411,7 +2411,7 @@
                     },
                     "props": {
                       "style": {
-                        "classes": "Section/Title"
+                        "classes": "Hmi/PanelTitle"
                       },
                       "text": ""
                     },
@@ -2426,7 +2426,7 @@
                     },
                     "props": {
                       "style": {
-                        "classes": "Section/Subtitle"
+                        "classes": "Hmi/Muted"
                       },
                       "text": "Sent by the areaSelected page message"
                     },
@@ -2534,7 +2534,7 @@
             },
             "props": {
               "bodyStyle": {
-                "backgroundColor": "#FFFFFF"
+                "backgroundColor": "#F2F2F2"
               },
               "cells": {
                 "allowEditOn": "double-click",
@@ -2698,9 +2698,9 @@
                 }
               },
               "headerStyle": {
-                "backgroundColor": "#F8FAFC",
-                "borderBottom": "1px solid #E2E8F0",
-                "color": "#64748B",
+                "backgroundColor": "#F2F2F2",
+                "borderBottom": "1px solid #D0D0D0",
+                "color": "#5E5E5E",
                 "fontSize": "12px",
                 "fontWeight": "600",
                 "letterSpacing": "0.04em",
@@ -2722,7 +2722,7 @@
               "rows": {
                 "height": 40,
                 "highlight": {
-                  "color": "#E0F2FE",
+                  "color": "#E6E6E6",
                   "enabled": true
                 },
                 "striped": {
@@ -2733,7 +2733,7 @@
                   "enabled": false
                 },
                 "style": {
-                  "borderBottom": "1px solid #F1F5F9"
+                  "borderBottom": "1px solid #D9D9D9"
                 },
                 "subview": {
                   "enabled": false,
@@ -2751,7 +2751,7 @@
                 "selectedRow": null
               },
               "style": {
-                "border": "1px solid #E2E8F0",
+                "border": "1px solid #D0D0D0",
                 "borderRadius": "8px",
                 "classes": "Layout/Table",
                 "overflow": "hidden"
@@ -2770,7 +2770,7 @@
         "props": {
           "direction": "column",
           "style": {
-            "classes": "Card",
+            "classes": "Hmi/Panel",
             "gap": "12px"
           }
         },
@@ -2796,7 +2796,7 @@
     "props": {
       "direction": "column",
       "style": {
-        "classes": "Layout/Page",
+        "classes": "Hmi/Page",
         "gap": "20px",
         "overflow": "auto"
       }

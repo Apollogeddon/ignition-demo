@@ -1,7 +1,7 @@
 {
   "base": {
     "style": {
-      "borderRadius": "10px",
+      "borderRadius": "2px",
       "padding": "6px 12px"
     }
   }

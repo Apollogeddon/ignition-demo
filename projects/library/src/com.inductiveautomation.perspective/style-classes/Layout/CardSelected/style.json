@@ -1,8 +1,8 @@
 {
   "base": {
     "style": {
-      "backgroundColor": "#F0F9FF",
-      "border": "1px solid #0EA5E9"
+      "backgroundColor": "#D0D0D0",
+      "border": "1px solid #4D4D4D"
     }
   }
 }

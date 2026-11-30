@@ -1,8 +1,8 @@
 {
   "base": {
     "style": {
-      "backgroundColor": "#FEF3C7",
-      "color": "#92400E"
+      "backgroundColor": "transparent",
+      "color": "#1F1F1F"
     }
   }
 }

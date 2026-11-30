@@ -1,10 +1,9 @@
 {
   "base": {
     "style": {
-      "backgroundColor": "#FFFFFF",
-      "border": "1px solid #E2E8F0",
-      "borderRadius": "12px",
-      "boxShadow": "0 1px 2px rgba(15, 23, 42, 0.06), 0 1px 3px rgba(15, 23, 42, 0.04)",
+      "backgroundColor": "#F2F2F2",
+      "border": "1px solid #D0D0D0",
+      "borderRadius": "2px",
       "fontFamily": "Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif",
       "padding": "18px 20px"
     }

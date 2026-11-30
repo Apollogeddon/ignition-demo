@@ -172,7 +172,7 @@
             "classes": "Progress/Track"
           },
           "track": {
-            "color": "#E2E8F0",
+            "color": "#D0D0D0",
             "style": {
               "classes": "Progress/Track"
             }
@@ -203,7 +203,7 @@
         },
         "props": {
           "style": {
-            "classes": "Text/Muted"
+            "classes": "Hmi/Muted"
           },
           "text": ""
         },
