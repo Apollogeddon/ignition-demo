@@ -57,6 +57,7 @@ jobs:
           uv sync --frozen
           uv run ruff format --check . && uv run ruff check .
           uv run poe type && uv run poe compat && uv run poe test && uv run poe sync-check
+          uv run poe views && uv run poe adopt --check
       - name: Check the projects (8.1)
         working-directory: ${{ runner.temp }}/starter/projects
         env:

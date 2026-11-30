@@ -146,6 +146,7 @@ The checks are also [poe](https://poethepoet.natn.io/) tasks, run with `uv run p
 | `test` | `pytest`, with coverage |
 | `sync-check` | `forgepy sync --check`: fails if the configs in `.forgepy/` are out of date |
 | `security` | `osv-scanner scan -r .` (needs OSV-Scanner installed) |
+| `views` | `scripts/view_scripts.py`: the scripts inside the views (transforms, events, message handlers, custom methods) as Perspective runs them, through pyflakes and the Jython 2.7 checks; warns about a transform that isn't one call into a script module (`--strict` fails on it) |
 | `adopt` | `scripts/adopt.py`: brings Designer-written scripts into the checks ([Adopting an existing project](#adopting-an-existing-project)) |
 
 ## Adopting an existing project

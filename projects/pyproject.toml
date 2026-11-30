@@ -38,6 +38,8 @@ type = "basedpyright"
 test = "pytest"
 # bring existing Designer-written scripts into the checks: see scripts/adopt.py (--check, --baseline)
 adopt = "python ../scripts/adopt.py"
+# the scripts inside the views (transforms, events, handlers): see scripts/view_scripts.py (--strict)
+views = "python ../scripts/view_scripts.py"
 
 [tool.poe.tasks.lint]
 shell = "ruff check --fix . && ruff format ."
