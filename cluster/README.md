@@ -105,7 +105,7 @@ On 8.3 the gateway takes its API key over HTTPS or the ingress's TLS only. The k
 
 ### `resources`
 
-Each optional block is off unless set; `{}` takes its defaults. The k3s `config` stage and `develop/config` set all five to `{}`. The module needs provider 1.3.0 or later, for `ignition_historian_provider`.
+Each optional block is off unless set; `{}` takes its defaults. The k3s `config` stage and `develop/config` set all five to `{}`. The module needs provider 1.3.1 or later: 1.3.0 for `ignition_historian_provider`, 1.3.1 for the gateway's SQL Server driver name.
 
 | Input | Default | Purpose |
 | --- | --- | --- |

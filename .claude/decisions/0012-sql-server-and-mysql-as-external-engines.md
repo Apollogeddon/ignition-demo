@@ -23,7 +23,7 @@ The Waterworks example stays PostgreSQL's, and `--example` needs it.
 - **A site keeps the database it already runs,** with the same configuration-as-code path to it on 8.1 and 8.3.
 - **Production backups are the database owner's** on those engines, as for an external PostgreSQL.
 - **Less is checked on those engines:** no named query runs against a real schema in CI, and the e2e checks have no database queries. A project can add its own.
-- **The 8.3 path needs an ignition-tofu release after 1.3.0,** whose `ignition_database_connection` takes the gateway's own driver names (`Microsoft SQLServer` was refused before).
+- **The 8.3 path needs ignition-tofu 1.3.1 or later,** whose `ignition_database_connection` takes the gateway's own driver names (`Microsoft SQLServer` was refused before).
 - **The develop stack has three database services to keep working,** marked per engine, so a project gets only its own.
 
 ## Alternatives considered
