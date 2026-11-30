@@ -14,6 +14,7 @@ from library.format import EM_DASH, duration, percent
 from project.assets import getStatus, reading, status
 from project.events import LABELS
 from project.process import MOTORS, basePath
+from project.skin import colour
 
 MYPY = False
 if MYPY:
@@ -34,11 +35,11 @@ SLOTS = {
 	"Transfer pump 2": ("transfer2", "transfer"),
 }
 
-# the pipes' colours: water while its stage flows, air while a blower runs, else idle
-WATER = "#5B7FA3"
-AIR = "#8A82B0"
-DOSE = "#7C9A84"
-IDLE = "#BFBFBF"
+# the pipes' colours (project.skin): water while its stage flows, air while a blower runs, else idle
+WATER = "wwWater"
+AIR = "wwAir"
+DOSE = "wwDosing"
+IDLE = "wwIdle"
 
 
 # the popup's trend covers the day up to the newest reading: the seeded
@@ -48,8 +49,8 @@ TREND_MS = 24 * 3600 * 1000
 HIGH = 0.85
 # below this share a tank's level is low
 LOW = 0.15
-AMBER = "#FDD835"  # an abnormal range: the Medium alarm colour
-TRACK = "#D0D0D0"
+AMBER = "wwWarning"  # an abnormal range: the Medium alarm colour in the HMI
+TRACK = "uiLine"
 # the gauge bands' width, and how far outside the scale (a share of it) they start
 BAND = 8
 OUTSIDE = 0.01
@@ -149,6 +150,7 @@ def stage(
 
 def plant(
 	rows,  # type: Iterable[Dict[str, Any]]
+	skin=None,  # type: Optional[str]
 ):
 	# type: (...) -> Dict[str, Any]
 	"""Return the schematic's slots, its stage KPIs and its pipes' colours."""
@@ -181,24 +183,27 @@ def plant(
 		},
 		"valve": "open" if flowing else "closed",
 		"pipes": {
-			"intake": WATER if flowing else IDLE,
-			"air": AIR if air["running"] else IDLE,
-			"dosing": DOSE if dosing else IDLE,
-			"transfer": WATER if transfer["running"] else IDLE,
+			"intake": colour(WATER if flowing else IDLE, skin),
+			"air": colour(AIR if air["running"] else IDLE, skin),
+			"dosing": colour(DOSE if dosing else IDLE, skin),
+			"transfer": colour(WATER if transfer["running"] else IDLE, skin),
 		},
 	}
 
 
-def getPlant():
+def getPlant(
+	skin=None,  # type: Optional[str]
+):
 	# type: (...) -> Dict[str, Any]
-	"""Query the assets' status and shape it for the Plant page."""
-	return plant(getStatus())
+	"""Query the assets' status and shape it for the Plant page in a skin (session.custom.skin)."""
+	return plant(getStatus(), skin)
 
 
 def gauge(
 	value,  # type: Optional[float]
 	capacity,  # type: float
 	kind,  # type: str
+	skin=None,  # type: Optional[str]
 ):
 	# type: (...) -> Dict[str, Any]
 	"""Return the popup gauge's value, scale and bands: amber when high, and low for tanks.
@@ -209,11 +214,13 @@ def gauge(
 	"""
 	below = -capacity * OUTSIDE
 	ranges = [
-		{"start": below, "end": capacity, "color": AMBER, "width": BAND},
-		{"start": below, "end": capacity * HIGH, "color": TRACK, "width": BAND},
+		{"start": below, "end": capacity, "color": colour(AMBER, skin), "width": BAND},
+		{"start": below, "end": capacity * HIGH, "color": colour(TRACK, skin), "width": BAND},
 	]
 	if kind == "level":
-		ranges.append({"start": below, "end": capacity * LOW, "color": AMBER, "width": BAND})
+		ranges.append(
+			{"start": below, "end": capacity * LOW, "color": colour(AMBER, skin), "width": BAND}
+		)
 	return {"value": value or 0.0, "max": capacity, "ranges": ranges}
 
 
@@ -253,12 +260,13 @@ def lastEvent(
 	return text
 
 
-def equipment(
+def equipment(  # noqa: PLR0913, PLR0917 - the popup's sources, its clock and its skin
 	assetId,  # type: Any
 	rows,  # type: Iterable[Dict[str, Any]]
 	readings,  # type: Iterable[Dict[str, Any]]
 	events,  # type: List[Dict[str, Any]]
 	nowMs,  # type: float
+	skin=None,  # type: Optional[str]
 ):
 	# type: (...) -> Dict[str, Any]
 	"""Return what the equipment popup shows for one asset, or that it was not found."""
@@ -284,7 +292,7 @@ def equipment(
 		"motor": row["kind"] in MOTORS,
 		"rated": "Rated " + reading(capacity, unit),
 		"load": percent(share(row["value"], capacity)) + " of rated",
-		"gauge": gauge(row["value"], capacity, row["kind"]),
+		"gauge": gauge(row["value"], capacity, row["kind"], skin),
 		"trend": trend(readings, unit),
 		"lastEvent": lastEvent(events, nowMs),
 	}
@@ -292,6 +300,7 @@ def equipment(
 
 def getEquipment(
 	assetId,  # type: Any
+	skin=None,  # type: Optional[str]
 ):
 	# type: (...) -> Dict[str, Any]
 	"""Query one asset's status, readings and newest event for the equipment popup."""
@@ -301,7 +310,7 @@ def getEquipment(
 		return equipment(None, [], [], [], 0)
 	readings = toRows(namedQuery("readings/asset", {"assetId": assetId}))
 	events = toRows(namedQuery("events/list", {"assetId": assetId, "limit": 1}))
-	return equipment(assetId, getStatus(), readings, events, time.time() * 1000)
+	return equipment(assetId, getStatus(), readings, events, time.time() * 1000, skin)
 
 
 def openEquipment(
