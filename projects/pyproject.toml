@@ -36,6 +36,8 @@ security = "osv-scanner scan -r ."
 sync-check = "forgepy sync --check"
 type = "basedpyright"
 test = "pytest"
+# bring existing Designer-written scripts into the checks: see scripts/adopt.py (--check, --baseline)
+adopt = "python ../scripts/adopt.py"
 
 [tool.poe.tasks.lint]
 shell = "ruff check --fix . && ruff format ."

@@ -8,7 +8,8 @@
     "lastModificationSignature": "0000000000000000000000000000000000000000000000000000000000000000"
   },
   "files": [
-    "code.py"
+    "code.py",
+    "__init__.py"
   ],
   "overridable": true,
   "restricted": false,

@@ -161,6 +161,24 @@ The same checks are available as [poe](https://poethepoet.natn.io/) tasks (`uv r
 | `test` | `pytest`, with coverage |
 | `sync-check` | `forgepy sync --check`: fails if the configs in `.forgepy/` are out of date |
 | `security` | `osv-scanner scan -r .` (needs OSV-Scanner installed) |
+| `adopt` | `scripts/adopt.py`: brings Designer-written scripts into the checks ([Adopting an existing project](#adopting-an-existing-project)) |
+
+## Adopting an existing project
+
+Scripts written in the Designer use `system.*` without importing it and have no `__init__.py`, so the checks fail everywhere the first time they meet a real project. Copy the project's folder into `projects/<name>/src`, then:
+
+```sh
+cd projects
+uv run poe adopt --check      # list what needs changing, change nothing
+uv run poe adopt --baseline   # make the changes, and record what the rules still find
+```
+
+`adopt` (`scripts/adopt.py`) makes the mechanical changes: `import system` where a script uses it, and an `__init__.py` re-exporting `code.py`, listed in the package's `resource.json`. With `--baseline` it then records what's left rather than failing on it:
+
+- **ruff:** a `# ruff: noqa: <codes>` line at the top of each file, naming only the rules that file breaks. Fix a file and delete its line, and it's held to every rule again.
+- **basedpyright:** `.basedpyright/baseline.json`, which basedpyright reads on every run and shrinks as errors are fixed.
+
+The project then passes every check, and new or edited code meets the full rules. `poe compat` and the tests aren't baselined: a script that isn't valid Jython 2.7 has to be fixed.
 
 ## Tooling
 
