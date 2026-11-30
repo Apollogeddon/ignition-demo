@@ -17,7 +17,7 @@ One repository serves both lines:
 
 ## Consequences
 
-- **A team on 8.1 can adopt the template now** and move to 8.3 by changing one variable and one image tag.
+- **A team on 8.1 can adopt the template now,** and move the template to 8.3 by changing one variable and one image tag. Moving a production gateway is a separate migration: 8.1 to 8.3 is one-way, and the gateway's own configuration has to be carried over, so plan it with a backup and a staging run.
 - **Every change is tested against both lines,** which costs CI time and catches incompatibilities early.
 - **Some features are 8.3-only,** such as configuration through the API and the historian resource, and the docs say so where they apply.
 - **The 8.1 support has a horizon.** When 8.1 is no longer needed, removing it is a contained change: the seed, the `data.bin` generator and the `ignition81` groups.

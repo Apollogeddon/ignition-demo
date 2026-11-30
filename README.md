@@ -16,15 +16,15 @@
     &middot;
     <a href="https://apollogeddon.github.io/ignition-demo/docs/guides/workflow/">Development workflow</a>
     &middot;
-    <a href="https://apollogeddon.github.io/ignition-demo/docs/guides/best-practices/">Best practices</a>
+    <a href="https://apollogeddon.github.io/ignition-demo/docs/guides/best-practices/">Practices</a>
   </p>
 </div>
 
 ## Overview
 
-Ignition Demo Stack is a template for teams that want to run Ignition 8.1 or 8.3 as code. The gateway, its configuration and its projects all come from this repository, so every environment is built the same way. It brings together the [Ignition Helm charts](https://github.com/apollogeddon/ignition-helm) and the [Ignition Terraform provider](https://github.com/apollogeddon/ignition-tofu).
+Ignition Demo Stack is a template for teams building Perspective applications on Ignition 8.3 and deploying them to Kubernetes; 8.1 is supported for migration, with fewer features. The gateway, its configuration and its projects all come from this repository, so every environment is built the same way. It brings together the [Ignition Helm charts](https://github.com/apollogeddon/ignition-helm) and the [Ignition Terraform provider](https://github.com/apollogeddon/ignition-tofu).
 
-The [best practices](https://apollogeddon.github.io/ignition-demo/docs/guides/best-practices/) guide lists the practices it follows and where each lives, and the decision records in `.claude/decisions/` explain the larger choices.
+The [practices](https://apollogeddon.github.io/ignition-demo/docs/guides/best-practices/) guide lists the practices this template follows, where each lives and what isn't covered yet, and the decision records in `.claude/decisions/` explain the larger choices.
 
 ## Features
 

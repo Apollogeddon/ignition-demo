@@ -13,7 +13,7 @@ This guide is for anyone trying the demo for the first time. It gets a gateway r
 - Node.js 24 or later (`engines` in `package.json`) and npm, for the commit hooks
 - Git
 
-You only need OpenTofu and a Kubernetes cluster to deploy; see [Cluster](../../components/cluster/).
+On 8.3, the default, step 3 also needs [OpenTofu](https://opentofu.org/) and the Ignition provider's mirror. To deploy you need OpenTofu and a Kubernetes cluster; see [Cluster](../../components/cluster/).
 
 ## 1. Clone and enable the sanitiser
 
