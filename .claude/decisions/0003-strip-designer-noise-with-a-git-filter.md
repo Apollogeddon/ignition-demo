@@ -1,8 +1,4 @@
----
-title: "0003: Strip the Designer's noise with a git filter"
-order: 3
-description: A clean filter removes timestamps, actors and signatures from resource.json before it reaches git.
----
+# 0003: Strip the Designer's noise with a git filter
 
 **Status:** Accepted
 

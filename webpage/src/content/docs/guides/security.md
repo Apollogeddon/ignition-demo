@@ -32,7 +32,7 @@ TLS ends at the ingress, so the gateway can't send HSTS for itself: the ingress 
 | Control | Where | Checked |
 | --- | --- | --- |
 | No default passwords: the admin, database and demo users' passwords are generated | `random_password` in the modules | |
-| OpenTofu state and plans are encrypted, and kept in the cluster | the stages' `encryption` blocks ([decision](../../decisions/0005-two-stage-deployment/)) | |
+| OpenTofu state and plans are encrypted, and kept in the cluster | the stages' `encryption` blocks | |
 | Secrets never enter git: tfvars, `backend.hcl` and `develop/.env` are ignored, and Gitleaks scans every pull request | `.gitignore`, CI's `website / scan` | **CI** |
 | Agents can't read them either | `.claude/settings.json` and `.claude/hooks/guard.py` | |
 

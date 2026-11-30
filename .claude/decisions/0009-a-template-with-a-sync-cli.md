@@ -1,8 +1,4 @@
----
-title: "0009: Adopt by template, kept current by a sync CLI"
-order: 9
-description: New projects come from this template through ignite, which later syncs the framework files it owns.
----
+# 0009: Adopt by template, kept current by a sync CLI
 
 **Status:** Accepted
 
@@ -19,7 +15,7 @@ A team adopting this repository copied it and then deleted the Waterworks exampl
 - **It runs with `uvx`** from this repository's `cli/` folder, and uses only Python's standard library: no install, nothing to publish.
 - **The template generates what depends on a project's folders,** the `# ignite: projects` blocks, rather than copying them.
 
-[ignite](../../ignite/overview/) documents the commands and how sync decides.
+[ignite](https://apollogeddon.github.io/ignition-demo/docs/ignite/overview/) documents the commands and how sync decides.
 
 ## Consequences
 

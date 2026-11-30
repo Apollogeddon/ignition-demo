@@ -86,6 +86,7 @@ paths = [
 
 [excluded]
 paths = [
+  ".claude/decisions/0009-a-template-with-a-sync-cli.md",
   "CHANGELOG.md",
   "LICENSE",
   "README.md",

@@ -1,8 +1,4 @@
----
-title: "0001: Bake the projects into the gateway image"
-order: 1
-description: The projects ship inside the gateway image, not through the Designer or the API.
----
+# 0001: Bake the projects into the gateway image
 
 **Status:** Accepted
 
