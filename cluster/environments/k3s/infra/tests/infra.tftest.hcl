@@ -187,3 +187,26 @@ run "an_external_database" {
     error_message = "The config stage must get the external database."
   }
 }
+
+run "another_ingress_controller" {
+  command = plan
+  variables {
+    ingress_class     = "nginx"
+    ingress_namespace = "ingress-nginx"
+    ingress_annotations = {
+      "nginx.ingress.kubernetes.io/force-ssl-redirect" = "true"
+    }
+  }
+  assert {
+    condition     = length(kubernetes_manifest.security_headers) == 0 && length(kubernetes_ingress_v1.http_redirect) == 0
+    error_message = "Another controller must get none of Traefik's Middlewares or its redirect Ingress."
+  }
+  assert {
+    condition     = !anytrue([for key in keys(local.ingress_annotations) : startswith(key, "traefik.")])
+    error_message = "Another controller's Ingress must carry no Traefik annotations."
+  }
+  assert {
+    condition     = local.ingress_annotations["nginx.ingress.kubernetes.io/force-ssl-redirect"] == "true" && local.ingress_annotations["cert-manager.io/cluster-issuer"] == "cluster-issuer"
+    error_message = "Its own annotations, and cert-manager's issuer, must reach the Ingress."
+  }
+}

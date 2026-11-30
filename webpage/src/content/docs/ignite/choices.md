@@ -6,6 +6,18 @@ description: What a new project gets out of the box, the choices ignite init off
 
 A project made with `ignite init` is the template's framework and your Ignition projects. Out of the box it's one opinionated stack. This page says which parts of it you choose at `init`, which you change by editing a file afterwards, and which the template doesn't cover, so you can tell whether it fits before you start.
 
+## Is it for you?
+
+| Your site | Fit | How |
+| --- | --- | --- |
+| Perspective on 8.1, 8.3 or both, kept in git and reviewed | Yes | The default |
+| A redundant pair on Kubernetes (k3s, EKS, AKS, GKE) | Yes | The default; another distribution needs [three settings](../../components/cluster/#another-kubernetes-distribution) |
+| One gateway on one server, no cluster | Yes | `--deploy compose --single-gateway` |
+| Not sure where production goes yet | Yes | `--deploy none`, and add it later with `ignite sync` |
+| A database you already run, or a managed one | Yes | `--external-database` |
+| Vision clients, or scale-out frontend and backend gateways | Partly | Builds and runs, but the checks and scaffolds are Perspective's, and scale-out is a [guide](../../guides/scaling-out/), not a choice |
+| CI other than GitHub Actions, or an air-gapped site | No | See [Not supported](#not-supported) |
+
 ## Out of the box
 
 `ignite init my-plant` makes a project for:
@@ -58,7 +70,7 @@ These are settings in files you own or copy, rather than choices `init` makes:
 | To | Edit |
 | --- | --- |
 | Pin an Ignition patch release | `gateway/base/<line>/Dockerfile`, with `/bump-ignition` |
-| Use another Kubernetes distribution (EKS, AKS, GKE) | The infra stage's storage class, ingress class and TLS issuer: see [the cluster docs](../../components/cluster/) |
+| Use another Kubernetes distribution (EKS, AKS, GKE) | `storage_class`, `ingress_class` and `ingress_namespace` in the infra stage's tfvars: see [Another Kubernetes distribution](../../components/cluster/#another-kubernetes-distribution) |
 | Keep OpenTofu's state elsewhere | `backend.hcl`: the stages use the kubernetes backend, and any other backend works |
 | Add more environments | Staging and prod on the same stages ([cluster docs](../../components/cluster/), Several environments) |
 | Add Ignition projects | `uv run poe scaffold project <name>`, or `/new-project` |

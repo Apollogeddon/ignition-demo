@@ -77,6 +77,18 @@ variable "hostname" {
   type        = string
 }
 
+variable "ingress_class" {
+  description = "IngressClass of the cluster's ingress controller: k3s's traefik (the default), or another, such as nginx, alb or azure-application-gateway. The Traefik-only HSTS and HTTP redirect are left out for another; its own annotations go in ingress_annotations"
+  type        = string
+  default     = "traefik"
+}
+
+variable "ingress_namespace" {
+  description = "The ingress controller's namespace, which the gateways' NetworkPolicy lets in: kube-system for k3s's Traefik, ingress-nginx for ingress-nginx, and so on"
+  type        = string
+  default     = "kube-system"
+}
+
 variable "ingress_annotations" {
   description = "Extra annotations for the gateway's Ingress, merged over the environment's (cert-manager's issuer, and Traefik's websecure entrypoint with TLS)"
   type        = map(string)
@@ -96,7 +108,7 @@ variable "metrics" {
 }
 
 variable "hsts_max_age" {
-  description = "Seconds a browser keeps to HTTPS for the hostname after a visit (Strict-Transport-Security), added by a Traefik Middleware on the gateway's Ingress; 0 for none"
+  description = "Seconds a browser keeps to HTTPS for the hostname after a visit (Strict-Transport-Security), added by a Traefik Middleware on the gateway's Ingress; 0 for none. Traefik only: another ingress_class sends it with its own annotations"
   type        = number
   default     = 31536000
 
@@ -107,7 +119,7 @@ variable "hsts_max_age" {
 }
 
 variable "http_redirect" {
-  description = "Redirect plain HTTP to HTTPS, with a Traefik Middleware and an Ingress on the web entrypoint; false leaves port 80 unrouted"
+  description = "Redirect plain HTTP to HTTPS, with a Traefik Middleware and an Ingress on the web entrypoint; false leaves port 80 unrouted. Traefik only: another ingress_class redirects with its own annotations"
   type        = bool
   default     = true
 }

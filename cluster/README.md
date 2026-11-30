@@ -128,8 +128,10 @@ Each optional block is off unless set; `{}` takes its defaults. The k3s `config`
 | `infra` | `image_repository`, `image_tag`, `image_digest`, `image_pull_policy` | as `gateway`; repository `ghcr.io/apollogeddon/ignition-gateway` | The image ([Choose the image](#3-choose-the-image)) |
 | `infra` | `ghcr_username`, `ghcr_token` | none | A token with `read:packages`, for a private package |
 | `infra` | `hostname` | required | Host name for the web UI, through Traefik |
+| `infra` | `ingress_class` | `traefik` | The ingress controller's IngressClass; the Traefik resources (HSTS, the HTTP redirect) are left out for another ([Another Kubernetes distribution](#another-kubernetes-distribution)) |
+| `infra` | `ingress_namespace` | `kube-system` | The ingress controller's namespace, which the gateways' NetworkPolicy lets in |
 | `infra` | `ingress_annotations` | `{}` | Merged over the Ingress's own |
-| `infra` | `http_redirect` | `true` | Redirect HTTP to HTTPS; `false` leaves port 80 unrouted |
+| `infra` | `http_redirect` | `true` | Redirect HTTP to HTTPS with Traefik; `false` leaves port 80 unrouted |
 | `infra` | `hsts_max_age` | `31536000` (a year) | `Strict-Transport-Security` from a Traefik Middleware on the Ingress, as TLS ends there; `0` for none |
 | `infra` | `metrics` | `{}` (on) | The gateway module's `metrics`; `null` for none. The `metrics` output has a Prometheus `scrape_config` |
 | `infra` | `issuer_name` | `cluster-issuer` | cert-manager ClusterIssuer |
@@ -146,7 +148,7 @@ Each optional block is off unless set; `{}` takes its defaults. The k3s `config`
 
 ## Deploying to k3s
 
-You need OpenTofu 1.8+, a kubeconfig context, cert-manager with a ClusterIssuer, and Traefik with its CRDs.
+You need OpenTofu 1.8+, a kubeconfig context, cert-manager with a ClusterIssuer, and Traefik with its CRDs. Another distribution, such as EKS, AKS or GKE, needs a few settings ([Another Kubernetes distribution](#another-kubernetes-distribution)).
 
 ### 1. State
 
@@ -329,6 +331,22 @@ external_database = {
 ### One gateway
 
 `redundancy = false` in the infra stage's `terraform.tfvars` deploys one gateway instead of a Master/Backup pair (`ignite init --single-gateway` writes it into `k3s.example.tfvars`). The chart runs one gateway with no redundancy or active routing, and the metrics exporter and the e2e checks expect one. Everything else is the same: the ingress, the backups and the config stage. A rolling upgrade restarts the gateway, so sessions drop for the minute it takes; with a pair, the Backup takes over instead.
+
+### Another Kubernetes distribution
+
+The stages are k3s's by default, and run on EKS, AKS, GKE or another cluster with three settings in the infra stage's `terraform.tfvars`, and the same prerequisites: cert-manager with a ClusterIssuer, and an ingress controller.
+
+| Setting | k3s (default) | EKS | AKS | GKE |
+| --- | --- | --- | --- | --- |
+| `storage_class` | `local-path` (the default) | `gp3`, with the EBS CSI driver | `managed-csi` | `standard-rwo` |
+| `ingress_class` | `traefik` | `traefik`, installed with its Helm chart | the same | the same |
+| `ingress_namespace` | `kube-system` | the controller's, such as `traefik` | the same | the same |
+
+- **Traefik is the simplest controller anywhere:** installed from its Helm chart, it gives the IngressClass `traefik` and the CRDs the stage uses for HSTS and the HTTP redirect, so only `ingress_namespace` changes. Its Service of type LoadBalancer gets the cloud's load balancer, and `hostname` resolves to that.
+- **Another controller** (`ingress_class = "alb"`, `"azure-application-gateway"`, `"gce"` and so on) gets no Traefik resources: the Ingress carries cert-manager's issuer, and that controller's own annotations for the HTTP redirect and HSTS go in `ingress_annotations`. A controller that uses the cloud's own certificates (ALB with ACM, GCE with Google-managed ones) ignores the `ignition-ingress-tls` Secret; the Gateway Network's certificates still come from the ClusterIssuer.
+- **NetworkPolicies need a network plugin that enforces them:** on EKS, the VPC CNI's network policy agent; on AKS, Azure Network Policy or Cilium; on GKE, Dataplane V2. Without one the policies are accepted and do nothing.
+- **The node pool needs room for a pair:** each gateway asks for the chart's resources, and the pair's pods spread across nodes where the cluster has more than one.
+- **The deploy pipeline** reaches the cluster with a kubeconfig in the `KUBECONFIG` secret ([`.github/WORKFLOWS.md`](../.github/WORKFLOWS.md#deploy)): for a managed cluster, one for a service account, rather than a user's cloud login, which expires.
 
 ### Several environments
 

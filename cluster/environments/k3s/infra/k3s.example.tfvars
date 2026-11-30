@@ -30,6 +30,12 @@ hostname = "ignition.192.0.2.10.nip.io"
 # Seconds a browser keeps to HTTPS for the hostname after a visit (default a year); 0 for none
 # hsts_max_age = 31536000
 
+# Another Kubernetes distribution (EKS, AKS, GKE): its storage class, and its ingress controller's
+# class and namespace (cluster/README.md, Another Kubernetes distribution)
+# storage_class     = "gp3"
+# ingress_class     = "traefik"
+# ingress_namespace = "traefik"
+
 # Gateway metrics (8.3) are on: a json_exporter reading the gateway's API. With the Prometheus
 # operator installed, have it scrape them and load the alert rules too; null turns them off.
 # metrics = { service_monitor = true, prometheus_rule = true, service_monitor_labels = { release = "prometheus" } }
