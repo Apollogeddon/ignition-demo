@@ -29,8 +29,8 @@ PATHS = (
 # the top of each normal range, as a percentage: above it, the value takes the High alarm colour
 NORMAL_HIGH = {"CPU": 70.0, "Memory": 85.0, "Disk": 85.0}
 PRIORITIES = ("Critical", "High", "Medium", "Low")
-# a value outside its normal range: the High alarm colour, as a chip so it isn't colour alone
-ABNORMAL = "Hmi/Value Hmi/Chip Hmi/Alarm/High"
+# a value outside its normal range: an indicator bar in the High alarm colour beside the value
+ABNORMAL = "Hmi/Value Hmi/Abnormal"
 ALARM_STATES = ["ActiveUnacked", "ActiveAcked"]
 UNKNOWN = "\u2014"
 

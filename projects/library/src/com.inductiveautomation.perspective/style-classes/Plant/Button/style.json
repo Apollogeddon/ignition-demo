@@ -1,7 +1,7 @@
 {
   "base": {
     "style": {
-      "borderRadius": "8px",
+      "borderRadius": "2px",
       "fontSize": "14px"
     }
   }

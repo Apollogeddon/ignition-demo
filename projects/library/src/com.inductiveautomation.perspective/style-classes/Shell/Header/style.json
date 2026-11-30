@@ -1,8 +1,8 @@
 {
   "base": {
     "style": {
-      "backgroundColor": "#0F172A",
-      "borderBottom": "1px solid #1E293B",
+      "backgroundColor": "#1F1F1F",
+      "borderBottom": "1px solid #262626",
       "fontFamily": "Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif",
       "padding": "0 24px"
     }

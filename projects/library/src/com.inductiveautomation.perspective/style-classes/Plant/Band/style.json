@@ -3,7 +3,7 @@
     "style": {
       "backgroundColor": "rgba(148, 163, 184, 0.07)",
       "borderColor": "rgba(148, 163, 184, 0.22)",
-      "borderRadius": "12px",
+      "borderRadius": "2px",
       "borderStyle": "solid",
       "borderWidth": "1px"
     }

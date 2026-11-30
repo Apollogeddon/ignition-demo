@@ -109,7 +109,7 @@ def test_areas_in_plant_order_with_counts_and_flow() -> None:
 	assert cards[0] == {
 		"area": "North",
 		"description": "Intake and pumping",
-		"color": "#2563EB",
+		"color": "#4E6E8E",
 		"count": 2,
 		"online": 1,
 		"offline": 1,
@@ -120,7 +120,7 @@ def test_areas_in_plant_order_with_counts_and_flow() -> None:
 
 
 def test_area_color() -> None:
-	assert areaColor("South") == "#0D9488"
+	assert areaColor("South") == "#5F8F86"
 	assert areaColor("West") == OTHER_COLOR
 
 
@@ -131,7 +131,7 @@ def test_pie_matches_the_cards() -> None:
 			{"label": "East", "value": 2},
 			{"label": "Unassigned", "value": 1},
 		],
-		"colors": ["#2563EB", "#D97706", OTHER_COLOR],
+		"colors": ["#4E6E8E", "#A08660", OTHER_COLOR],
 	}
 
 

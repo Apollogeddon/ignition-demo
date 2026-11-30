@@ -15,8 +15,24 @@
 .psc-Hmi\/Analog\/Track { height: 14px !important; border: 1px solid #808080; }
 .psc-Hmi\/Analog\/Fill { height: 6px !important; }
 .psc-Hmi\/Chip { border: 1px solid #808080; }
+/* an abnormal value: an indicator bar in the High alarm colour beside it, not a filled block
+   (the colour says abnormal; the bar's shape says it without colour) */
+.psc-Hmi\/Abnormal {
+  box-shadow: inset 4px 0 0 #EF6C00;
+  align-self: flex-start;
+}
 .psc-Hmi\/State\/On,
 .psc-Hmi\/State\/Off { border: 1px solid #4D4D4D; }
+
+/* chart legends: Perspective's default legend text is too faint on a grey panel */
+.ia_legend [class*="legendItemContainer"] > div {
+  color: #333333 !important;
+}
+
+/* a table's empty-state message, faint by default */
+.ia_table .empty-message {
+  color: #4D4D4D !important;
+}
 
 /* on a phone the header keeps its links and the priorities that have active
    alarms: the clock, the system name and the zero counts give way */
@@ -31,17 +47,17 @@
 /* ignite: example */
 /* the Waterworks example's symbols, tables and layouts */
 
-/* the symbols' running state: green, pulsing while it animates */
+/* the symbols' running state: a solid mid grey, steady (no colour and no pulse for normal) */
 .psc-Plant\/Equipment {
-  --symbolFill--running: #F0FDF4;
-  --symbolFillAnimation--running: #86EFAC;
-  --symbolStroke--running: #15803D;
+  --symbolFill--running: #8C8C8C;
+  --symbolFillAnimation--running: #8C8C8C;
+  --symbolStroke--running: #262626;
   transition: filter 120ms;
 }
 
 /* a clickable symbol glows on hover */
 .psc-Plant\/Equipment:hover {
-  filter: drop-shadow(0 0 6px rgba(56, 189, 248, 0.75));
+  filter: drop-shadow(0 0 6px rgba(0, 0, 0, 0.45));
 }
 
 /* the three stages of the schematic sit side by side, centred while they fit */
@@ -84,37 +100,37 @@
 /* the alarm tables in the app's palette: light bars instead of grey, white
    cells and hairline rows; a style class can't reach their inner elements */
 .psc-Alarm\/Table {
-  border: 1px solid #E2E8F0 !important;
+  border: 1px solid #D0D0D0 !important;
   border-radius: 10px;
   overflow: hidden;
 }
 .psc-Alarm\/Table .alarmTableToolbar,
 .psc-Alarm\/Table .alarmTableFoot,
 .psc-Alarm\/Table .pager-container {
-  background-color: #F8FAFC !important;
+  background-color: #F2F2F2 !important;
 }
 .psc-Alarm\/Table .alarmTableToolbar {
-  border-bottom: 1px solid #E2E8F0;
+  border-bottom: 1px solid #D0D0D0;
 }
 .psc-Alarm\/Table .alarmTableFoot {
-  border-top: 1px solid #E2E8F0;
+  border-top: 1px solid #D0D0D0;
 }
 .psc-Alarm\/Table .t,
 .psc-Alarm\/Table .tb,
 .psc-Alarm\/Table .tf-container {
-  background-color: #FFFFFF !important;
+  background-color: #F2F2F2 !important;
 }
 .psc-Alarm\/Table .th-container {
-  background-color: #FFFFFF !important;
-  border-bottom: 1px solid #E2E8F0;
-  color: #64748B;
+  background-color: #F2F2F2 !important;
+  border-bottom: 1px solid #D0D0D0;
+  color: #5E5E5E;
   font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }
 .psc-Alarm\/Table .tr {
-  border-bottom: 1px solid #F1F5F9;
+  border-bottom: 1px solid #D9D9D9;
 }
 
 /* the page links scroll sideways rather than push the header off the screen */
@@ -145,28 +161,28 @@
   .psc-Heat\/TextDark {
     color: transparent !important;
   }
-  .psc-Shell\/Meta {
+  .psc-Hmi\/HeaderMeta {
     display: none !important;
   }
 }
 
 /* phones: rows stack, KPI cards go two to a row, and the header keeps only the links */
 @media (max-width: 640px) {
-  .psc-Shell\/Header {
+  .psc-Hmi\/Header {
     padding-left: 12px !important;
     padding-right: 12px !important;
   }
-  .psc-Shell\/Header > :first-child,
+  .psc-Hmi\/Header > :first-child,
   .psc-Shell\/Badge {
     display: none !important;
   }
   /* six page links share a phone's width */
-  .psc-Shell\/Nav {
+  .psc-Hmi\/Nav {
     padding-left: 4px !important;
     padding-right: 4px !important;
     font-size: 12px !important;
   }
-  .psc-Layout\/Page {
+  .psc-Hmi\/Page {
     padding: 16px 12px !important;
     gap: 12px !important;
   }
@@ -233,5 +249,11 @@
   .psc-Layout\/ChartRow > * {
     flex: 0 0 340px !important;
   }
+}
+
+/* an abnormal KPI value: the Hmi/Abnormal indicator bar */
+.psc-Kpi\/Bad {
+  align-self: flex-start !important;
+  box-shadow: inset 4px 0 0 #EF6C00;
 }
 /* ignite: end */

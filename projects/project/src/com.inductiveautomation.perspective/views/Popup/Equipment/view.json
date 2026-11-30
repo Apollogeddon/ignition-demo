@@ -14,11 +14,11 @@
         "points": []
       }
     },
+    "live": null,
     "result": {
       "ok": true,
       "text": ""
     },
-    "live": null,
     "state": null
   },
   "params": {
@@ -39,14 +39,6 @@
         ],
         "type": "expr"
       }
-    },
-    "params.assetId": {
-      "paramDirection": "input",
-      "persistent": true
-    },
-    "params.tagPath": {
-      "paramDirection": "input",
-      "persistent": true
     },
     "custom.live": {
       "binding": {
@@ -73,6 +65,14 @@
         },
         "type": "tag"
       }
+    },
+    "params.assetId": {
+      "paramDirection": "input",
+      "persistent": true
+    },
+    "params.tagPath": {
+      "paramDirection": "input",
+      "persistent": true
     }
   },
   "props": {
@@ -104,7 +104,7 @@
             },
             "props": {
               "style": {
-                "classes": "Section/Subtitle"
+                "classes": "Hmi/Muted"
               },
               "text": ""
             },
@@ -218,7 +218,7 @@
                 "maxValue": 100,
                 "minValue": 0,
                 "needle": {
-                  "color": "#0F172A",
+                  "color": "#1F1F1F",
                   "origin": 0,
                   "reach": 82
                 },
@@ -237,7 +237,7 @@
                 "maxValue": 100,
                 "minValue": 0,
                 "needle": {
-                  "color": "#0F172A",
+                  "color": "#1F1F1F",
                   "origin": 0,
                   "reach": 82
                 },
@@ -245,7 +245,7 @@
                 "ranges": [],
                 "show": true,
                 "tickMarks": {
-                  "color": "#94A3B8",
+                  "color": "#8C8C8C",
                   "length": 8,
                   "thickness": 1
                 },
@@ -346,7 +346,7 @@
                 },
                 "props": {
                   "style": {
-                    "classes": "Text/Muted"
+                    "classes": "Hmi/Muted"
                   },
                   "text": ""
                 },
@@ -381,8 +381,8 @@
           "alignItems": "center",
           "direction": "row",
           "style": {
-            "gap": "16px",
-            "classes": "Plant/GaugeRow"
+            "classes": "Plant/GaugeRow",
+            "gap": "16px"
           }
         },
         "type": "ia.container.flex"
@@ -423,7 +423,7 @@
               }
             },
             "props": {
-              "color": "#0EA5E9",
+              "color": "#4D4D4D",
               "marker": {
                 "first": {
                   "size": 0
@@ -433,7 +433,7 @@
                 },
                 "last": {
                   "fill": {
-                    "color": "#0EA5E9",
+                    "color": "#4D4D4D",
                     "opacity": 1
                   },
                   "shape": "circle",
@@ -470,7 +470,7 @@
                     },
                     "props": {
                       "style": {
-                        "classes": "Text/Muted"
+                        "classes": "Hmi/Muted"
                       },
                       "text": "Low"
                     },
@@ -526,7 +526,7 @@
                     },
                     "props": {
                       "style": {
-                        "classes": "Text/Muted"
+                        "classes": "Hmi/Muted"
                       },
                       "text": "Mean"
                     },
@@ -582,7 +582,7 @@
                     },
                     "props": {
                       "style": {
-                        "classes": "Text/Muted"
+                        "classes": "Hmi/Muted"
                       },
                       "text": "High"
                     },
@@ -669,7 +669,7 @@
               "shrink": 0
             },
             "props": {
-              "color": "#94A3B8",
+              "color": "#8C8C8C",
               "path": "material/history",
               "style": {}
             },
@@ -694,7 +694,7 @@
             },
             "props": {
               "style": {
-                "classes": "Text/Muted"
+                "classes": "Hmi/Muted"
               },
               "text": ""
             },
@@ -833,10 +833,10 @@
                   "type": "expr"
                 }
               },
-              "props.text": {
+              "props.enabled": {
                 "binding": {
                   "config": {
-                    "expression": "if({view.custom.state} = \"running\", \"Stop\", \"Start\")"
+                    "expression": "{view.custom.asset.found} && !isNull({view.custom.state})"
                   },
                   "type": "expr"
                 }
@@ -849,10 +849,10 @@
                   "type": "expr"
                 }
               },
-              "props.enabled": {
+              "props.text": {
                 "binding": {
                   "config": {
-                    "expression": "{view.custom.asset.found} && !isNull({view.custom.state})"
+                    "expression": "if({view.custom.state} = \"running\", \"Stop\", \"Start\")"
                   },
                   "type": "expr"
                 }

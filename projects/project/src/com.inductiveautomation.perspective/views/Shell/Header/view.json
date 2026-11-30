@@ -2,11 +2,27 @@
   "custom": {
     "alarms": {
       "active": 0,
-      "unacked": 0,
-      "high": 0
+      "high": 0,
+      "unacked": 0
     }
   },
   "params": {},
+  "propConfig": {
+    "custom.alarms": {
+      "binding": {
+        "config": {
+          "expression": "now(5000)"
+        },
+        "transforms": [
+          {
+            "code": "\treturn project.alarms.getCounts()",
+            "type": "script"
+          }
+        ],
+        "type": "expr"
+      }
+    }
+  },
   "props": {
     "defaultSize": {
       "height": 60,
@@ -26,7 +42,7 @@
               "shrink": 0
             },
             "props": {
-              "color": "#38BDF8",
+              "color": "#8FB3D9",
               "path": "material/opacity",
               "style": {}
             },
@@ -41,7 +57,7 @@
             },
             "props": {
               "style": {
-                "classes": "Shell/Brand"
+                "classes": "Hmi/HeaderTitle"
               },
               "text": "Demo Waterworks"
             },
@@ -77,7 +93,7 @@
               "props.style.classes": {
                 "binding": {
                   "config": {
-                    "expression": "if({page.props.path} = \"/\", \"Shell/Nav Shell/NavActive\", \"Shell/Nav\")"
+                    "expression": "if({page.props.path} = \"/\", \"Hmi/Nav Hmi/NavActive\", \"Hmi/Nav\")"
                   },
                   "type": "expr"
                 }
@@ -85,7 +101,7 @@
             },
             "props": {
               "style": {
-                "classes": "Shell/Nav"
+                "classes": "Hmi/Nav"
               },
               "text": "Overview",
               "url": "/"
@@ -103,7 +119,7 @@
               "props.style.classes": {
                 "binding": {
                   "config": {
-                    "expression": "if({page.props.path} = \"/plant\", \"Shell/Nav Shell/NavActive\", \"Shell/Nav\")"
+                    "expression": "if({page.props.path} = \"/plant\", \"Hmi/Nav Hmi/NavActive\", \"Hmi/Nav\")"
                   },
                   "type": "expr"
                 }
@@ -111,7 +127,7 @@
             },
             "props": {
               "style": {
-                "classes": "Shell/Nav"
+                "classes": "Hmi/Nav"
               },
               "text": "Plant",
               "url": "/plant"
@@ -129,7 +145,7 @@
               "props.style.classes": {
                 "binding": {
                   "config": {
-                    "expression": "if({page.props.path} = \"/analytics\", \"Shell/Nav Shell/NavActive\", \"Shell/Nav\")"
+                    "expression": "if({page.props.path} = \"/analytics\", \"Hmi/Nav Hmi/NavActive\", \"Hmi/Nav\")"
                   },
                   "type": "expr"
                 }
@@ -137,7 +153,7 @@
             },
             "props": {
               "style": {
-                "classes": "Shell/Nav"
+                "classes": "Hmi/Nav"
               },
               "text": "Analytics",
               "url": "/analytics"
@@ -155,7 +171,7 @@
               "props.style.classes": {
                 "binding": {
                   "config": {
-                    "expression": "if({page.props.path} = \"/assets\", \"Shell/Nav Shell/NavActive\", \"Shell/Nav\")"
+                    "expression": "if({page.props.path} = \"/assets\", \"Hmi/Nav Hmi/NavActive\", \"Hmi/Nav\")"
                   },
                   "type": "expr"
                 }
@@ -163,7 +179,7 @@
             },
             "props": {
               "style": {
-                "classes": "Shell/Nav"
+                "classes": "Hmi/Nav"
               },
               "text": "Assets",
               "url": "/assets"
@@ -181,7 +197,7 @@
               "props.style.classes": {
                 "binding": {
                   "config": {
-                    "expression": "if({page.props.path} = \"/events\", \"Shell/Nav Shell/NavActive\", \"Shell/Nav\")"
+                    "expression": "if({page.props.path} = \"/events\", \"Hmi/Nav Hmi/NavActive\", \"Hmi/Nav\")"
                   },
                   "type": "expr"
                 }
@@ -189,7 +205,7 @@
             },
             "props": {
               "style": {
-                "classes": "Shell/Nav"
+                "classes": "Hmi/Nav"
               },
               "text": "Events",
               "url": "/events"
@@ -207,7 +223,7 @@
               "props.style.classes": {
                 "binding": {
                   "config": {
-                    "expression": "if({page.props.path} = \"/alarms\", \"Shell/Nav Shell/NavActive\", \"Shell/Nav\")"
+                    "expression": "if({page.props.path} = \"/alarms\", \"Hmi/Nav Hmi/NavActive\", \"Hmi/Nav\")"
                   },
                   "type": "expr"
                 }
@@ -223,7 +239,7 @@
             },
             "props": {
               "style": {
-                "classes": "Shell/Nav"
+                "classes": "Hmi/Nav"
               },
               "text": "Alarms",
               "url": "/alarms"
@@ -241,14 +257,71 @@
           "alignItems": "center",
           "direction": "row",
           "style": {
-            "gap": "4px",
-            "classes": "Shell/Links"
+            "classes": "Shell/Links",
+            "gap": "4px"
           }
         },
         "type": "ia.container.flex"
       },
       {
         "children": [
+          {
+            "meta": {
+              "name": "Alarms"
+            },
+            "position": {
+              "shrink": 0
+            },
+            "propConfig": {
+              "props.params.critical": {
+                "binding": {
+                  "config": {
+                    "path": "view.custom.alarms.critical"
+                  },
+                  "type": "property"
+                }
+              },
+              "props.params.high": {
+                "binding": {
+                  "config": {
+                    "path": "view.custom.alarms.highPriority"
+                  },
+                  "type": "property"
+                }
+              },
+              "props.params.low": {
+                "binding": {
+                  "config": {
+                    "path": "view.custom.alarms.low"
+                  },
+                  "type": "property"
+                }
+              },
+              "props.params.medium": {
+                "binding": {
+                  "config": {
+                    "path": "view.custom.alarms.medium"
+                  },
+                  "type": "property"
+                }
+              }
+            },
+            "props": {
+              "params": {
+                "critical": 0,
+                "high": 0,
+                "low": 0,
+                "medium": 0
+              },
+              "path": "Hmi/AlarmCounts",
+              "style": {
+                "classes": ""
+              },
+              "useDefaultViewHeight": true,
+              "useDefaultViewWidth": true
+            },
+            "type": "ia.display.view"
+          },
           {
             "meta": {
               "name": "Clock"
@@ -268,7 +341,7 @@
             },
             "props": {
               "style": {
-                "classes": "Shell/Meta"
+                "classes": "Hmi/HeaderMeta"
               },
               "text": ""
             },
@@ -299,7 +372,7 @@
             },
             "props": {
               "style": {
-                "classes": "Shell/Badge"
+                "classes": "Hmi/HeaderMeta"
               },
               "text": ""
             },
@@ -316,7 +389,7 @@
           "alignItems": "center",
           "direction": "row",
           "style": {
-            "gap": "14px"
+            "gap": "12px"
           }
         },
         "type": "ia.container.flex"
@@ -329,25 +402,9 @@
       "alignItems": "center",
       "direction": "row",
       "style": {
-        "classes": "Shell/Header"
+        "classes": "Hmi/Header"
       }
     },
     "type": "ia.container.flex"
-  },
-  "propConfig": {
-    "custom.alarms": {
-      "binding": {
-        "config": {
-          "expression": "now(5000)"
-        },
-        "transforms": [
-          {
-            "code": "\treturn project.alarms.getCounts()",
-            "type": "script"
-          }
-        ],
-        "type": "expr"
-      }
-    }
   }
 }

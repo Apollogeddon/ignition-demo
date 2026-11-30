@@ -32,8 +32,8 @@ LPS_TO_M3_PER_HOUR = 3.6
 HOURS_PER_DAY = 24
 
 # the heatmap's sequential scale, light to dark, and the colour of an hour with no data
-HEAT = ("#EFF6FF", "#DBEAFE", "#BFDBFE", "#93C5FD", "#60A5FA", "#3B82F6", "#2563EB", "#1D4ED8")
-HEAT_EMPTY = "#F8FAFC"
+HEAT = ("#E4EAF0", "#CFDAE4", "#B5C5D5", "#9AB0C6", "#7F9BB7", "#6787A8", "#4E6E8E", "#3E5C7A")
+HEAT_EMPTY = "#F2F2F2"
 # from this step of HEAT on, a cell's text is white
 HEAT_DARK = 5
 # hours of the day the heatmap's header labels

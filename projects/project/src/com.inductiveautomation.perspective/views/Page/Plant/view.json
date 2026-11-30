@@ -27,10 +27,10 @@
         }
       },
       "pipes": {
-        "air": "#CBD5E1",
-        "dosing": "#CBD5E1",
-        "intake": "#CBD5E1",
-        "transfer": "#CBD5E1"
+        "air": "#BFBFBF",
+        "dosing": "#BFBFBF",
+        "intake": "#BFBFBF",
+        "transfer": "#BFBFBF"
       },
       "slots": {
         "blower1": {
@@ -196,7 +196,7 @@
                 },
                 "props": {
                   "style": {
-                    "classes": "Layout/PageTitle"
+                    "classes": "Hmi/PageTitle"
                   },
                   "text": "Plant"
                 },
@@ -211,7 +211,7 @@
                 },
                 "props": {
                   "style": {
-                    "classes": "Layout/PageSubtitle"
+                    "classes": "Hmi/Muted"
                   },
                   "text": "Live process schematic from intake to distribution: the symbols follow the asset tags; click any equipment for its detail, Start and Stop"
                 },
@@ -276,7 +276,7 @@
                       "shrink": 0
                     },
                     "props": {
-                      "color": "#94A3B8",
+                      "color": "#8C8C8C",
                       "path": "material/waves",
                       "style": {}
                     },
@@ -357,7 +357,7 @@
             "props": {
               "direction": "column",
               "style": {
-                "classes": "Card",
+                "classes": "Hmi/Panel",
                 "gap": "6px"
               }
             },
@@ -391,7 +391,7 @@
                       "shrink": 0
                     },
                     "props": {
-                      "color": "#94A3B8",
+                      "color": "#8C8C8C",
                       "path": "material/grain",
                       "style": {}
                     },
@@ -472,7 +472,7 @@
             "props": {
               "direction": "column",
               "style": {
-                "classes": "Card",
+                "classes": "Hmi/Panel",
                 "gap": "6px"
               }
             },
@@ -506,7 +506,7 @@
                       "shrink": 0
                     },
                     "props": {
-                      "color": "#94A3B8",
+                      "color": "#8C8C8C",
                       "path": "material/storage",
                       "style": {}
                     },
@@ -587,7 +587,7 @@
             "props": {
               "direction": "column",
               "style": {
-                "classes": "Card",
+                "classes": "Hmi/Panel",
                 "gap": "6px"
               }
             },
@@ -621,7 +621,7 @@
                       "shrink": 0
                     },
                     "props": {
-                      "color": "#94A3B8",
+                      "color": "#8C8C8C",
                       "path": "material/call_split",
                       "style": {}
                     },
@@ -702,7 +702,7 @@
             "props": {
               "direction": "column",
               "style": {
-                "classes": "Card",
+                "classes": "Hmi/Panel",
                 "gap": "6px"
               }
             },
@@ -718,8 +718,8 @@
         "props": {
           "direction": "row",
           "style": {
-            "gap": "16px",
-            "classes": "Layout/Kpis"
+            "classes": "Layout/Kpis",
+            "gap": "16px"
           }
         },
         "type": "ia.container.flex"
@@ -739,7 +739,7 @@
                     },
                     "props": {
                       "style": {
-                        "classes": "Section/Title"
+                        "classes": "Hmi/PanelTitle"
                       },
                       "text": "Process flow"
                     },
@@ -754,7 +754,7 @@
                     },
                     "props": {
                       "style": {
-                        "classes": "Section/Subtitle"
+                        "classes": "Hmi/Muted"
                       },
                       "text": "Running pumps, blowers and the mixer turn; a pipe is coloured while its stage flows"
                     },
@@ -857,152 +857,6 @@
           {
             "children": [
               {
-                "type": "ia.container.coord",
-                "version": 0,
-                "meta": {
-                  "name": "StageIntake"
-                },
-                "position": {
-                  "basis": "391px",
-                  "shrink": 0
-                },
-                "props": {
-                  "mode": "fixed",
-                  "aspectRatio": "",
-                  "pipes": [
-                    {
-                      "appearance": "simple",
-                      "fill": "#CBD5E1",
-                      "name": "Intake",
-                      "origin": {
-                        "connections": [
-                          {
-                            "connections": [
-                              {
-                                "connections": [
-                                  {
-                                    "connections": [],
-                                    "x": 216,
-                                    "y": 101.2
-                                  }
-                                ],
-                                "x": 176,
-                                "y": 101.2
-                              },
-                              {
-                                "connections": [
-                                  {
-                                    "connections": [],
-                                    "x": 216,
-                                    "y": 341.2
-                                  }
-                                ],
-                                "x": 176,
-                                "y": 341.2
-                              },
-                              {
-                                "connections": [
-                                  {
-                                    "connections": [],
-                                    "x": 216,
-                                    "y": 221.2
-                                  }
-                                ],
-                                "x": 176,
-                                "y": 221.2
-                              }
-                            ],
-                            "x": 176,
-                            "y": 310
-                          }
-                        ],
-                        "x": 136,
-                        "y": 310
-                      },
-                      "stroke": "#94A3B8",
-                      "visible": true,
-                      "width": 8
-                    },
-                    {
-                      "appearance": "simple",
-                      "fill": "#CBD5E1",
-                      "name": "Delivery",
-                      "origin": {
-                        "connections": [
-                          {
-                            "connections": [
-                              {
-                                "connections": [
-                                  {
-                                    "connections": [],
-                                    "x": 391,
-                                    "y": 222.0
-                                  }
-                                ],
-                                "x": 330,
-                                "y": 222.0
-                              }
-                            ],
-                            "x": 330,
-                            "y": 71.2
-                          }
-                        ],
-                        "x": 272,
-                        "y": 71.2
-                      },
-                      "stroke": "#94A3B8",
-                      "visible": true,
-                      "width": 8
-                    },
-                    {
-                      "appearance": "simple",
-                      "fill": "#CBD5E1",
-                      "name": "Delivery2",
-                      "origin": {
-                        "connections": [
-                          {
-                            "connections": [],
-                            "x": 330,
-                            "y": 191.2
-                          }
-                        ],
-                        "x": 272,
-                        "y": 191.2
-                      },
-                      "stroke": "#94A3B8",
-                      "visible": true,
-                      "width": 8
-                    },
-                    {
-                      "appearance": "simple",
-                      "fill": "#CBD5E1",
-                      "name": "Delivery3",
-                      "origin": {
-                        "connections": [
-                          {
-                            "connections": [
-                              {
-                                "connections": [],
-                                "x": 330,
-                                "y": 222.0
-                              }
-                            ],
-                            "x": 330,
-                            "y": 311.2
-                          }
-                        ],
-                        "x": 272,
-                        "y": 311.2
-                      },
-                      "stroke": "#94A3B8",
-                      "visible": true,
-                      "width": 8
-                    }
-                  ],
-                  "style": {
-                    "classes": "Plant/Schematic"
-                  }
-                },
                 "children": [
                   {
                     "meta": {
@@ -1034,7 +888,7 @@
                         },
                         "props": {
                           "style": {
-                            "backgroundColor": "#2563EB",
+                            "backgroundColor": "#4E6E8E",
                             "borderRadius": "3px",
                             "height": "10px"
                           },
@@ -1066,7 +920,7 @@
                         },
                         "props": {
                           "style": {
-                            "classes": "Text/Muted"
+                            "classes": "Hmi/Muted"
                           },
                           "text": "North"
                         },
@@ -1134,15 +988,15 @@
                     },
                     "props": {
                       "capacity": 100,
-                      "liquidColor": "#2563EB",
+                      "liquidColor": "#4E6E8E",
                       "liquidOpacity": 0.75,
-                      "liquidWarningColor": "#F59E0B",
+                      "liquidWarningColor": "#FDD835",
                       "strokeWidth": 2,
                       "style": {
                         "classes": "Plant/Equipment"
                       },
-                      "tankColor": "#CBD5E1",
-                      "tankWarningColor": "#CBD5E1",
+                      "tankColor": "#BFBFBF",
+                      "tankWarningColor": "#BFBFBF",
                       "value": 0,
                       "valueDisplay": {
                         "enabled": false,
@@ -1547,6 +1401,13 @@
                     "type": "ia.container.flex"
                   }
                 ],
+                "meta": {
+                  "name": "StageIntake"
+                },
+                "position": {
+                  "basis": "391px",
+                  "shrink": 0
+                },
                 "propConfig": {
                   "props.pipes[0].fill": {
                     "binding": {
@@ -1580,64 +1441,15 @@
                       "type": "expr"
                     }
                   }
-                }
-              },
-              {
-                "type": "ia.container.coord",
-                "version": 0,
-                "meta": {
-                  "name": "StageTreatment"
-                },
-                "position": {
-                  "basis": "432px",
-                  "shrink": 0
                 },
                 "props": {
-                  "mode": "fixed",
                   "aspectRatio": "",
+                  "mode": "fixed",
                   "pipes": [
                     {
                       "appearance": "simple",
-                      "fill": "#CBD5E1",
-                      "name": "Delivery",
-                      "origin": {
-                        "connections": [
-                          {
-                            "connections": [],
-                            "x": 199,
-                            "y": 222.0
-                          }
-                        ],
-                        "x": 0,
-                        "y": 222.0
-                      },
-                      "stroke": "#94A3B8",
-                      "visible": true,
-                      "width": 8
-                    },
-                    {
-                      "appearance": "simple",
-                      "fill": "#CBD5E1",
-                      "name": "Dosing",
-                      "origin": {
-                        "connections": [
-                          {
-                            "connections": [],
-                            "x": 157.0,
-                            "y": 222.0
-                          }
-                        ],
-                        "x": 157.0,
-                        "y": 108
-                      },
-                      "stroke": "#94A3B8",
-                      "visible": true,
-                      "width": 5
-                    },
-                    {
-                      "appearance": "simple",
-                      "fill": "#CBD5E1",
-                      "name": "Air",
+                      "fill": "#BFBFBF",
+                      "name": "Intake",
                       "origin": {
                         "connections": [
                           {
@@ -1646,66 +1458,119 @@
                                 "connections": [
                                   {
                                     "connections": [],
-                                    "x": 264.0,
-                                    "y": 294
+                                    "x": 216,
+                                    "y": 101.2
                                   }
                                 ],
-                                "x": 264.0,
-                                "y": 316
+                                "x": 176,
+                                "y": 101.2
+                              },
+                              {
+                                "connections": [
+                                  {
+                                    "connections": [],
+                                    "x": 216,
+                                    "y": 341.2
+                                  }
+                                ],
+                                "x": 176,
+                                "y": 341.2
+                              },
+                              {
+                                "connections": [
+                                  {
+                                    "connections": [],
+                                    "x": 216,
+                                    "y": 221.2
+                                  }
+                                ],
+                                "x": 176,
+                                "y": 221.2
                               }
                             ],
-                            "x": 183.0,
-                            "y": 316
+                            "x": 176,
+                            "y": 310
                           }
                         ],
-                        "x": 183.0,
-                        "y": 356
+                        "x": 136,
+                        "y": 310
                       },
-                      "stroke": "#94A3B8",
+                      "stroke": "#8C8C8C",
                       "visible": true,
-                      "width": 6
+                      "width": 8
                     },
                     {
                       "appearance": "simple",
-                      "fill": "#CBD5E1",
-                      "name": "Air2",
+                      "fill": "#BFBFBF",
+                      "name": "Delivery",
+                      "origin": {
+                        "connections": [
+                          {
+                            "connections": [
+                              {
+                                "connections": [
+                                  {
+                                    "connections": [],
+                                    "x": 391,
+                                    "y": 222.0
+                                  }
+                                ],
+                                "x": 330,
+                                "y": 222.0
+                              }
+                            ],
+                            "x": 330,
+                            "y": 71.2
+                          }
+                        ],
+                        "x": 272,
+                        "y": 71.2
+                      },
+                      "stroke": "#8C8C8C",
+                      "visible": true,
+                      "width": 8
+                    },
+                    {
+                      "appearance": "simple",
+                      "fill": "#BFBFBF",
+                      "name": "Delivery2",
+                      "origin": {
+                        "connections": [
+                          {
+                            "connections": [],
+                            "x": 330,
+                            "y": 191.2
+                          }
+                        ],
+                        "x": 272,
+                        "y": 191.2
+                      },
+                      "stroke": "#8C8C8C",
+                      "visible": true,
+                      "width": 8
+                    },
+                    {
+                      "appearance": "simple",
+                      "fill": "#BFBFBF",
+                      "name": "Delivery3",
                       "origin": {
                         "connections": [
                           {
                             "connections": [
                               {
                                 "connections": [],
-                                "x": 349.0,
-                                "y": 356
+                                "x": 330,
+                                "y": 222.0
                               }
                             ],
-                            "x": 349.0,
-                            "y": 316
+                            "x": 330,
+                            "y": 311.2
                           }
                         ],
-                        "x": 264.0,
-                        "y": 316
+                        "x": 272,
+                        "y": 311.2
                       },
-                      "stroke": "#94A3B8",
-                      "visible": true,
-                      "width": 6
-                    },
-                    {
-                      "appearance": "simple",
-                      "fill": "#CBD5E1",
-                      "name": "Outlet",
-                      "origin": {
-                        "connections": [
-                          {
-                            "connections": [],
-                            "x": 432,
-                            "y": 222.0
-                          }
-                        ],
-                        "x": 329,
-                        "y": 222.0
-                      },
-                      "stroke": "#94A3B8",
+                      "stroke": "#8C8C8C",
                       "visible": true,
                       "width": 8
                     }
@@ -1714,6 +1579,10 @@
                     "classes": "Plant/Schematic"
                   }
                 },
+                "type": "ia.container.coord",
+                "version": 0
+              },
+              {
                 "children": [
                   {
                     "meta": {
@@ -1745,7 +1614,7 @@
                         },
                         "props": {
                           "style": {
-                            "backgroundColor": "#0D9488",
+                            "backgroundColor": "#5F8F86",
                             "borderRadius": "3px",
                             "height": "10px"
                           },
@@ -1777,7 +1646,7 @@
                         },
                         "props": {
                           "style": {
-                            "classes": "Text/Muted"
+                            "classes": "Hmi/Muted"
                           },
                           "text": "South"
                         },
@@ -2051,7 +1920,7 @@
                         "location": "hidden",
                         "text": ""
                       },
-                      "liquidColor": "#0D9488",
+                      "liquidColor": "#5F8F86",
                       "liquidOpacity": 0.55,
                       "orientation": "vertical",
                       "style": {
@@ -2438,6 +2307,13 @@
                     "type": "ia.container.flex"
                   }
                 ],
+                "meta": {
+                  "name": "StageTreatment"
+                },
+                "position": {
+                  "basis": "432px",
+                  "shrink": 0
+                },
                 "propConfig": {
                   "props.pipes[0].fill": {
                     "binding": {
@@ -2479,57 +2355,53 @@
                       "type": "expr"
                     }
                   }
-                }
-              },
-              {
-                "type": "ia.container.coord",
-                "version": 0,
-                "meta": {
-                  "name": "StageStorage"
-                },
-                "position": {
-                  "basis": "357px",
-                  "shrink": 0
                 },
                 "props": {
-                  "mode": "fixed",
                   "aspectRatio": "",
+                  "mode": "fixed",
                   "pipes": [
                     {
                       "appearance": "simple",
-                      "fill": "#CBD5E1",
-                      "name": "Outlet",
+                      "fill": "#BFBFBF",
+                      "name": "Delivery",
                       "origin": {
                         "connections": [
                           {
-                            "connections": [
-                              {
-                                "connections": [
-                                  {
-                                    "connections": [],
-                                    "x": 116.0,
-                                    "y": 150
-                                  }
-                                ],
-                                "x": 31,
-                                "y": 150
-                              }
-                            ],
-                            "x": 31,
+                            "connections": [],
+                            "x": 199,
                             "y": 222.0
                           }
                         ],
                         "x": 0,
                         "y": 222.0
                       },
-                      "stroke": "#94A3B8",
+                      "stroke": "#8C8C8C",
                       "visible": true,
                       "width": 8
                     },
                     {
                       "appearance": "simple",
-                      "fill": "#CBD5E1",
-                      "name": "Transfer",
+                      "fill": "#BFBFBF",
+                      "name": "Dosing",
+                      "origin": {
+                        "connections": [
+                          {
+                            "connections": [],
+                            "x": 157.0,
+                            "y": 222.0
+                          }
+                        ],
+                        "x": 157.0,
+                        "y": 108
+                      },
+                      "stroke": "#8C8C8C",
+                      "visible": true,
+                      "width": 5
+                    },
+                    {
+                      "appearance": "simple",
+                      "fill": "#BFBFBF",
+                      "name": "Air",
                       "origin": {
                         "connections": [
                           {
@@ -2538,77 +2410,66 @@
                                 "connections": [
                                   {
                                     "connections": [],
-                                    "x": 233,
-                                    "y": 157.2
+                                    "x": 264.0,
+                                    "y": 294
                                   }
                                 ],
-                                "x": 207,
-                                "y": 157.2
-                              },
-                              {
-                                "connections": [
-                                  {
-                                    "connections": [],
-                                    "x": 233,
-                                    "y": 287.2
-                                  }
-                                ],
-                                "x": 207,
-                                "y": 287.2
+                                "x": 264.0,
+                                "y": 316
                               }
                             ],
-                            "x": 207,
-                            "y": 310
+                            "x": 183.0,
+                            "y": 316
                           }
                         ],
-                        "x": 171,
-                        "y": 310
+                        "x": 183.0,
+                        "y": 356
                       },
-                      "stroke": "#94A3B8",
+                      "stroke": "#8C8C8C",
                       "visible": true,
-                      "width": 8
+                      "width": 6
                     },
                     {
                       "appearance": "simple",
-                      "fill": "#CBD5E1",
-                      "name": "Network",
+                      "fill": "#BFBFBF",
+                      "name": "Air2",
                       "origin": {
                         "connections": [
                           {
                             "connections": [
                               {
                                 "connections": [],
-                                "x": 337,
-                                "y": 360
+                                "x": 349.0,
+                                "y": 356
                               }
                             ],
-                            "x": 337,
-                            "y": 127.2
+                            "x": 349.0,
+                            "y": 316
                           }
                         ],
-                        "x": 289,
-                        "y": 127.2
+                        "x": 264.0,
+                        "y": 316
                       },
-                      "stroke": "#94A3B8",
+                      "stroke": "#8C8C8C",
                       "visible": true,
-                      "width": 8
+                      "width": 6
                     },
                     {
                       "appearance": "simple",
-                      "fill": "#CBD5E1",
-                      "name": "Network2",
+                      "fill": "#BFBFBF",
+                      "name": "Outlet",
                       "origin": {
                         "connections": [
                           {
                             "connections": [],
-                            "x": 337,
-                            "y": 257.2
+                            "x": 432,
+                            "y": 222.0
                           }
                         ],
-                        "x": 289,
-                        "y": 257.2
+                        "x": 329,
+                        "y": 222.0
                       },
-                      "stroke": "#94A3B8",
+                      "stroke": "#8C8C8C",
                       "visible": true,
                       "width": 8
                     }
@@ -2617,6 +2478,10 @@
                     "classes": "Plant/Schematic"
                   }
                 },
+                "type": "ia.container.coord",
+                "version": 0
+              },
+              {
                 "children": [
                   {
                     "meta": {
@@ -2648,7 +2513,7 @@
                         },
                         "props": {
                           "style": {
-                            "backgroundColor": "#D97706",
+                            "backgroundColor": "#A08660",
                             "borderRadius": "3px",
                             "height": "10px"
                           },
@@ -2680,7 +2545,7 @@
                         },
                         "props": {
                           "style": {
-                            "classes": "Text/Muted"
+                            "classes": "Hmi/Muted"
                           },
                           "text": "East"
                         },
@@ -2748,15 +2613,15 @@
                     },
                     "props": {
                       "capacity": 100,
-                      "liquidColor": "#38BDF8",
+                      "liquidColor": "#5B7FA3",
                       "liquidOpacity": 0.75,
-                      "liquidWarningColor": "#F59E0B",
+                      "liquidWarningColor": "#FDD835",
                       "strokeWidth": 2,
                       "style": {
                         "classes": "Plant/Equipment"
                       },
-                      "tankColor": "#CBD5E1",
-                      "tankWarningColor": "#CBD5E1",
+                      "tankColor": "#BFBFBF",
+                      "tankWarningColor": "#BFBFBF",
                       "value": 0,
                       "valueDisplay": {
                         "enabled": false,
@@ -3111,6 +2976,13 @@
                     "type": "ia.container.flex"
                   }
                 ],
+                "meta": {
+                  "name": "StageStorage"
+                },
+                "position": {
+                  "basis": "357px",
+                  "shrink": 0
+                },
                 "propConfig": {
                   "props.pipes[0].fill": {
                     "binding": {
@@ -3144,7 +3016,135 @@
                       "type": "expr"
                     }
                   }
-                }
+                },
+                "props": {
+                  "aspectRatio": "",
+                  "mode": "fixed",
+                  "pipes": [
+                    {
+                      "appearance": "simple",
+                      "fill": "#BFBFBF",
+                      "name": "Outlet",
+                      "origin": {
+                        "connections": [
+                          {
+                            "connections": [
+                              {
+                                "connections": [
+                                  {
+                                    "connections": [],
+                                    "x": 116.0,
+                                    "y": 150
+                                  }
+                                ],
+                                "x": 31,
+                                "y": 150
+                              }
+                            ],
+                            "x": 31,
+                            "y": 222.0
+                          }
+                        ],
+                        "x": 0,
+                        "y": 222.0
+                      },
+                      "stroke": "#8C8C8C",
+                      "visible": true,
+                      "width": 8
+                    },
+                    {
+                      "appearance": "simple",
+                      "fill": "#BFBFBF",
+                      "name": "Transfer",
+                      "origin": {
+                        "connections": [
+                          {
+                            "connections": [
+                              {
+                                "connections": [
+                                  {
+                                    "connections": [],
+                                    "x": 233,
+                                    "y": 157.2
+                                  }
+                                ],
+                                "x": 207,
+                                "y": 157.2
+                              },
+                              {
+                                "connections": [
+                                  {
+                                    "connections": [],
+                                    "x": 233,
+                                    "y": 287.2
+                                  }
+                                ],
+                                "x": 207,
+                                "y": 287.2
+                              }
+                            ],
+                            "x": 207,
+                            "y": 310
+                          }
+                        ],
+                        "x": 171,
+                        "y": 310
+                      },
+                      "stroke": "#8C8C8C",
+                      "visible": true,
+                      "width": 8
+                    },
+                    {
+                      "appearance": "simple",
+                      "fill": "#BFBFBF",
+                      "name": "Network",
+                      "origin": {
+                        "connections": [
+                          {
+                            "connections": [
+                              {
+                                "connections": [],
+                                "x": 337,
+                                "y": 360
+                              }
+                            ],
+                            "x": 337,
+                            "y": 127.2
+                          }
+                        ],
+                        "x": 289,
+                        "y": 127.2
+                      },
+                      "stroke": "#8C8C8C",
+                      "visible": true,
+                      "width": 8
+                    },
+                    {
+                      "appearance": "simple",
+                      "fill": "#BFBFBF",
+                      "name": "Network2",
+                      "origin": {
+                        "connections": [
+                          {
+                            "connections": [],
+                            "x": 337,
+                            "y": 257.2
+                          }
+                        ],
+                        "x": 289,
+                        "y": 257.2
+                      },
+                      "stroke": "#8C8C8C",
+                      "visible": true,
+                      "width": 8
+                    }
+                  ],
+                  "style": {
+                    "classes": "Plant/Schematic"
+                  }
+                },
+                "type": "ia.container.coord",
+                "version": 0
               }
             ],
             "meta": {
@@ -3158,8 +3158,8 @@
               "direction": "row",
               "justify": "center",
               "style": {
-                "overflow": "auto",
-                "classes": "Plant/Canvas"
+                "classes": "Plant/Canvas",
+                "overflow": "auto"
               }
             },
             "type": "ia.container.flex"
@@ -3174,7 +3174,7 @@
         "props": {
           "direction": "column",
           "style": {
-            "classes": "Card",
+            "classes": "Hmi/Panel",
             "gap": "12px"
           }
         },
@@ -3187,7 +3187,7 @@
     "props": {
       "direction": "column",
       "style": {
-        "classes": "Layout/Page",
+        "classes": "Hmi/Page",
         "gap": "20px",
         "overflow": "auto"
       }

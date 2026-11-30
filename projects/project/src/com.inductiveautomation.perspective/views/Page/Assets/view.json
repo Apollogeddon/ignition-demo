@@ -49,7 +49,7 @@
                 },
                 "props": {
                   "style": {
-                    "classes": "Layout/PageTitle"
+                    "classes": "Hmi/PageTitle"
                   },
                   "text": "Assets"
                 },
@@ -74,7 +74,7 @@
                 },
                 "props": {
                   "style": {
-                    "classes": "Layout/PageSubtitle"
+                    "classes": "Hmi/Muted"
                   },
                   "text": ""
                 },
@@ -126,7 +126,7 @@
                         },
                         "props": {
                           "style": {
-                            "classes": "Section/Title"
+                            "classes": "Hmi/PanelTitle"
                           },
                           "text": "All assets"
                         },
@@ -141,7 +141,7 @@
                         },
                         "props": {
                           "style": {
-                            "classes": "Section/Subtitle"
+                            "classes": "Hmi/Muted"
                           },
                           "text": "Select a row: it sends an assetSelected page message to the panel"
                         },
@@ -212,7 +212,7 @@
                 },
                 "props": {
                   "bodyStyle": {
-                    "backgroundColor": "#FFFFFF"
+                    "backgroundColor": "#F2F2F2"
                   },
                   "cells": {
                     "allowEditOn": "double-click",
@@ -446,9 +446,9 @@
                     }
                   },
                   "headerStyle": {
-                    "backgroundColor": "#F8FAFC",
-                    "borderBottom": "1px solid #E2E8F0",
-                    "color": "#64748B",
+                    "backgroundColor": "#F2F2F2",
+                    "borderBottom": "1px solid #D0D0D0",
+                    "color": "#5E5E5E",
                     "fontSize": "12px",
                     "fontWeight": "600",
                     "letterSpacing": "0.04em",
@@ -470,7 +470,7 @@
                   "rows": {
                     "height": 40,
                     "highlight": {
-                      "color": "#E0F2FE",
+                      "color": "#E6E6E6",
                       "enabled": true
                     },
                     "striped": {
@@ -481,7 +481,7 @@
                       "enabled": false
                     },
                     "style": {
-                      "borderBottom": "1px solid #F1F5F9"
+                      "borderBottom": "1px solid #D9D9D9"
                     },
                     "subview": {
                       "enabled": false,
@@ -499,7 +499,7 @@
                     "selectedRow": null
                   },
                   "style": {
-                    "border": "1px solid #E2E8F0",
+                    "border": "1px solid #D0D0D0",
                     "borderRadius": "8px",
                     "classes": "Layout/Table",
                     "overflow": "hidden"
@@ -518,7 +518,7 @@
             "props": {
               "direction": "column",
               "style": {
-                "classes": "Card",
+                "classes": "Hmi/Panel",
                 "gap": "12px"
               }
             },
@@ -549,7 +549,7 @@
                         },
                         "props": {
                           "style": {
-                            "classes": "Layout/PageTitle",
+                            "classes": "Hmi/PageTitle",
                             "fontSize": "20px"
                           },
                           "text": ""
@@ -575,7 +575,7 @@
                         },
                         "props": {
                           "style": {
-                            "classes": "Text/Muted"
+                            "classes": "Hmi/Muted"
                           },
                           "text": ""
                         },
@@ -728,7 +728,7 @@
                         {
                           "alignment": "left",
                           "grid": {
-                            "color": "#E2E8F0",
+                            "color": "#D0D0D0",
                             "dashArray": 0,
                             "opacity": 0.9,
                             "style": {
@@ -738,7 +738,7 @@
                           },
                           "label": {
                             "font": {
-                              "color": "#64748B",
+                              "color": "#5E5E5E",
                               "size": 11
                             },
                             "offset": 0,
@@ -755,11 +755,11 @@
                             "classes": ""
                           },
                           "tick": {
-                            "color": "#E2E8F0",
+                            "color": "#D0D0D0",
                             "count": 5,
                             "label": {
                               "font": {
-                                "color": "#64748B",
+                                "color": "#5E5E5E",
                                 "size": 11
                               },
                               "format": ",.0f",
@@ -783,16 +783,16 @@
                           "breakLine": true,
                           "columns": [
                             {
-                              "color": "#0EA5E9",
+                              "color": "#4D4D4D",
                               "key": "value",
                               "styles": {
                                 "highlighted": {
                                   "fill": {
-                                    "color": "#0EA5E9",
+                                    "color": "#4D4D4D",
                                     "opacity": 0.32
                                   },
                                   "stroke": {
-                                    "color": "#0EA5E9",
+                                    "color": "#4D4D4D",
                                     "dashArray": null,
                                     "opacity": 1,
                                     "width": 3
@@ -812,11 +812,11 @@
                                 },
                                 "normal": {
                                   "fill": {
-                                    "color": "#0EA5E9",
+                                    "color": "#4D4D4D",
                                     "opacity": 0.12
                                   },
                                   "stroke": {
-                                    "color": "#0EA5E9",
+                                    "color": "#4D4D4D",
                                     "dashArray": null,
                                     "opacity": 1,
                                     "width": 2
@@ -857,9 +857,9 @@
                     "classes": ""
                   },
                   "timeAxis": {
-                    "color": "#E2E8F0",
+                    "color": "#D0D0D0",
                     "grid": {
-                      "color": "#E2E8F0",
+                      "color": "#D0D0D0",
                       "dashArray": 0,
                       "opacity": 0.9,
                       "style": {
@@ -872,11 +872,11 @@
                       "classes": ""
                     },
                     "tick": {
-                      "color": "#E2E8F0",
+                      "color": "#D0D0D0",
                       "label": {
                         "angled": false,
                         "font": {
-                          "color": "#64748B",
+                          "color": "#5E5E5E",
                           "size": 11
                         },
                         "format": "ddd HH:mm",
@@ -921,7 +921,7 @@
                       "width": "auto"
                     },
                     "line": {
-                      "color": "#94A3B8",
+                      "color": "#8C8C8C",
                       "dashArray": 3,
                       "opacity": 0.8,
                       "style": {
@@ -971,7 +971,7 @@
                 },
                 "props": {
                   "bodyStyle": {
-                    "backgroundColor": "#FFFFFF"
+                    "backgroundColor": "#F2F2F2"
                   },
                   "cells": {
                     "allowEditOn": "double-click",
@@ -1100,9 +1100,9 @@
                     }
                   },
                   "headerStyle": {
-                    "backgroundColor": "#F8FAFC",
-                    "borderBottom": "1px solid #E2E8F0",
-                    "color": "#64748B",
+                    "backgroundColor": "#F2F2F2",
+                    "borderBottom": "1px solid #D0D0D0",
+                    "color": "#5E5E5E",
                     "fontSize": "12px",
                     "fontWeight": "600",
                     "letterSpacing": "0.04em",
@@ -1124,7 +1124,7 @@
                   "rows": {
                     "height": 40,
                     "highlight": {
-                      "color": "#E0F2FE",
+                      "color": "#E6E6E6",
                       "enabled": true
                     },
                     "striped": {
@@ -1135,7 +1135,7 @@
                       "enabled": false
                     },
                     "style": {
-                      "borderBottom": "1px solid #F1F5F9"
+                      "borderBottom": "1px solid #D9D9D9"
                     },
                     "subview": {
                       "enabled": false,
@@ -1153,7 +1153,7 @@
                     "selectedRow": null
                   },
                   "style": {
-                    "border": "1px solid #E2E8F0",
+                    "border": "1px solid #D0D0D0",
                     "borderRadius": "8px",
                     "classes": "Layout/Table",
                     "overflow": "hidden"
@@ -1177,7 +1177,7 @@
                   "resize": "none",
                   "spellcheck": true,
                   "style": {
-                    "border": "1px solid #E2E8F0",
+                    "border": "1px solid #D0D0D0",
                     "borderRadius": "8px",
                     "fontFamily": "Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif",
                     "fontSize": "14px",
@@ -1368,7 +1368,7 @@
             "props": {
               "direction": "column",
               "style": {
-                "classes": "Card",
+                "classes": "Hmi/Panel",
                 "gap": "10px"
               }
             },
@@ -1398,8 +1398,8 @@
         "props": {
           "direction": "row",
           "style": {
-            "gap": "16px",
-            "classes": "Layout/Row"
+            "classes": "Layout/Row",
+            "gap": "16px"
           }
         },
         "type": "ia.container.flex"
@@ -1411,7 +1411,7 @@
     "props": {
       "direction": "column",
       "style": {
-        "classes": "Layout/Page",
+        "classes": "Hmi/Page",
         "gap": "20px",
         "overflow": "auto"
       }

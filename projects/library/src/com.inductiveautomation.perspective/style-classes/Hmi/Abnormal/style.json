@@ -1,0 +1,9 @@
+{
+  "base": {
+    "style": {
+      "color": "#000000",
+      "fontWeight": "700",
+      "paddingLeft": "8px"
+    }
+  }
+}

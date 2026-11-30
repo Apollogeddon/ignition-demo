@@ -84,7 +84,7 @@
                 },
                 "props": {
                   "style": {
-                    "classes": "Layout/PageTitle"
+                    "classes": "Hmi/PageTitle"
                   },
                   "text": "Analytics"
                 },
@@ -99,7 +99,7 @@
                 },
                 "props": {
                   "style": {
-                    "classes": "Layout/PageSubtitle"
+                    "classes": "Hmi/Muted"
                   },
                   "text": "Trends and KPIs over the 72 hours up to the latest reading, refreshed every minute"
                 },
@@ -164,7 +164,7 @@
                       "shrink": 0
                     },
                     "props": {
-                      "color": "#94A3B8",
+                      "color": "#8C8C8C",
                       "path": "material/check_circle",
                       "style": {}
                     },
@@ -205,17 +205,17 @@
                 "props": {
                   "animate": true,
                   "arc": {
-                    "color": "#16A34A",
+                    "color": "#1F1F1F",
                     "cornerRadius": 9,
                     "width": 18
                   },
                   "arcBackground": {
-                    "color": "#E2E8F0",
+                    "color": "#D0D0D0",
                     "opacity": 1
                   },
                   "endAngle": 360,
                   "label": {
-                    "color": "#0F172A",
+                    "color": "#1F1F1F",
                     "maxDecimal": 1,
                     "offsetX": 0,
                     "offsetY": 0,
@@ -270,7 +270,7 @@
             "props": {
               "direction": "column",
               "style": {
-                "classes": "Card",
+                "classes": "Hmi/Panel",
                 "gap": "6px"
               }
             },
@@ -304,7 +304,7 @@
                       "shrink": 0
                     },
                     "props": {
-                      "color": "#94A3B8",
+                      "color": "#8C8C8C",
                       "path": "material/waves",
                       "style": {}
                     },
@@ -353,17 +353,17 @@
                 "props": {
                   "animate": true,
                   "arc": {
-                    "color": "#2563EB",
+                    "color": "#4E6E8E",
                     "cornerRadius": 9,
                     "width": 18
                   },
                   "arcBackground": {
-                    "color": "#E2E8F0",
+                    "color": "#D0D0D0",
                     "opacity": 1
                   },
                   "endAngle": 360,
                   "label": {
-                    "color": "#0F172A",
+                    "color": "#1F1F1F",
                     "maxDecimal": 0,
                     "offsetX": 0,
                     "offsetY": 0,
@@ -418,7 +418,7 @@
             "props": {
               "direction": "column",
               "style": {
-                "classes": "Card",
+                "classes": "Hmi/Panel",
                 "gap": "6px"
               }
             },
@@ -452,7 +452,7 @@
                       "shrink": 0
                     },
                     "props": {
-                      "color": "#94A3B8",
+                      "color": "#8C8C8C",
                       "path": "material/storage",
                       "style": {}
                     },
@@ -493,17 +493,17 @@
                 "props": {
                   "animate": true,
                   "arc": {
-                    "color": "#D97706",
+                    "color": "#A08660",
                     "cornerRadius": 9,
                     "width": 18
                   },
                   "arcBackground": {
-                    "color": "#E2E8F0",
+                    "color": "#D0D0D0",
                     "opacity": 1
                   },
                   "endAngle": 360,
                   "label": {
-                    "color": "#0F172A",
+                    "color": "#1F1F1F",
                     "maxDecimal": 1,
                     "offsetX": 0,
                     "offsetY": 0,
@@ -558,7 +558,7 @@
             "props": {
               "direction": "column",
               "style": {
-                "classes": "Card",
+                "classes": "Hmi/Panel",
                 "gap": "6px"
               }
             },
@@ -592,7 +592,7 @@
                       "shrink": 0
                     },
                     "props": {
-                      "color": "#94A3B8",
+                      "color": "#8C8C8C",
                       "path": "material/local_drink",
                       "style": {}
                     },
@@ -633,9 +633,9 @@
                       }
                     },
                     "props": {
-                      "backgroundColor": "#0F172A",
-                      "diodeOffColor": "#1E293B",
-                      "diodeOnColor": "#38BDF8",
+                      "backgroundColor": "#262626",
+                      "diodeOffColor": "#333333",
+                      "diodeOnColor": "#F2F2F2",
                       "locale": "en-US",
                       "numberFormat": "#,##0",
                       "segmentFormat": "7 segment",
@@ -698,7 +698,7 @@
             "props": {
               "direction": "column",
               "style": {
-                "classes": "Card",
+                "classes": "Hmi/Panel",
                 "gap": "6px"
               }
             },
@@ -714,8 +714,8 @@
         "props": {
           "direction": "row",
           "style": {
-            "gap": "16px",
-            "classes": "Layout/Kpis Layout/Gauges"
+            "classes": "Layout/Kpis Layout/Gauges",
+            "gap": "16px"
           }
         },
         "type": "ia.container.flex"
@@ -735,7 +735,7 @@
                     },
                     "props": {
                       "style": {
-                        "classes": "Section/Title"
+                        "classes": "Hmi/PanelTitle"
                       },
                       "text": "Delivered water and reservoir level"
                     },
@@ -750,7 +750,7 @@
                     },
                     "props": {
                       "style": {
-                        "classes": "Section/Subtitle"
+                        "classes": "Hmi/Muted"
                       },
                       "text": "Hourly volume the transfer pumps sent to the network, and the reservoir's mean level"
                     },
@@ -819,7 +819,7 @@
                 "lineX": {
                   "enabled": true,
                   "stroke": {
-                    "color": "#94A3B8",
+                    "color": "#8C8C8C",
                     "dashArray": "",
                     "opacity": 0.6,
                     "width": 1
@@ -848,7 +848,7 @@
                 "enabled": true,
                 "labels": {
                   "font": {
-                    "color": "#475569",
+                    "color": "#4D4D4D",
                     "size": 12,
                     "weight": 400
                   },
@@ -955,7 +955,7 @@
                         }
                       },
                       "fill": {
-                        "color": "#7DD3FC",
+                        "color": "#4D4D4D",
                         "opacity": 1
                       },
                       "heatRules": {
@@ -967,7 +967,7 @@
                       "height": null,
                       "stacked": false,
                       "stroke": {
-                        "color": "#38BDF8",
+                        "color": "#5B7FA3",
                         "opacity": 0,
                         "width": 0
                       },
@@ -1156,7 +1156,7 @@
                       },
                       "minDistance": 0.5,
                       "stroke": {
-                        "color": "#D97706",
+                        "color": "#A08660",
                         "dashArray": "",
                         "opacity": 1,
                         "width": 2.5
@@ -1253,7 +1253,7 @@
                       "weight": 400
                     },
                     "grid": {
-                      "color": "#E2E8F0",
+                      "color": "#D0D0D0",
                       "dashArray": "",
                       "minDistance": 90,
                       "opacity": 0,
@@ -1261,7 +1261,7 @@
                     },
                     "inside": false,
                     "labels": {
-                      "color": "#64748B",
+                      "color": "#5E5E5E",
                       "horizontalCenter": "middle",
                       "opacity": 1,
                       "rotation": 0,
@@ -1342,7 +1342,7 @@
                       "weight": 400
                     },
                     "grid": {
-                      "color": "#E2E8F0",
+                      "color": "#D0D0D0",
                       "dashArray": "",
                       "minDistance": 40,
                       "opacity": 1,
@@ -1350,7 +1350,7 @@
                     },
                     "inside": false,
                     "labels": {
-                      "color": "#64748B",
+                      "color": "#5E5E5E",
                       "horizontalCenter": "middle",
                       "opacity": 1,
                       "rotation": 0,
@@ -1389,7 +1389,7 @@
                   },
                   "inversed": false,
                   "label": {
-                    "color": "#64748B",
+                    "color": "#5E5E5E",
                     "enabled": true,
                     "text": "m\u00b3 per hour"
                   },
@@ -1437,7 +1437,7 @@
                     },
                     "inside": false,
                     "labels": {
-                      "color": "#D97706",
+                      "color": "#A08660",
                       "horizontalCenter": "middle",
                       "opacity": 1,
                       "rotation": 0,
@@ -1476,7 +1476,7 @@
                   },
                   "inversed": false,
                   "label": {
-                    "color": "#D97706",
+                    "color": "#A08660",
                     "enabled": true,
                     "text": "Reservoir %"
                   },
@@ -1524,7 +1524,7 @@
         "props": {
           "direction": "column",
           "style": {
-            "classes": "Card",
+            "classes": "Hmi/Panel",
             "gap": "12px"
           }
         },
@@ -1545,7 +1545,7 @@
                     },
                     "props": {
                       "style": {
-                        "classes": "Section/Title"
+                        "classes": "Hmi/PanelTitle"
                       },
                       "text": "Tank levels, last hour"
                     },
@@ -1558,13 +1558,6 @@
                     "position": {
                       "shrink": 0
                     },
-                    "props": {
-                      "style": {
-                        "classes": "Section/Subtitle"
-                      },
-                      "text": "Hourly mean of the online pumps, the last 72 hours of readings"
-                    },
-                    "type": "ia.display.label",
                     "propConfig": {
                       "props.text": {
                         "binding": {
@@ -1574,7 +1567,14 @@
                           "type": "expr"
                         }
                       }
-                    }
+                    },
+                    "props": {
+                      "style": {
+                        "classes": "Hmi/Muted"
+                      },
+                      "text": "Hourly mean of the online pumps, the last 72 hours of readings"
+                    },
+                    "type": "ia.display.label"
                   }
                 ],
                 "meta": {
@@ -1639,7 +1639,7 @@
                     {
                       "alignment": "left",
                       "grid": {
-                        "color": "#E2E8F0",
+                        "color": "#D0D0D0",
                         "dashArray": 0,
                         "opacity": 0.9,
                         "style": {
@@ -1649,7 +1649,7 @@
                       },
                       "label": {
                         "font": {
-                          "color": "#64748B",
+                          "color": "#5E5E5E",
                           "size": 11
                         },
                         "offset": 0,
@@ -1666,11 +1666,11 @@
                         "classes": ""
                       },
                       "tick": {
-                        "color": "#E2E8F0",
+                        "color": "#D0D0D0",
                         "count": 5,
                         "label": {
                           "font": {
-                            "color": "#64748B",
+                            "color": "#5E5E5E",
                             "size": 11
                           },
                           "format": ",.0f",
@@ -1694,16 +1694,16 @@
                       "breakLine": true,
                       "columns": [
                         {
-                          "color": "#2563EB",
+                          "color": "#4E6E8E",
                           "key": "Well",
                           "styles": {
                             "highlighted": {
                               "fill": {
-                                "color": "#2563EB",
+                                "color": "#4E6E8E",
                                 "opacity": 0.32
                               },
                               "stroke": {
-                                "color": "#2563EB",
+                                "color": "#4E6E8E",
                                 "dashArray": null,
                                 "opacity": 1,
                                 "width": 3
@@ -1723,11 +1723,11 @@
                             },
                             "normal": {
                               "fill": {
-                                "color": "#2563EB",
+                                "color": "#4E6E8E",
                                 "opacity": 0.08
                               },
                               "stroke": {
-                                "color": "#2563EB",
+                                "color": "#4E6E8E",
                                 "dashArray": null,
                                 "opacity": 1,
                                 "width": 2
@@ -1748,16 +1748,16 @@
                           }
                         },
                         {
-                          "color": "#0EA5E9",
+                          "color": "#4D4D4D",
                           "key": "Reservoir",
                           "styles": {
                             "highlighted": {
                               "fill": {
-                                "color": "#0EA5E9",
+                                "color": "#4D4D4D",
                                 "opacity": 0.32
                               },
                               "stroke": {
-                                "color": "#0EA5E9",
+                                "color": "#4D4D4D",
                                 "dashArray": null,
                                 "opacity": 1,
                                 "width": 3
@@ -1777,11 +1777,11 @@
                             },
                             "normal": {
                               "fill": {
-                                "color": "#0EA5E9",
+                                "color": "#4D4D4D",
                                 "opacity": 0.08
                               },
                               "stroke": {
-                                "color": "#0EA5E9",
+                                "color": "#4D4D4D",
                                 "dashArray": null,
                                 "opacity": 1,
                                 "width": 2
@@ -1822,9 +1822,9 @@
                 "classes": ""
               },
               "timeAxis": {
-                "color": "#E2E8F0",
+                "color": "#D0D0D0",
                 "grid": {
-                  "color": "#E2E8F0",
+                  "color": "#D0D0D0",
                   "dashArray": 0,
                   "opacity": 0.9,
                   "style": {
@@ -1837,11 +1837,11 @@
                   "classes": ""
                 },
                 "tick": {
-                  "color": "#E2E8F0",
+                  "color": "#D0D0D0",
                   "label": {
                     "angled": false,
                     "font": {
-                      "color": "#64748B",
+                      "color": "#5E5E5E",
                       "size": 11
                     },
                     "format": "ddd HH:mm",
@@ -1886,7 +1886,7 @@
                   "width": "auto"
                 },
                 "line": {
-                  "color": "#94A3B8",
+                  "color": "#8C8C8C",
                   "dashArray": 3,
                   "opacity": 0.8,
                   "style": {
@@ -1912,7 +1912,7 @@
         "props": {
           "direction": "column",
           "style": {
-            "classes": "Card",
+            "classes": "Hmi/Panel",
             "gap": "12px"
           }
         },
@@ -1935,7 +1935,7 @@
                         },
                         "props": {
                           "style": {
-                            "classes": "Section/Title"
+                            "classes": "Hmi/PanelTitle"
                           },
                           "text": "Intake flow by hour"
                         },
@@ -1950,7 +1950,7 @@
                         },
                         "props": {
                           "style": {
-                            "classes": "Section/Subtitle"
+                            "classes": "Hmi/Muted"
                           },
                           "text": "Each cell is an hour's mean pumped intake flow; darker is more"
                         },
@@ -2095,7 +2095,7 @@
                     },
                     "props": {
                       "style": {
-                        "classes": "Text/Muted"
+                        "classes": "Hmi/Muted"
                       },
                       "text": ""
                     },
@@ -2162,7 +2162,7 @@
                     },
                     "props": {
                       "style": {
-                        "classes": "Text/Muted"
+                        "classes": "Hmi/Muted"
                       },
                       "text": ""
                     },
@@ -2196,7 +2196,7 @@
             "props": {
               "direction": "column",
               "style": {
-                "classes": "Card",
+                "classes": "Hmi/Panel",
                 "gap": "12px"
               }
             },
@@ -2217,7 +2217,7 @@
                         },
                         "props": {
                           "style": {
-                            "classes": "Section/Title"
+                            "classes": "Hmi/PanelTitle"
                           },
                           "text": "Load by area"
                         },
@@ -2232,7 +2232,7 @@
                         },
                         "props": {
                           "style": {
-                            "classes": "Section/Subtitle"
+                            "classes": "Hmi/Muted"
                           },
                           "text": "Mean share of rated capacity its assets run at; an offline asset counts as zero"
                         },
@@ -2320,7 +2320,7 @@
             "props": {
               "direction": "column",
               "style": {
-                "classes": "Card",
+                "classes": "Hmi/Panel",
                 "gap": "16px"
               }
             },
@@ -2336,8 +2336,8 @@
         "props": {
           "direction": "row",
           "style": {
-            "gap": "16px",
-            "classes": "Layout/ChartRow"
+            "classes": "Layout/ChartRow",
+            "gap": "16px"
           }
         },
         "type": "ia.container.flex"
@@ -2349,7 +2349,7 @@
     "props": {
       "direction": "column",
       "style": {
-        "classes": "Layout/Page",
+        "classes": "Hmi/Page",
         "gap": "20px",
         "overflow": "auto"
       }
