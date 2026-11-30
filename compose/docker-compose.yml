@@ -30,11 +30,21 @@ services:
       # ignite: 8.1 only
       # 8.1: the seed spec's variables (gateway/seed/seed.json); 8.3 gets its configuration from the
       # config service through the REST API
-      GATEWAY_DB_DEMO_URL: jdbc:postgresql://${DB_HOST:-database}:${DB_PORT:-5432}/${DB_NAME:-ignition}${DB_OPTIONS:+?${DB_OPTIONS}}
       GATEWAY_DB_DEMO_USER: ${DB_USER:-ignition}
       GATEWAY_DB_DEMO_PASSWORD: ${DB_PASSWORD:?set it in compose/.env}
       DEMO_USERS_PASSWORD: ${DEMO_USERS_PASSWORD:-}
       # ignite: end 8.1
+      # ignite: 8.1+postgres only
+      GATEWAY_DB_DEMO_URL: jdbc:postgresql://${DB_HOST:-database}:${DB_PORT:-5432}/${DB_NAME:-ignition}${DB_OPTIONS:+?${DB_OPTIONS}}
+      # ignite: end 8.1+postgres
+      # ignite: 8.1+mysql instead
+      # GATEWAY_DB_DEMO_DRIVER: MariaDB
+      # GATEWAY_DB_DEMO_URL: jdbc:mariadb://${DB_HOST:?set it in compose/.env}:${DB_PORT:-3306}/${DB_NAME:-ignition}${DB_OPTIONS:+?${DB_OPTIONS}}
+      # ignite: end 8.1+mysql
+      # ignite: 8.1+sqlserver instead
+      # GATEWAY_DB_DEMO_DRIVER: Microsoft SQLServer
+      # GATEWAY_DB_DEMO_URL: jdbc:sqlserver://${DB_HOST:?set it in compose/.env}:${DB_PORT:-1433};databaseName=${DB_NAME:-ignition}${DB_OPTIONS:+;${DB_OPTIONS}}
+      # ignite: end 8.1+sqlserver
       # 8.3: the API key the config and backup services use (installed by gateway/api-token.sh)
       GATEWAY_API_TOKEN: ${GATEWAY_API_TOKEN:?set it in compose/.env}
       # they reach the API on the stack's own network, which nothing outside it can
@@ -96,7 +106,8 @@ services:
       CONFIG_DIR: compose/config
       TF_VAR_gateway_url: http://gateway:8088
       TF_VAR_ignition_token: ${GATEWAY_API_TOKEN:?set it in compose/.env}
-      TF_VAR_database: '{"host":"${DB_HOST:-database}","port":${DB_PORT:-5432},"name":"${DB_NAME:-ignition}","user":"${DB_USER:-ignition}","password":"${DB_PASSWORD:?set it in compose/.env}","options":"${DB_OPTIONS:-}"}'
+      # DB_ENGINE: postgres, sqlserver or mysql; a null port is the engine's default
+      TF_VAR_database: '{"engine":"${DB_ENGINE:-postgres}","host":"${DB_HOST:-database}","port":${DB_PORT:-null},"name":"${DB_NAME:-ignition}","user":"${DB_USER:-ignition}","password":"${DB_PASSWORD:?set it in compose/.env}","options":"${DB_OPTIONS:-}"}'
     volumes:
       - ..:/repo:ro
       - config-state:/state

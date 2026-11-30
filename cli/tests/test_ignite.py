@@ -487,3 +487,34 @@ def test_a_compose_project_with_an_external_database(tmp_path: Path, template: P
     target = made(tmp_path, template, Choices(deploy="compose", gateways=1, external_database=True))
     env = (target / "compose/.env.example").read_text()
     assert "\nDB_HOST=db.example.com\n" in env and "\nCOMPOSE_PROFILES=database\n" not in env
+
+
+def test_a_sql_server_project(tmp_path: Path, template: Path) -> None:
+    target = made(tmp_path, template, Choices(database="sqlserver", external_database=True))
+    tfvars = (target / "cluster/environments/k3s/infra/k3s.example.tfvars").read_text()
+    assert '\nexternal_database = {\n  engine   = "sqlserver"' in tfvars and tfvars.count("external_database = {") == 1
+    develop = (target / "develop/docker-compose.yml").read_text()
+    assert "\n  database:\n    image: mcr.microsoft.com/mssql/server" in develop and "postgres:17" not in develop
+    assert "\n      GATEWAY_DB_DEMO_DRIVER: Microsoft SQLServer\n" in develop
+    assert '\n    engine   = "sqlserver"\n' in (target / "develop/config/main.tf").read_text()
+    assert "\nMSSQL_ACCEPT_EULA=\n" in (target / "develop/.env.example").read_text()
+    # the named queries' database run is PostgreSQL's
+    assert "postgres:17" not in (target / ".github/workflows/scripts.yml").read_text()
+    assert sync(target, ref=None, source=None, check=True, force=False).changes is False
+
+
+def test_a_mysql_compose_project(tmp_path: Path, template: Path) -> None:
+    target = made(tmp_path, template, Choices(deploy="compose", gateways=1, database="mysql", external_database=True))
+    env = (target / "compose/.env.example").read_text()
+    assert "\nDB_ENGINE=mysql\n" in env and "\nDB_OPTIONS=sslmode" not in env
+    assert "COMPOSE_PROFILES=database\n" not in env
+    compose = (target / "compose/docker-compose.yml").read_text()
+    assert "jdbc:mariadb://" in compose and "jdbc:postgresql://" not in compose
+    assert "image: docker.io/library/mysql:8.4" in (target / "develop/docker-compose.yml").read_text()
+
+
+def test_the_database_flag_makes_production_external(tmp_path: Path, template: Path) -> None:
+    target = tmp_path / "flagged"
+    assert main(["init", str(target), "--source", str(template), "--no-git", "--database", "mysql"]) == 0
+    assert 'database = "mysql"\nexternal_database = true' in (target / "ignite.toml").read_text()
+    assert main(["init", str(tmp_path / "x"), "--source", str(template), "--example", "--database", "mysql"]) == 2

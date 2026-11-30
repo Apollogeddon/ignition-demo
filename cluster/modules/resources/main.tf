@@ -4,12 +4,37 @@
 # Not here on purpose: projects (the image owns them), redundancy and the
 # Gateway Network (the chart owns them).
 
+locals {
+  # each engine's driver, SQL translator, JDBC URL and default port. MySQL goes through the MariaDB
+  # driver, which Ignition bundles; MySQL's own Connector/J it doesn't, for its licence.
+  engine  = nonsensitive(var.database.engine)
+  port    = coalesce(var.database.port, { postgres = 5432, sqlserver = 1433, mysql = 3306 }[local.engine])
+  options = var.database.options
+  connection = {
+    postgres = {
+      type       = "PostgreSQL"
+      translator = "POSTGRES"
+      url        = "jdbc:postgresql://${var.database.host}:${local.port}/${var.database.name}${local.options == "" ? "" : "?${local.options}"}"
+    }
+    sqlserver = {
+      type       = "Microsoft SQLServer"
+      translator = "MSSQL"
+      url        = "jdbc:sqlserver://${var.database.host}:${local.port};databaseName=${var.database.name}${local.options == "" ? "" : ";${local.options}"}"
+    }
+    mysql = {
+      type       = "MariaDB"
+      translator = "MYSQL"
+      url        = "jdbc:mariadb://${var.database.host}:${local.port}/${var.database.name}${local.options == "" ? "" : "?${local.options}"}"
+    }
+  }[local.engine]
+}
+
 resource "ignition_database_connection" "demo" {
   name        = var.connection_name
   description = "Demo application database (managed by OpenTofu)"
-  type        = "PostgreSQL"
-  translator  = "POSTGRES"
-  connect_url = "jdbc:postgresql://${var.database.host}:${var.database.port}/${var.database.name}${var.database.options == "" ? "" : "?${var.database.options}"}"
+  type        = local.connection.type
+  translator  = local.connection.translator
+  connect_url = local.connection.url
   username    = var.database.user
   password    = var.database.password
 }

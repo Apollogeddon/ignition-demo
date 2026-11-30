@@ -19,7 +19,7 @@
   },
   "databases": {
     "demo": {
-      "driver": "PostgreSQL",
+      "driver": "${GATEWAY_DB_DEMO_DRIVER:-PostgreSQL}",
       "description": "Demo application database",
       "url": "${GATEWAY_DB_DEMO_URL}",
       "user": "${GATEWAY_DB_DEMO_USER}",

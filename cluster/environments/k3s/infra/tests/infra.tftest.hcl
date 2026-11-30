@@ -187,3 +187,61 @@ run "an_external_database" {
     error_message = "The config stage must get the external database."
   }
 }
+
+run "an_external_sql_server" {
+  command = plan
+  variables {
+    external_database = {
+      engine   = "sqlserver"
+      host     = "db.example.com"
+      name     = "scada"
+      user     = "ignition"
+      password = "a password for tests only"
+    }
+  }
+  assert {
+    condition     = nonsensitive(local.database_url) == "jdbc:sqlserver://db.example.com:1433;databaseName=scada;encrypt=true"
+    error_message = "SQL Server must be reached on its port, encrypted, by its own URL form."
+  }
+  assert {
+    condition     = local.database_driver == "Microsoft SQLServer"
+    error_message = "8.1's seed must get the gateway's SQL Server driver."
+  }
+  assert {
+    condition     = nonsensitive(output.database.engine) == "sqlserver"
+    error_message = "The config stage must get the engine."
+  }
+}
+
+run "an_external_mysql" {
+  command = plan
+  variables {
+    external_database = {
+      engine   = "mysql"
+      host     = "db.example.com"
+      port     = 3307
+      name     = "scada"
+      user     = "ignition"
+      password = "a password for tests only"
+      options  = ""
+    }
+  }
+  assert {
+    condition     = nonsensitive(local.database_url) == "jdbc:mariadb://db.example.com:3307/scada"
+    error_message = "MySQL must go through the MariaDB driver, on the port and options given."
+  }
+}
+
+run "an_unknown_engine" {
+  command = plan
+  variables {
+    external_database = {
+      engine   = "oracle"
+      host     = "db.example.com"
+      name     = "scada"
+      user     = "ignition"
+      password = "a password for tests only"
+    }
+  }
+  expect_failures = [var.external_database]
+}

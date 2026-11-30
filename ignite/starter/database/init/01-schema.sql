@@ -1,4 +1,6 @@
--- The application's tables. PostgreSQL runs the files in this folder, in name
--- order, when it initialises an empty database (develop/ and the platform
--- module mount it at /docker-entrypoint-initdb.d). Add your schema here, and
--- seed data in 02-seed.sql.
+-- The application's tables, in the SQL of the project's database engine. The
+-- develop stack runs the files in this folder, in name order, when it creates
+-- an empty database (PostgreSQL and MySQL from /docker-entrypoint-initdb.d,
+-- SQL Server from develop/database-init/sqlserver.sh), and scripts/db-init.sh
+-- applies them to an external one. Add your schema here, and seed data in
+-- 02-seed.sql.

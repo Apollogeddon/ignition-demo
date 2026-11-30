@@ -36,13 +36,17 @@ Without `DATABASE_URL` only the parameter checks run.
 
 ## An external database
 
-Production can use a PostgreSQL server the cluster doesn't run ([An external database](../cluster/README.md#an-external-database)). Nothing creates its schema on first start, so apply `init/` to it once, before the first deploy:
+Production can use a database the cluster doesn't run: PostgreSQL, SQL Server or MySQL ([An external database](../cluster/README.md#an-external-database)). Nothing creates its schema on first start, so apply `init/` to it once, before the first deploy:
 
 ```sh
 DATABASE_URL='postgresql://ignition:<password>@db.example.com:5432/scada?sslmode=require' scripts/db-init.sh
 ```
 
-`scripts/db-init.sh` runs the files in name order, each in one transaction, with `psql` (or PostgreSQL's image through Docker). It refuses a database that already has tables, as the files create them.
+`scripts/db-init.sh` runs the files in name order, each in one transaction, with `psql` (or PostgreSQL's image through Docker). It refuses a database that already has tables, as the files create them. A `mysql://` or `sqlserver://` URL runs them with `mysql` or `sqlcmd` (or their images) instead; those engines commit DDL as they go, so clear a half-applied schema before running it again.
+
+### SQL Server and MySQL
+
+A project made with `ignite init --database sqlserver` or `--database mysql` uses that engine everywhere: the develop stack runs it (MySQL 8.4, or SQL Server 2022's Developer edition, whose licence terms you accept with `MSSQL_ACCEPT_EULA=Y` in `develop/.env`), and production uses one you run. `init/`'s files are in that engine's SQL; MySQL runs them as PostgreSQL does, and SQL Server through `develop/database-init/sqlserver.sh`, which also creates the `demo` database and login. The tests here check each named query's parameters against its `resource.json`; the database run is PostgreSQL's.
 
 ## Resetting
 
