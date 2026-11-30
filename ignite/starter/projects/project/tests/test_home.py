@@ -26,7 +26,7 @@ def test_indicator_is_neutral_inside_the_normal_range() -> None:
 
 
 def test_indicator_takes_the_alarm_colour_outside_it() -> None:
-	assert "Hmi/Alarm/High" in indicator("CPU", 0.91)["valueClass"]
+	assert "Hmi/Abnormal" in indicator("CPU", 0.91)["valueClass"]
 
 
 def test_indicator_shows_an_unknown_value() -> None:

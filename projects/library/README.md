@@ -51,6 +51,7 @@ A component names classes instead of carrying styles (projects/README.md, Design
 | `Hmi/State/Off` | A stopped or closed state: an outline |
 | `Hmi/Analog/Track` | An analog indicator's track; the view shades the normal range on it |
 | `Hmi/Analog/Fill` | An analog indicator's value bar |
+| `Hmi/Abnormal` | A value outside its normal range: dark and bold, with an indicator bar in the High alarm colour (the bar is in `stylesheet.css`) |
 | `Hmi/Chip` | A small boxed label: alarm counts, an abnormal value |
 | `Hmi/Alarm/None` | No alarm: transparent, the text's own colour |
 | `Hmi/Alarm/Critical` | Priority 1, red with white text |
