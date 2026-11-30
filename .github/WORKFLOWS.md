@@ -26,7 +26,7 @@ The root workflow, [`.index.yml`](./workflows/.index.yml) (`index`), runs on eve
 
 <!-- ignite: template -->
 
-In the template itself, `ignite / test` and `ignite / starter` (`ignite.yml`) run on every pull request, and for a release: the CLI's lint and tests, then a project made with `ignite init` from the pull request, checked as its own CI would check it ([ignite](#ignite)).
+In the template itself, `ignite / test`, `ignite / starter` and `ignite / starter (8.3 only)` (`ignite.yml`) run on every pull request, and for a release: the CLI's lint and tests, then a project made with `ignite init` from the pull request, checked as its own CI would check it ([ignite](#ignite)).
 
 <!-- ignite: end -->
 
@@ -76,6 +76,8 @@ There's nothing to build, so the `build` stage is off, and Gitleaks is turned of
 `ignite / test`: ruff, then the CLI's tests against a copy of the template: `ignite/manifest.toml` places every file, `init` makes a starter and an example project, `sync` updates the framework files a project hasn't changed and keeps the ones it has, and `--check` reports drift.
 
 `ignite / starter`: a project made with `uvx --from ./cli ignite init --source .`, then the checks its own CI runs: the projects' for 8.3 and 8.1, the named queries, the scripts' tests, and its 8.1 event scripts regenerated from its 8.3 ones and compared with `ignite/starter`'s. A template change that would break a new project fails here.
+
+`ignite / starter (8.3 only)`: the same for a project made with `--no-81`. It also fails if any `# ignite: 8.1 only` line is left in it.
 
 <!-- ignite: end -->
 

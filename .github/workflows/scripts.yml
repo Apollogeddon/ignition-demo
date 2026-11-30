@@ -33,11 +33,13 @@ jobs:
         run: git ls-files -z -- '*resource.json' | xargs -0 uv run --no-project scripts/sanitise.py --check
       - name: Check the Ignition versions match the pinned base images
         run: scripts/check-ignition-versions.sh
+      # ignite: 8.1 only
       - name: Check the 8.1 gateway events match the event script files
         run: |
           scripts/generate-event-scripts.sh
           git diff --exit-code -- 'projects/*/src/ignition/event-scripts' \
             || { echo "::error::run scripts/generate-event-scripts.sh and commit the result"; exit 1; }
+      # ignite: end 8.1
 
   test:
     name: test

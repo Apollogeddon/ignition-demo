@@ -67,6 +67,21 @@ A project's own version: uncommented there.
 
 So the template's `.claude/CLAUDE.md` tells an agent about `cli/` and the documentation site, and a project's tells it about `ignite.toml` and how to change a framework file. Sync hashes a file as it renders for your project, so the sections never read as a change.
 
+## Ignition 8.1
+
+A project made with `ignite init --no-81` is 8.3 only. The template lists the files only 8.1 needs under `[line."8.1"]` in its manifest, and marks the lines only 8.1 needs in shared files (the CI matrices, the Dockerfile, the develop stack, `projects/pyproject.toml`):
+
+```yaml
+        include:
+          # ignite: 8.1 only
+          - ignition: "8.1"
+            group: ignition81
+          # ignite: end 8.1
+          - ignition: "8.3"
+```
+
+`ignite.toml` records the project's lines (`lines = ["8.3"]`), and sync renders every framework file the same way, so the 8.1 parts never come back. To add 8.1 later, set `lines = ["8.1", "8.3"]` and run `ignite sync`: the framework's 8.1 files and lines return. Your own files that differ (the starter's gateway events, `projects/pyproject.toml`) don't change; compare them with the template's.
+
 ## Your own end-to-end checks
 
 The template's e2e checks cover what every project shares: the gateways, routing, TLS, the API, the database connection, metrics and backups. Add your application's own as a script in `scripts/e2e-check.d/`, a seeded folder, which `scripts/e2e-check.sh` sources with its `check`, `count` and `named_query_rows` helpers. The example's `scripts/e2e-check.d/waterworks.sh` shows how.

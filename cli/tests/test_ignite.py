@@ -246,3 +246,54 @@ def test_doctor_notes_a_node_older_than_package_json_asks_for() -> None:
     assert node_too_old("v24.1.0", ">=24.2") is not None
     assert node_too_old("v26.0.0", "^24") is None  # other ranges aren't checked
     assert node_too_old(None, ">=24") is None
+
+
+def test_render_drops_a_line_it_doesnt_have() -> None:
+    text = b"a: 1\n  # ignite: 8.1 only\n  b: 2\n  # ignite: end 8.1\nc: 3\n"
+    assert render("x.yml", text, example=False) == text
+    assert render("x.yml", text, example=False, lines=("8.3",)) == b"a: 1\nc: 3\n"
+
+
+def test_an_83_only_project(tmp_path: Path, template: Path) -> None:
+    target = tmp_path / "only83"
+    init(
+        target,
+        name="Plant",
+        source=str(template),
+        ref="main",
+        example=False,
+        owner=None,
+        repository=None,
+        force=False,
+        git=False,
+        lines=("8.3",),
+    )
+    assert State.load(target).lines == ("8.3",)
+    for gone in (
+        "gateway/seed",
+        "gateway/base/8.1",
+        "scripts/generate-event-scripts.sh",
+        "projects/library/src/ignition/script-python/library/gateway81",
+        "projects/project/src/ignition/event-scripts",
+    ):
+        assert not (target / gone).exists(), gone
+    assert "ignite: 8.1 only" not in (target / ".github/workflows/.index.yml").read_text()
+    assert "ignition81" not in (target / "projects/pyproject.toml").read_text()
+    report = sync(target, ref=None, source=None, check=True, force=False)
+    assert not report.changes and not report.edited and not report.deleted
+
+
+def test_the_example_needs_81(tmp_path: Path, template: Path) -> None:
+    with pytest.raises(IgniteError, match=r"needs 8\.1"):
+        init(
+            tmp_path / "x",
+            name="Plant",
+            source=str(template),
+            ref="main",
+            example=True,
+            owner=None,
+            repository=None,
+            force=False,
+            git=False,
+            lines=("8.3",),
+        )

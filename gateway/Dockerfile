@@ -32,8 +32,10 @@ COPY --chown=ignition:ignition gateway/assets/icons/ assets/icons/
 COPY --chown=ignition:ignition gateway/assets/certs/ assets/certs/
 COPY --chown=ignition:ignition gateway/install-assets.sh gateway/entrypoint.sh gateway/api-token.sh gateway/api_token_grant.py gateway/trial-keepalive.sh assets/
 
+# ignite: 8.1 only
 # Ignition 8.1 gateway configuration, applied by the startup event (library.seed)
 COPY --chown=ignition:ignition gateway/seed/ assets/seed/
+# ignite: end 8.1
 
 # One folder per project, named as the gateway knows it (project.json's parent
 # refers to these names): projects/<name>/src becomes assets/projects/<name>.

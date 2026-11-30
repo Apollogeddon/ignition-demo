@@ -12,12 +12,16 @@ dev = ["forgepy[toolchain]", "vermin>=1.8"]
 # Ignition API stubs: one group per gateway version; CI checks both. 8.3.9.post1 is the
 # newest 8.3 release of the stubs, while the images run 8.3.10
 ignition83 = ["ignition-api-stubs==8.3.9.post1"]
+# ignite: 8.1 only
 ignition81 = ["ignition-api-stubs==8.1.55"]
+# ignite: end 8.1
 
 [tool.uv]
 package = false
 default-groups = ["dev", "ignition83"]
+# ignite: 8.1 only
 conflicts = [[{ group = "ignition81" }, { group = "ignition83" }]]
+# ignite: end 8.1
 
 
 [tool.uv.sources]

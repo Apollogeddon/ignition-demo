@@ -7,7 +7,6 @@ everything they do lives here where it can be tested.
 import traceback
 
 from java.lang import Throwable
-from library.seed import applyFile
 from library.udts import exportAll, importAll
 from system.util import getLogger
 
@@ -29,11 +28,15 @@ def onStartup():
 	comes from the image's seed spec; 8.3 gets it from OpenTofu through the REST
 	API and the seed does nothing.
 	"""
+	# ignite: 8.1 only
 	try:
+		from library.seed import applyFile
+
 		applyFile()
 	except (Exception, Throwable) as e:  # noqa: BLE001 - startup carries on without the seed
 		LOGGER.error("Gateway seed not applied: {}".format(e))
 		LOGGER.debug(traceback.format_exc())
+	# ignite: end 8.1
 	for project in UDT_PROJECTS:
 		importAll(project)
 

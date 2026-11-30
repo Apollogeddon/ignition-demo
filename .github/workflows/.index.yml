@@ -138,8 +138,10 @@ jobs:
     strategy:
       matrix:
         include:
+          # ignite: 8.1 only
           - ignition: "8.1"
             group: ignition81
+          # ignite: end 8.1
           - ignition: "8.3"
             group: ignition83
     uses: apollogeddon/forgepy/.github/workflows/library.yml@main
@@ -199,8 +201,10 @@ jobs:
     strategy:
       matrix:
         include:
+          # ignite: 8.1 only
           - ignition: "8.1"
             version: "8.1.55"
+          # ignite: end 8.1
           - ignition: "8.3"
             version: "8.3.10"
     uses: ./.github/workflows/docker.yml

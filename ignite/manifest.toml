@@ -84,6 +84,22 @@ paths = [
   "scripts/e2e-check.d/waterworks.sh",
 ]
 
+# Paths only Ignition 8.1 needs: `ignite init --no-81` leaves them out, and sync then keeps them out
+# (`lines` in the project's ignite.toml). Lines only 8.1 needs inside other files are marked
+# `# ignite: 8.1 only` ... `# ignite: end 8.1`.
+[line."8.1"]
+paths = [
+  "gateway/base/8.1",
+  "gateway/seed",
+  "scripts/generate-event-scripts.sh",
+  "scripts/ignition/event_scripts.py",
+  "projects/library/src/ignition/script-python/library/gateway81",
+  "projects/library/src/ignition/script-python/library/seed",
+  "projects/library/tests/test_seed.py",
+  "projects/project/src/ignition/event-scripts",
+  "projects/stubs/com/inductiveautomation/ignition/gateway",
+]
+
 [excluded]
 paths = [
   ".claude/decisions/0009-a-template-with-a-sync-cli.md",
