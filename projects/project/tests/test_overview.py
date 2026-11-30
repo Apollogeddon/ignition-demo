@@ -179,7 +179,7 @@ def test_release(system_util: MagicMock) -> None:
 	version = MagicMock()
 	version.getMajor.return_value = 8
 	version.getMinor.return_value = 1
-	version.getRevision.return_value = 55
-	assert release(version) == "Ignition 8.1.55"
+	version.getRevision.return_value = 56
+	assert release(version) == "Ignition 8.1.56"
 	system_util.getVersion.return_value = version
-	assert gatewayRelease() == "Ignition 8.1.55"
+	assert gatewayRelease() == "Ignition 8.1.56"

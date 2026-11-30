@@ -19,7 +19,7 @@ home() { # home <dir> <version>: a fake install with a seeded data volume and tw
 run() { IGNITION_HOME="$1" bash "${script}" > "$1/out.txt"; }
 
 # 8.1: icon file in the Perspective module folder, certificate in supplemental
-h="${work}/81"; home "$h" 8.1.55; run "$h"
+h="${work}/81"; home "$h" 8.1.56; run "$h"
 icons81="$h/data/modules/com.inductiveautomation.perspective/icons"
 check "8.1 icon library installed" '[ -f "${icons81}/equipment.svg" ]'
 check "8.1 certificate installed" '[ -f "$h/data/certificates/supplemental/site-ca.crt" ]'

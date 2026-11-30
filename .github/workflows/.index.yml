@@ -214,7 +214,7 @@ jobs:
         include:
           # ignite: 8.1 only
           - ignition: "8.1"
-            version: "8.1.55"
+            version: "8.1.56"
           # ignite: end 8.1
           - ignition: "8.3"
             version: "8.3.10"
