@@ -117,6 +117,7 @@
           "name": "Alarms"
         },
         "position": {
+          "basis": "auto",
           "shrink": 0
         },
         "propConfig": {
@@ -165,7 +166,7 @@
             "classes": ""
           },
           "useDefaultViewHeight": true,
-          "useDefaultViewWidth": true
+          "useDefaultViewWidth": false
         },
         "type": "ia.display.view"
       },
@@ -200,6 +201,16 @@
     },
     "position": {
       "shrink": 0
+    },
+    "propConfig": {
+      "props.style.classes": {
+        "binding": {
+          "config": {
+            "expression": "\"Hmi/Header \" + if({session.custom.skin} = \"web\", \"Skin/Web\", \"Skin/Hmi\")"
+          },
+          "type": "expr"
+        }
+      }
     },
     "props": {
       "alignItems": "center",

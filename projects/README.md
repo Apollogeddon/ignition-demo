@@ -11,7 +11,7 @@ The Ignition projects, kept as files, and the Python tooling that checks their s
 
 ## The demo application
 
-`project` is a small Perspective application over the [database](../database/README.md)'s assets, at `/data/perspective/client/project`. A docked header (`Shell/Header`) links its six pages, with the active alarm count on Alarms, and shows the time and the gateway's Ignition release. Everything it shows is live: a gateway timer runs a model of the plant on the assets' tags (see [The live process](#the-live-process)):
+`project` is a small Perspective application over the [database](../database/README.md)'s assets, at `/data/perspective/client/project`. A docked header (`Shell/Header`) links its six pages, with the active alarm count on Alarms, and shows the active alarms by priority, the time and the gateway's Ignition release. A switch at its far right shows every page in either of the [two looks](#two-looks), the HMI look (the default) or the web look: the same views, classes and scripts. Everything it shows is live: a gateway timer runs a model of the plant on the assets' tags (see [The live process](#the-live-process)):
 
 | Page | View | Shows |
 | --- | --- | --- |
@@ -63,7 +63,7 @@ The example applies the pattern below ([How views are built](#how-views-are-buil
 - **Pages and docks.** `com.inductiveautomation.perspective/page-config/config.json` maps each URL to a page view and declares one shared top dock, `Shell/Header`, which every page shows. Its `ia.navigation.link`s take the `Shell/NavActive` class from an expression on `{page.props.path}`.
 - **Custom properties fetch.** A page view's root is an `ia.container.flex` with the `Layout/Page` class, its sections nested flex containers with the `Card` class. The page's data sits in view custom properties, such as `view.custom.plant`, each bound to an expression that ticks (`now(15000)`) with a script transform that makes one call: `return project.plant.getPlant()`. Components only bind to parts of them, with property and expression bindings such as `{view.custom.plant.slots.intake1.state}`.
 - **Script modules and named queries.** Each page has a module in `ignition/script-python/project/<module>/code.py`. It runs named queries through `library.db.namedQuery` and shapes the rows into plain dictionaries and lists, down to the text, symbol states and colours the view shows, so the view holds no logic and the shaping is unit-tested in `project/tests` with the `system.*` mocks in `conftest.py`. A named query is `ignition/named-query/<group>/<name>/query.sql` plus its `resource.json`, on the `demo` connection; the readings queries cover the 72 hours up to the latest reading.
-- **Style classes.** Components name the `library` project's `Hmi/*` classes (`Hmi/Page`, `Hmi/Panel`, `Hmi/PanelTitle`, `Hmi/Muted`, `Hmi/Header`, ...), plus the example's own for what's specific to it (`Kpi/*`, `Pill/*`, `Plant/*`, `Heat/*`, `Progress/*`), restyled to the same palette, rather than carry styles; inline styles are kept to layout gaps and colours that come from data, such as an area's swatch or a heatmap cell. The gateway drops what a class can't hold as a plain property (CSS variables, `filter`, the `border` shorthand), so `library`'s `stylesheet.css`, Perspective's advanced stylesheet, holds the rules that need them: the symbols' running colours and their hover glow, on `.psc-Plant\/Equipment`.
+- **Style classes.** Components name the `library` project's `Hmi/*` classes (`Hmi/Page`, `Hmi/Panel`, `Hmi/PanelTitle`, `Hmi/Muted`, `Hmi/Header`, ...), plus the example's own for what's specific to it (`Kpi/*`, `Pill/*`, `Plant/*`, `Heat/*`, `Progress/*`), rather than carry styles. The example's classes are in the HMI look, and the stylesheet gives each its web look under `Skin/Web`; inline styles are kept to layout gaps and colours that come from data, such as an area's swatch or a heatmap cell. The gateway drops what a class can't hold as a plain property (CSS variables, `filter`, the `border` shorthand), so `library`'s `stylesheet.css`, Perspective's advanced stylesheet, holds the rules that need them: the symbols' running colours and their hover glow, on `.psc-Plant\/Equipment`.
 - **Small screens.** A class can't restyle its children, so the stylesheet's media queries also hold the layout below desktop width. They key on layout classes that carry no style of their own (`Layout/Kpis`, `Layout/Row`, `Layout/ChartRow`, `Layout/CardHead`, `Layout/Gauges`, `Shell/Links`, `Plant/Canvas`, `Plant/GaugeRow`). The stylesheet also restyles the alarm tables' inner toolbar, header and rows through `Alarm/Table`, as a class can't reach them.
   - **Up to 1240px:** the Plant schematic's three stages wrap, scaled to 82%. It's one coordinate container per stage, with each pipe ending at its stage's edge, so on desktop the stages join into one diagram.
   - **Up to 1200px:** KPI rows wrap, four cards two by two and five three over two.
@@ -96,16 +96,28 @@ The components each page uses, beyond flex containers, labels and icons:
 <!-- ignite: end -->
 ## Design principles
 
-The screens follow the high-performance HMI practice of [ISA-101](https://www.isa.org/standards-and-publications/isa-standards/isa-101-standards): an operator should see what is abnormal before anything else. The `library` project's `Hmi/*` style classes and components ([library/README.md](library/README.md)) build it in.
+The screens come in [two looks](#two-looks) on the same views. The HMI look, the default, follows the high-performance HMI practice of [ISA-101](https://www.isa.org/standards-and-publications/isa-standards/isa-101-standards): an operator should see what is abnormal before anything else. The web look is a dashboard for people who follow the process but don't run it. The `library` project's `Hmi/*` style classes and components ([library/README.md](library/README.md)) build in both.
+
+The HMI look, for the screens an operator runs the process from:
 
 - **Grey for normal, colour for abnormal.** Backgrounds, panels, equipment and text are neutral greys. Saturated colour is kept for alarms and abnormal values, so it always means something. Running and stopped equipment differ by fill (`Hmi/State/On` is solid, `Hmi/State/Off` an outline), not by green and red.
 - **Muted colour for identity, never for state.** Low-saturation hues may say *what* something is: a process medium (water steel blue, air lavender, dosing sage on pipes and tanks), an area or a trend pen. None may come close to an alarm colour, and none changes with the process's state.
 - **An abnormal value gets an indicator, not a fill.** A value outside its normal range is dark and bold with a bar in its priority's colour beside it (`Hmi/Abnormal`). Solid priority colour is for the alarm summary and the unacknowledged rows of the alarm list.
-- **Alarm priority, coded twice.** The four priorities have one colour each everywhere (`Hmi/Alarm/Critical`, `High`, `Medium`, `Low`), always shown with the priority's name or a count. Colour is never the only cue, for colour-blind operators and for print.
+- **Calm by default.** No gradients, shadows, animation or decorative icons; flat panels and a consistent grid.
+
+The web look, for dashboards, reports and analytics (managers, maintenance planning, a customer portal):
+
+- **White cards on slate under a navy header,** rounded and lightly shadowed, larger titles.
+- **Colour for identity and category,** saturated: an area, a medium, a trend pen. Running and stopped may be green and grey, with their label.
+- **Still not decoration:** each colour means one thing, and the alarm priority colours mean only alarms.
+
+Both looks:
+
+- **Alarm priority, coded twice.** The four priorities have one colour each everywhere, in both looks (`Hmi/Alarm/Critical`, `High`, `Medium`, `Low`), always shown with the priority's name or a count. Colour is never the only cue, for colour-blind operators and for print.
 - **Values with context.** An analog value comes with its units and its normal range (`Hmi/AnalogIndicator`): the operator sees where it sits, not only the number. A trend beats a single reading where the direction matters.
 - **A hierarchy of displays.** Level 1 is an overview of the whole system (`Page/Home`), level 2 an area or unit, level 3 a piece of equipment (often a popup), level 4 diagnostics. Navigation is in the same place on every page (`Shell/Header`), with the active alarm counts beside it.
-- **Calm by default.** No gradients, shadows, animation or decorative icons; flat panels and a consistent grid. Text stays readable at a distance (13px and up), with at least 4.5:1 contrast.
-- **Works on a phone, too.** Panels wrap rather than shrink, and the header keeps its links and active alarms (the stylesheet's `Hmi` media queries).
+- **Readable at a distance:** 13px and up, with at least 4.5:1 contrast.
+- **Works on a phone, too.** Panels wrap rather than shrink, and the header keeps its links and its active alarms (the stylesheet's media queries).
 
 Perspective, so screens stay fast:
 
@@ -127,10 +139,23 @@ Every page follows one pattern, which `uv run poe scaffold view` lays out:
 - **A page.** The root is an `ia.container.flex` with the `Hmi/Page` class, holding a title (`Hmi/PageTitle`) and panels (`Hmi/Panel` with an `Hmi/PanelTitle`). Panels sit in a row that wraps, so they stack on a narrow screen.
 - **Data.** The page's data sits in a view custom property bound to an expression that ticks (`now(5000)`) with a script transform that makes one call, `return project.<module>.get<Name>()`. Components bind to parts of it, such as `{view.custom.home.alarms.text}`.
 - **Components.** Reusable pieces are views with parameters in the `library` project, embedded with an Embedded View or repeated with a Flex Repeater: `Hmi/AnalogIndicator` for a value with its range, `Hmi/AlarmCounts` for alarm counts by priority. A new one goes there too, so every project can use it.
-- **Style.** Components name `Hmi/*` classes rather than carry styles. Inline styles are kept to layout gaps and colours that come from data. The gateway drops what a class can't hold (`gap`, `height`, the `border` shorthand, CSS variables), so the stylesheet (`library`'s `stylesheet.css`) holds those, keyed on the same class names.
+- **Style.** Components name `Hmi/*` classes rather than carry styles. Inline styles are kept to layout gaps and colours that come from data, and a colour is a name that follows the look ([Two looks](#two-looks)), never a literal. The gateway drops what a class can't hold (`gap`, `height`, the `border` shorthand, CSS variables), so the stylesheet (`library`'s `stylesheet.css`) holds those, keyed on the same class names.
 - **Messages and writes.** A page-scoped message (`system.perspective.sendMessage`) links a selection to a detail panel on the same page; a session-scoped one refreshes other tabs. Writes go through the gateway, with `system.util.sendRequest` and a gateway message handler that validates them.
 - **Popups.** Equipment detail (level 3) opens as a popup view, with the equipment's id and tag path as parameters.
 - **8.1 and 8.3.** Views, style classes and scripts are the same files on both lines. Only the gateway events differ: 8.1 keeps them in `ignition/event-scripts/data.bin`, built from the 8.3 files by `scripts/generate-event-scripts.sh`.
+
+## Two looks
+
+Every view works in both looks. A project picks its default in `com.inductiveautomation.perspective/session-props/props.json`, as `custom.skin`: `hmi` or `web`. A page that's always one look names it on its root, as `Hmi/Page Skin/Web`, rather than binding it.
+
+- **Choosing.** HMI for the screens an operator runs the process from: control room, panel PCs, alarm handling. Web for the people who follow the process but don't run it: KPIs, analytics, reports. An application can have both, a web page per area for managers beside the operators' HMI.
+- **The look is a class on the root.** Every top-level view (a page, a popup, a dock) binds its root's classes to `"Hmi/Page " + if({session.custom.skin} = "web", "Skin/Web", "Skin/Hmi")`; an embedded view takes its page's. `library`'s stylesheet restyles the `Hmi/*` classes under `.psc-Skin\/Web`, and a project's stylesheet section does the same for its own classes.
+- **A colour is a name.** One that differs between the looks is never written as a literal:
+  - in a style (a style class, `props.style`, a table's `headerStyle` or row styles), the CSS variable, `var(--ui-line)`;
+  - in a component's own colour property (a chart's pens and axes, a gauge's arc, a tank, pipes, an LED display, a table's row highlight), which can't read CSS, a binding to `{session.custom.palette.uiLine}`;
+  - from a script, by the skin: the view's data binding is an expression structure with `skin: {session.custom.skin}`, so it reruns when the look changes, and the module calls `colour(name, skin)`.
+- **Where the colours are.** `library.skin` holds the shared ones (`uiText`, `uiStrong`, `uiMuted`, `uiSubtle`, `uiIcon`, `uiLine`, `uiLineFaint`, `uiSurface`, `uiSurfaceAlt`, `uiHighlight`), each an HMI and a web value. A project adds its own as a dict passed to `library.skin.palette` (the Waterworks example's `project.skin`: its areas, media, heat scale and alarm rows). The stylesheet defines the same values as variables under `Skin/Hmi` and `Skin/Web`, and the tests check they match. The session binds `custom.palette` to the project's `palette(skin)`.
+- **What doesn't change** is everything but the look: the layout, the data, the alarm priorities' colours, states shown by fill and text, and the scripts.
 
 <!-- ignite: project
 ## The application

@@ -17,6 +17,7 @@ from project.overview.code import (
 	pie,
 	release,
 )
+from project.skin.code import colour
 
 NOW = 1_000_000_000
 
@@ -116,12 +117,12 @@ def test_areas_in_plant_order_with_counts_and_flow() -> None:
 		"flow": "40.2",
 	}
 	assert cards[1]["flow"] == "0.0"
-	assert cards[2]["color"] == OTHER_COLOR
+	assert cards[2]["color"] == colour(OTHER_COLOR)
 
 
 def test_area_color() -> None:
 	assert areaColor("South") == "#5F8F86"
-	assert areaColor("West") == OTHER_COLOR
+	assert areaColor("West") == colour(OTHER_COLOR)
 
 
 def test_pie_matches_the_cards() -> None:
@@ -131,7 +132,7 @@ def test_pie_matches_the_cards() -> None:
 			{"label": "East", "value": 2},
 			{"label": "Unassigned", "value": 1},
 		],
-		"colors": ["#4E6E8E", "#A08660", OTHER_COLOR],
+		"colors": ["#4E6E8E", "#A08660", colour(OTHER_COLOR)],
 	}
 
 
@@ -183,3 +184,8 @@ def test_release(system_util: MagicMock) -> None:
 	assert release(version) == "Ignition 8.1.56"
 	system_util.getVersion.return_value = version
 	assert gatewayRelease() == "Ignition 8.1.56"
+
+
+def test_area_colour_follows_the_skin() -> None:
+	assert areaColor("North") == "#4E6E8E"
+	assert areaColor("North", "web") == "#2563EB"

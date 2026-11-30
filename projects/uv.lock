@@ -348,8 +348,8 @@ wheels = [
 
 [[package]]
 name = "forgepy"
-version = "1.1.1"
-source = { git = "https://github.com/apollogeddon/forgepy?tag=v1.1.1#73ff9a69fe6318833b7f11334d2dec5c6d2f36f9" }
+version = "1.1.2"
+source = { git = "https://github.com/apollogeddon/forgepy?tag=v1.1.2#facf33b42d8ed2d26e770642331c2f74d11a203b" }
 dependencies = [
     { name = "tomlkit" },
 ]
@@ -423,7 +423,7 @@ ignition83 = [
 
 [package.metadata.requires-dev]
 dev = [
-    { name = "forgepy", extras = ["toolchain"], git = "https://github.com/apollogeddon/forgepy?tag=v1.1.1" },
+    { name = "forgepy", extras = ["toolchain"], git = "https://github.com/apollogeddon/forgepy?tag=v1.1.2" },
     { name = "vermin", specifier = ">=1.8" },
 ]
 ignition81 = [{ name = "ignition-api-stubs", specifier = "==8.1.56" }]
