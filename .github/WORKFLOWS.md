@@ -26,7 +26,7 @@ The root workflow, [`.index.yml`](./workflows/.index.yml) (`index`), runs on eve
 
 <!-- ignite: template -->
 
-In the template itself, `ignite / test`, `ignite / starter` and `ignite / starter (8.3 only)` (`ignite.yml`) run on every pull request, and for a release: the CLI's lint and tests, then a project made with `ignite init` from the pull request, checked as its own CI would check it ([ignite](#ignite)).
+In the template itself, `ignite / test`, `ignite / starter`, `ignite / starter (8.3 only)` and `ignite / starter (choices)` (`ignite.yml`) run on every pull request, and for a release: the CLI's lint and tests, then a project made with `ignite init` from the pull request, checked as its own CI would check it ([ignite](#ignite)).
 
 <!-- ignite: end -->
 
@@ -78,6 +78,8 @@ There's nothing to build, so the `build` stage is off, and Gitleaks is turned of
 `ignite / starter`: a project made with `uvx --from ./cli ignite init --source .`, then the checks its own CI runs: the projects' for 8.3 and 8.1, the named queries, the scripts' tests, and its 8.1 event scripts regenerated from its 8.3 ones and compared with `ignite/starter`'s. A template change that would break a new project fails here.
 
 `ignite / starter (8.3 only)`: the same for a project made with `--no-81`. It also fails if any `# ignite: 8.1 only` line is left in it.
+
+`ignite / starter (choices)`: a project made with `--deploy none`, and one with `--single-gateway --no-81`. Each must be sync-clean and have valid workflows (actionlint); the first must have no Kubernetes stages or e2e jobs, and the second no alternative left commented out.
 
 <!-- ignite: end -->
 

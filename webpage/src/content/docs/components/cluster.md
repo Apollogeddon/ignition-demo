@@ -315,6 +315,10 @@ export SSL_CERT_FILE="$PWD/ca-bundle.pem"
 
 A manual run of `index` plans both stages and applies them once reviewers approve ([`.github/WORKFLOWS.md`](https://github.com/apollogeddon/ignition-demo/blob/main/.github/WORKFLOWS.md#deploy)).
 
+### One gateway
+
+`redundancy = false` in the infra stage's `terraform.tfvars` deploys one gateway instead of a Master/Backup pair (`ignite init --single-gateway` writes it into `k3s.example.tfvars`). The chart runs one gateway with no redundancy or active routing, and the metrics exporter and the e2e checks expect one. Everything else is the same: the ingress, the backups and the config stage. A rolling upgrade restarts the gateway, so sessions drop for the minute it takes; with a pair, the Backup takes over instead.
+
 ### Several environments
 
 Staging and prod can share these stages, and a cluster: each environment's `TFVARS` sets its own `namespace` and `hostname` (`k3s/infra/staging.example.tfvars`), and its state is its own (`secret_suffix` `ignition-infra-<environment>` and `ignition-config-<environment>`, which `deploy.yml` uses when `stages` names a shared folder). Everything an environment creates is in its namespace, apart from the namespace itself; the cert-manager ClusterIssuer is shared. Promote by moving prod's `image_tag` (or `image_digest`) to the one staging has run ([`.github/WORKFLOWS.md`](https://github.com/apollogeddon/ignition-demo/blob/main/.github/WORKFLOWS.md#deploy)).
