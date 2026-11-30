@@ -23,6 +23,7 @@ from project.plant.code import (
 	symbolState,
 	trend,
 )
+from project.skin.code import colour
 
 NOW = 1_000_000_000
 
@@ -104,14 +105,17 @@ def test_plant_stages_and_pipes() -> None:
 	assert kpis["reservoir"] == "71.2 %"
 	assert kpis["reservoirCaption"] == "Well 58.3 %"
 	assert result["valve"] == "open"
-	assert result["pipes"] == {"intake": WATER, "air": AIR, "dosing": DOSE, "transfer": WATER}
+	assert result["pipes"] == {
+		name: colour(token)
+		for name, token in (("intake", WATER), ("air", AIR), ("dosing", DOSE), ("transfer", WATER))
+	}
 
 
 def test_plant_with_everything_stopped() -> None:
 	stopped = [dict(r, value=0.0) for r in ROWS]
 	result = plant(stopped)
 	assert result["valve"] == "closed"
-	assert set(result["pipes"].values()) == {IDLE}
+	assert set(result["pipes"].values()) == {colour(IDLE)}
 
 
 def test_plant_without_rows_draws_empty_slots() -> None:
@@ -131,15 +135,15 @@ def test_gauge_bands() -> None:
 	pump = gauge(30.0, 60.0, "pump")
 	assert pump["max"] == 60.0
 	assert [(band["start"], band["end"], band["color"]) for band in pump["ranges"]] == [
-		(-0.6, 60.0, AMBER),
-		(-0.6, 51.0, TRACK),
+		(-0.6, 60.0, colour(AMBER)),
+		(-0.6, 51.0, colour(TRACK)),
 	]
 	level = gauge(None, 100.0, "level")
 	assert level["value"] == 0.0
 	assert [(band["start"], band["end"], band["color"]) for band in level["ranges"]] == [
-		(-1.0, 100.0, AMBER),
-		(-1.0, 85.0, TRACK),
-		(-1.0, 15.0, AMBER),
+		(-1.0, 100.0, colour(AMBER)),
+		(-1.0, 85.0, colour(TRACK)),
+		(-1.0, 15.0, colour(AMBER)),
 	]
 
 
@@ -226,3 +230,8 @@ def test_open_equipment_opens_the_popup(system) -> None:
 def test_open_equipment_without_an_asset(system) -> None:
 	openEquipment(None, "Mixer")
 	system["system.perspective"].openPopup.assert_not_called()
+
+
+def test_pipes_in_the_web_look() -> None:
+	assert colour(WATER, "web") == "#38BDF8"
+	assert colour(IDLE, "web") == "#CBD5E1"

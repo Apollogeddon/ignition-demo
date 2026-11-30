@@ -208,11 +208,19 @@
                       ],
                       "type": "expr"
                     }
+                  },
+                  "props.rows.highlight.color": {
+                    "binding": {
+                      "config": {
+                        "path": "session.custom.palette.uiHighlight"
+                      },
+                      "type": "property"
+                    }
                   }
                 },
                 "props": {
                   "bodyStyle": {
-                    "backgroundColor": "#F2F2F2"
+                    "backgroundColor": "var(--ui-surface)"
                   },
                   "cells": {
                     "allowEditOn": "double-click",
@@ -446,9 +454,9 @@
                     }
                   },
                   "headerStyle": {
-                    "backgroundColor": "#F2F2F2",
-                    "borderBottom": "1px solid #D0D0D0",
-                    "color": "#5E5E5E",
+                    "backgroundColor": "var(--ui-surface-alt)",
+                    "borderBottom": "1px solid var(--ui-line)",
+                    "color": "var(--ui-subtle)",
                     "fontSize": "12px",
                     "fontWeight": "600",
                     "letterSpacing": "0.04em",
@@ -481,7 +489,7 @@
                       "enabled": false
                     },
                     "style": {
-                      "borderBottom": "1px solid #D9D9D9"
+                      "borderBottom": "1px solid var(--ui-line-faint)"
                     },
                     "subview": {
                       "enabled": false,
@@ -499,7 +507,7 @@
                     "selectedRow": null
                   },
                   "style": {
-                    "border": "1px solid #D0D0D0",
+                    "border": "1px solid var(--ui-line)",
                     "borderRadius": "8px",
                     "classes": "Layout/Table",
                     "overflow": "hidden"
@@ -703,10 +711,122 @@
                   "shrink": 0
                 },
                 "propConfig": {
+                  "props.plots[0].axes[0].grid.color": {
+                    "binding": {
+                      "config": {
+                        "path": "session.custom.palette.uiLine"
+                      },
+                      "type": "property"
+                    }
+                  },
+                  "props.plots[0].axes[0].label.font.color": {
+                    "binding": {
+                      "config": {
+                        "path": "session.custom.palette.uiSubtle"
+                      },
+                      "type": "property"
+                    }
+                  },
+                  "props.plots[0].axes[0].tick.color": {
+                    "binding": {
+                      "config": {
+                        "path": "session.custom.palette.uiLine"
+                      },
+                      "type": "property"
+                    }
+                  },
+                  "props.plots[0].axes[0].tick.label.font.color": {
+                    "binding": {
+                      "config": {
+                        "path": "session.custom.palette.uiSubtle"
+                      },
+                      "type": "property"
+                    }
+                  },
+                  "props.plots[0].trends[0].columns[0].color": {
+                    "binding": {
+                      "config": {
+                        "path": "session.custom.palette.wwAccent"
+                      },
+                      "type": "property"
+                    }
+                  },
+                  "props.plots[0].trends[0].columns[0].styles.highlighted.fill.color": {
+                    "binding": {
+                      "config": {
+                        "path": "session.custom.palette.wwAccent"
+                      },
+                      "type": "property"
+                    }
+                  },
+                  "props.plots[0].trends[0].columns[0].styles.highlighted.stroke.color": {
+                    "binding": {
+                      "config": {
+                        "path": "session.custom.palette.wwAccent"
+                      },
+                      "type": "property"
+                    }
+                  },
+                  "props.plots[0].trends[0].columns[0].styles.normal.fill.color": {
+                    "binding": {
+                      "config": {
+                        "path": "session.custom.palette.wwAccent"
+                      },
+                      "type": "property"
+                    }
+                  },
+                  "props.plots[0].trends[0].columns[0].styles.normal.stroke.color": {
+                    "binding": {
+                      "config": {
+                        "path": "session.custom.palette.wwAccent"
+                      },
+                      "type": "property"
+                    }
+                  },
                   "props.series[0].data": {
                     "binding": {
                       "config": {
                         "path": "view.custom.asset.readings"
+                      },
+                      "type": "property"
+                    }
+                  },
+                  "props.timeAxis.color": {
+                    "binding": {
+                      "config": {
+                        "path": "session.custom.palette.uiLine"
+                      },
+                      "type": "property"
+                    }
+                  },
+                  "props.timeAxis.grid.color": {
+                    "binding": {
+                      "config": {
+                        "path": "session.custom.palette.uiLine"
+                      },
+                      "type": "property"
+                    }
+                  },
+                  "props.timeAxis.tick.color": {
+                    "binding": {
+                      "config": {
+                        "path": "session.custom.palette.uiLine"
+                      },
+                      "type": "property"
+                    }
+                  },
+                  "props.timeAxis.tick.label.font.color": {
+                    "binding": {
+                      "config": {
+                        "path": "session.custom.palette.uiSubtle"
+                      },
+                      "type": "property"
+                    }
+                  },
+                  "props.xTrace.line.color": {
+                    "binding": {
+                      "config": {
+                        "path": "session.custom.palette.uiIcon"
                       },
                       "type": "property"
                     }
@@ -967,11 +1087,19 @@
                       },
                       "type": "property"
                     }
+                  },
+                  "props.rows.highlight.color": {
+                    "binding": {
+                      "config": {
+                        "path": "session.custom.palette.uiHighlight"
+                      },
+                      "type": "property"
+                    }
                   }
                 },
                 "props": {
                   "bodyStyle": {
-                    "backgroundColor": "#F2F2F2"
+                    "backgroundColor": "var(--ui-surface)"
                   },
                   "cells": {
                     "allowEditOn": "double-click",
@@ -1100,9 +1228,9 @@
                     }
                   },
                   "headerStyle": {
-                    "backgroundColor": "#F2F2F2",
-                    "borderBottom": "1px solid #D0D0D0",
-                    "color": "#5E5E5E",
+                    "backgroundColor": "var(--ui-surface-alt)",
+                    "borderBottom": "1px solid var(--ui-line)",
+                    "color": "var(--ui-subtle)",
                     "fontSize": "12px",
                     "fontWeight": "600",
                     "letterSpacing": "0.04em",
@@ -1135,7 +1263,7 @@
                       "enabled": false
                     },
                     "style": {
-                      "borderBottom": "1px solid #D9D9D9"
+                      "borderBottom": "1px solid var(--ui-line-faint)"
                     },
                     "subview": {
                       "enabled": false,
@@ -1153,7 +1281,7 @@
                     "selectedRow": null
                   },
                   "style": {
-                    "border": "1px solid #D0D0D0",
+                    "border": "1px solid var(--ui-line)",
                     "borderRadius": "8px",
                     "classes": "Layout/Table",
                     "overflow": "hidden"
@@ -1177,7 +1305,7 @@
                   "resize": "none",
                   "spellcheck": true,
                   "style": {
-                    "border": "1px solid #D0D0D0",
+                    "border": "1px solid var(--ui-line)",
                     "borderRadius": "8px",
                     "fontFamily": "Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif",
                     "fontSize": "14px",
@@ -1407,6 +1535,16 @@
     ],
     "meta": {
       "name": "root"
+    },
+    "propConfig": {
+      "props.style.classes": {
+        "binding": {
+          "config": {
+            "expression": "\"Hmi/Page \" + if({session.custom.skin} = \"web\", \"Skin/Web\", \"Skin/Hmi\")"
+          },
+          "type": "expr"
+        }
+      }
     },
     "props": {
       "direction": "column",
