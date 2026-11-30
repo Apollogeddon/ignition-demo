@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import re
 import shutil
 import subprocess
@@ -228,6 +229,10 @@ def doctor(target: Path) -> tuple[list[tuple[Tool, str | None]], list[str]]:
                 version = "found"
         found.append((tool, version))
     notes: list[str] = []
+    node = dict((tool.command, version) for tool, version in found).get("node")
+    too_old = node_too_old(node, _engines_node(target))
+    if too_old:
+        notes.append(too_old)
     if (target / FILE).is_file():
         state = State.load(target)
         notes.append(f"made from {state.source} at {state.ref} ({state.commit[:12]}), example: {state.example}")
@@ -242,6 +247,31 @@ def doctor(target: Path) -> tuple[list[tuple[Tool, str | None]], list[str]]:
         if not running:
             notes.append("docker is installed but its daemon isn't running")
     return found, notes
+
+
+def _engines_node(target: Path) -> str | None:
+    """The Node versions the project's package.json asks for, if it says."""
+    try:
+        return json.loads((target / "package.json").read_text())["engines"]["node"]
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+
+
+def _numbers(text: str) -> tuple[int, ...]:
+    return tuple(int(n) for n in re.findall(r"\d+", text)[:3])
+
+
+def node_too_old(found: str | None, wanted: str | None) -> str | None:
+    """A note when the installed Node is older than a ">=x[.y[.z]]" engines range; None when it's new
+    enough, or either side is unknown (other kinds of range aren't checked)."""
+    if not found or not wanted:
+        return None
+    match = re.fullmatch(r"\s*>=\s*v?(\d+(?:\.\d+){0,2})\s*", wanted)
+    if not match or not _numbers(found):
+        return None
+    if _numbers(found) >= _numbers(match[1]):
+        return None
+    return f"node {found} is older than the {wanted} package.json asks for: the commit hooks may not install"
 
 
 def _git_filter_set(target: Path) -> bool:
