@@ -23,6 +23,7 @@ A project made with `ignite init` is the template's framework and your Ignition 
 | Ignition lines | `--no-81` | 8.1 and 8.3 | 8.3 only: no 8.1 seed, event scripts, adapter, API stubs or CI jobs |
 | Where production runs | `--deploy kubernetes\|none` | `kubernetes` | `none`: no production deployment yet (see below) |
 | Gateways | `--single-gateway` | a redundant pair | One gateway: `redundancy = false` in the example tfvars, a one-gateway e2e check, and no convergence test |
+| The database | `--external-database` | PostgreSQL run by the stack | A PostgreSQL server you run, such as a managed one: `external_database` in the example tfvars (see below) |
 | Example | `--example` | the starter | The Waterworks example instead of the starter (not with `--no-81`) |
 
 `ignite.toml` records the choices, and `ignite sync` keeps every framework file to them. `ignite doctor` prints them, with a link to the docs for each. The CLI's own help says the same: `ignite init --help`.
@@ -34,6 +35,10 @@ A project made with `ignite init` is the template's framework and your Ignition 
 ### One gateway
 
 `--single-gateway` sets `redundancy = false` in `k3s.example.tfvars`, and the e2e pipeline deploys and checks one gateway. The convergence test, which only a pair needs, isn't included. The [cluster docs](../../components/cluster/#one-gateway) cover what changes in the deployment.
+
+### An external database
+
+`--external-database` is for a production database you already run or buy as a service. The infra stage's `external_database` points the gateway at it, and the platform module then runs no database or `pg_dump` backup of its own. Apply the schema to it once, with `scripts/db-init.sh`. The develop stack still runs its own PostgreSQL. The [cluster docs](../../components/cluster/#an-external-database) have the details. A project made without the flag can set `external_database` later all the same: the flag only writes the example.
 
 ## Changed by editing, after init
 
@@ -57,7 +62,6 @@ The template doesn't cover these. Each would need its own version of several fra
 | --- | --- |
 | Docker Compose in production | `develop/` is for development: it accepts the EULA, mounts your projects live and has no TLS. Use Kubernetes, even a single-node k3s. |
 | Databases other than PostgreSQL | The schema, named queries, backups, e2e checks and the resources module are PostgreSQL's |
-| An external or managed PostgreSQL | The platform module always runs its own. You can point the gateway at another server by editing the infra stage. |
 | Vision projects | The checks, scaffolds and docs are Perspective's. A Vision project kept in `projects/` still builds into the image. |
 | Scale-out (frontend and backend gateways) | One gateway, or one pair, per environment. [Scaling out](../../guides/scaling-out/) shows how to change the template for it. |
 | CI other than GitHub Actions | The workflows call forgepy's and forgejs's reusable pipelines on GitHub |
