@@ -1,0 +1,2 @@
+# min hour day month weekday: the gateway backup, nightly (UTC)
+47 2 * * * /backup/gateway.sh

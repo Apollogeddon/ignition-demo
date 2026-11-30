@@ -402,6 +402,7 @@ def test_an_old_ignite_toml_gets_the_defaults(tmp_path: Path, template: Path) ->
     ("choices", "example", "message"),
     [
         (Choices(deploy="compose"), False, "Docker Compose runs one gateway"),
+        (Choices(deploy="compose", gateways=1, database="mysql"), False, "a mysql database is external"),
         (Choices(database="sqlserver"), False, "a sqlserver database is external"),
         (Choices(database="mysql", external_database=True), True, "needs PostgreSQL"),
         (Choices(lines=("8.1", "9.0")), False, "aren't Ignition lines"),
@@ -461,3 +462,28 @@ def test_an_external_database_project(tmp_path: Path, template: Path) -> None:
         ).read_text()
     )
     assert sync(target, ref=None, source=None, check=True, force=False).changes is False
+
+
+def test_a_compose_project(tmp_path: Path, template: Path) -> None:
+    target = made(tmp_path, template, Choices(deploy="compose", gateways=1))
+    assert (target / "compose/docker-compose.yml").is_file() and (target / "scripts/compose-check.sh").is_file()
+    assert not (target / "cluster/environments").exists() and not (target / ".github/workflows/e2e.yml").exists()
+    index = (target / ".github/workflows/.index.yml").read_text()
+    assert "compose.yml" in index and "e2e.yml" not in index
+    assert "\nCOMPOSE_PROFILES=database\n" in (target / "compose/.env.example").read_text()
+    assert "compose/" in (target / ".claude/CLAUDE.md").read_text()
+    assert sync(target, ref=None, source=None, check=True, force=False).changes is False
+
+
+def test_a_kubernetes_project_has_no_compose_stack(tmp_path: Path, template: Path) -> None:
+    target = made(tmp_path, template, Choices())
+    assert (
+        not (target / "compose").exists() and "compose.yml" not in (target / ".github/workflows/.index.yml").read_text()
+    )
+    assert '"docker-compose"' not in (target / ".github/dependabot.yml").read_text()
+
+
+def test_a_compose_project_with_an_external_database(tmp_path: Path, template: Path) -> None:
+    target = made(tmp_path, template, Choices(deploy="compose", gateways=1, external_database=True))
+    env = (target / "compose/.env.example").read_text()
+    assert "\nDB_HOST=db.example.com\n" in env and "\nCOMPOSE_PROFILES=database\n" not in env

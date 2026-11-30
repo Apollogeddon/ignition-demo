@@ -47,6 +47,7 @@ jobs:
       tofu: ${{ steps.diff.outputs.tofu }}
       image: ${{ steps.diff.outputs.image }}
       e2e: ${{ steps.diff.outputs.e2e }}
+      compose: ${{ steps.diff.outputs.compose }}
       # whether the repository has a documentation site: a project made with `ignite init` starts without one
       website: ${{ steps.site.outputs.website }}
       # whether this is the template itself, with ignite's CLI: a project made with ignite has no cli/
@@ -73,14 +74,15 @@ jobs:
           TOFU: '^(cluster/|develop/|gateway/Dockerfile$|\.trivyignore$)'
           IMAGE: '^(gateway/|projects/[^/]+/src/)'
           E2E: '^(cluster/|gateway/|projects/|database/|scripts/e2e-check\.sh$|scripts/perspective_check\.py$|scripts/restore-drill\.sh$)'
+          COMPOSE: '^(compose/|gateway/|projects/|database/|develop/config/|cluster/modules/resources/|scripts/compose-check\.sh$|scripts/perspective_check\.py$)'
         run: |
           if [ "$EVENT" != pull_request ] || ! git cat-file -e "$BASE^{commit}" 2>/dev/null; then
-            for check in projects resources tofu image e2e; do echo "$check=true" >> "$GITHUB_OUTPUT"; done
+            for check in projects resources tofu image e2e compose; do echo "$check=true" >> "$GITHUB_OUTPUT"; done
             exit 0
           fi
           files=$(git diff --name-only "$BASE" HEAD)
           printf '%s\n' "$files"
-          for check in projects resources tofu image e2e; do
+          for check in projects resources tofu image e2e compose; do
             pattern=$(printenv "${check^^}")
             if printf '%s\n' "$files" | grep -qE "$pattern|$WORKFLOW"; then value=true; else value=false; fi
             echo "$check=$value" | tee -a "$GITHUB_OUTPUT"
@@ -288,6 +290,23 @@ jobs:
       convergence: true
 
   # ignite: end kubernetes+pair
+
+  # ignite: compose only
+  # The production compose stack brought up on the runner and checked as a user would (the compose
+  # pipeline): on a pull request that changes the stack, the image, the projects or the database, and
+  # nightly and on a manual run
+  e2e-compose:
+    name: e2e (compose)
+    needs: [changes]
+    if: >-
+      ${{ !cancelled() && ((github.event_name == 'pull_request' && needs.changes.outputs.compose == 'true') ||
+      (github.event_name == 'schedule' && github.event.schedule == '43 1 * * *') || github.event_name == 'workflow_dispatch') }}
+    uses: ./.github/workflows/compose.yml
+    permissions:
+      contents: read
+    with:
+      ignition_version: "8.3.10"
+  # ignite: end compose
 
   # The release's files: a published release is immutable, so release-please leaves it a draft, and this
   # attaches the project exports, the images by digest and their checksums, then publishes it. A release

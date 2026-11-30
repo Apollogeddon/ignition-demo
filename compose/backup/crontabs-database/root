@@ -1,0 +1,2 @@
+# min hour day month weekday: the database backup, nightly (UTC)
+23 2 * * * /backup/database.sh

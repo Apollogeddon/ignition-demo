@@ -26,6 +26,7 @@ paths = [
   "package.json",
   "package-lock.json",
   "cluster",
+  "compose",
   "develop",
   "gateway",
   "scripts",
@@ -128,6 +129,14 @@ paths = [
   ".github/workflows/e2e.yml",
   ".github/workflows/deploy.yml",
   ".claude/skills/deploy-k3s",
+]
+
+# Paths only a Docker Compose production needs: a project made for Kubernetes, or none, leaves them out
+[only.compose]
+paths = [
+  "compose",
+  ".github/workflows/compose.yml",
+  "scripts/compose-check.sh",
 ]
 
 [excluded]
