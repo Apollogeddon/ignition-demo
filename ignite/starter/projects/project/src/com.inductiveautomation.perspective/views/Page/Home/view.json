@@ -311,56 +311,6 @@
               }
             },
             "type": "ia.container.flex"
-          },
-          {
-            "children": [
-              {
-                "meta": {
-                  "name": "Title"
-                },
-                "position": {
-                  "shrink": 0
-                },
-                "props": {
-                  "style": {
-                    "classes": "Hmi/PanelTitle"
-                  },
-                  "text": "Build from here"
-                },
-                "type": "ia.display.label"
-              },
-              {
-                "meta": {
-                  "name": "Steps"
-                },
-                "position": {
-                  "shrink": 0
-                },
-                "props": {
-                  "style": {
-                    "classes": "Hmi/Muted",
-                    "whiteSpace": "normal"
-                  },
-                  "text": "Add a page with uv run poe scaffold view, its data with poe scaffold module, and keep colour for what needs attention. projects/README.md has the design principles."
-                },
-                "type": "ia.display.label"
-              }
-            ],
-            "meta": {
-              "name": "Next"
-            },
-            "position": {
-              "basis": "300px",
-              "grow": 1,
-              "shrink": 1
-            },
-            "props": {
-              "direction": "column",
-              "style": {
-                "classes": "Hmi/Panel"
-              }
-            },
-            "type": "ia.container.flex"
           }
         ],
         "meta": {
