@@ -5,7 +5,7 @@ export type Doc = CollectionEntry<"docs">;
 // the sidebar's sections, in reading order; a page belongs to the one that matches its id
 const SECTIONS: { label: string; match: (id: string) => boolean }[] = [
   { label: "Guides", match: (id) => id.startsWith("guides/") },
-  { label: "ignite", match: (id) => id.startsWith("ignite/") },
+  { label: "Ignite CLI", match: (id) => id.startsWith("ignite/") },
   { label: "Components", match: (id) => id.startsWith("components/") },
   { label: "Decisions", match: (id) => id.startsWith("decisions/") },
 ];
