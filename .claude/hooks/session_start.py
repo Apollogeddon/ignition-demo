@@ -2,7 +2,7 @@
 """SessionStart hook: installs the repository's git hooks (lefthook: commitlint on commit-msg, the checks on
 pre-commit) in a fresh clone, where nobody ran `npm install` and so `prepare` never installed them.
 
-It needs the root `node_modules` (`npm ci`, which needs a GitHub Packages token for @apollogeddon/forgejs).
+It needs the root `node_modules` (`npm ci`).
 Without it, it says so once and carries on: CI's `commits / lint` still checks every commit.
 """
 

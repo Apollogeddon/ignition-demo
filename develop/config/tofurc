@@ -1,0 +1,10 @@
+# The Ignition provider isn't on a registry: install it from its network mirror
+provider_installation {
+  network_mirror {
+    url     = "https://apollogeddon.github.io/ignition-tofu/providers/"
+    include = ["registry.opentofu.org/apollogeddon/ignition"]
+  }
+  direct {
+    exclude = ["registry.opentofu.org/apollogeddon/ignition"]
+  }
+}

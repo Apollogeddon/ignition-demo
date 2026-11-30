@@ -92,7 +92,7 @@ uv run --no-sync basedpyright && uv run --no-sync pytest -q
 
 ## 5. docs
 
-`npx markdownlint-cli2 "**/*.{md,mdx}"` (check only; `npm run lint:md` adds `--fix`). Without `node_modules` (`npm ci` needs a GitHub Packages token for `@apollogeddon/forgejs`), run `npx markdownlint-cli2@0.24.2`, the version `package.json` pins.
+`npx markdownlint-cli2 "**/*.{md,mdx}"` (check only; `npm run lint:md` adds `--fix`). Without `node_modules`, run `npx markdownlint-cli2@0.24.2`, the version `package.json` pins.
 
 ## 6. website
 

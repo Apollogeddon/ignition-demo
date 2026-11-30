@@ -87,8 +87,6 @@ jobs:
       contents: read
       # the title, read at run time
       pull-requests: read
-      # the root tooling installs @apollogeddon/forgejs from GitHub Packages
-      packages: read
     steps:
       - name: Check out
         uses: actions/checkout@v7
@@ -101,12 +99,8 @@ jobs:
           node-version-file: webpage/.nvmrc
           cache: "npm"
           cache-dependency-path: package-lock.json
-          registry-url: "https://npm.pkg.github.com"
-          scope: "@apollogeddon"
       - name: Install dependencies
         run: npm ci --ignore-scripts
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       # the title as it is now, not as the event recorded it: editing a title starts no run, so after a
       # fix the failed job is re-run, and must read the new one
       - name: Lint the title
@@ -334,8 +328,6 @@ jobs:
     timeout-minutes: 10
     permissions:
       contents: read
-      # the root tooling installs @apollogeddon/forgejs from GitHub Packages
-      packages: read
     steps:
       - name: Check out
         uses: actions/checkout@v7
@@ -347,12 +339,8 @@ jobs:
           node-version-file: webpage/.nvmrc
           cache: "npm"
           cache-dependency-path: package-lock.json
-          registry-url: "https://npm.pkg.github.com"
-          scope: "@apollogeddon"
       - name: Install dependencies
         run: npm ci --ignore-scripts
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - name: Lint
         run: npx markdownlint-cli2 "**/*.{md,mdx}"
 
