@@ -29,15 +29,19 @@
     "custom.asset": {
       "binding": {
         "config": {
-          "expression": "{view.params.assetId}"
+          "struct": {
+            "assetId": "{view.params.assetId}",
+            "skin": "{session.custom.skin}"
+          },
+          "waitOnAll": true
         },
         "transforms": [
           {
-            "code": "\treturn project.plant.getEquipment(value)",
+            "code": "\treturn project.plant.getEquipment(value[\"assetId\"], value[\"skin\"])",
             "type": "script"
           }
         ],
-        "type": "expr"
+        "type": "expr-struct"
       }
     },
     "custom.live": {
@@ -176,6 +180,14 @@
                   "type": "expr"
                 }
               },
+              "props.innerAxis.needle.color": {
+                "binding": {
+                  "config": {
+                    "path": "session.custom.palette.uiText"
+                  },
+                  "type": "property"
+                }
+              },
               "props.outerAxis.maxValue": {
                 "binding": {
                   "config": {
@@ -184,10 +196,26 @@
                   "type": "expr"
                 }
               },
+              "props.outerAxis.needle.color": {
+                "binding": {
+                  "config": {
+                    "path": "session.custom.palette.uiText"
+                  },
+                  "type": "property"
+                }
+              },
               "props.outerAxis.ranges": {
                 "binding": {
                   "config": {
                     "path": "view.custom.asset.gauge.ranges"
+                  },
+                  "type": "property"
+                }
+              },
+              "props.outerAxis.tickMarks.color": {
+                "binding": {
+                  "config": {
+                    "path": "session.custom.palette.uiIcon"
                   },
                   "type": "property"
                 }
@@ -413,6 +441,22 @@
               "shrink": 0
             },
             "propConfig": {
+              "props.color": {
+                "binding": {
+                  "config": {
+                    "path": "session.custom.palette.wwAccent"
+                  },
+                  "type": "property"
+                }
+              },
+              "props.marker.last.fill.color": {
+                "binding": {
+                  "config": {
+                    "path": "session.custom.palette.wwAccent"
+                  },
+                  "type": "property"
+                }
+              },
               "props.points": {
                 "binding": {
                   "config": {
@@ -667,6 +711,16 @@
             "position": {
               "basis": "18px",
               "shrink": 0
+            },
+            "propConfig": {
+              "props.color": {
+                "binding": {
+                  "config": {
+                    "path": "session.custom.palette.uiIcon"
+                  },
+                  "type": "property"
+                }
+              }
             },
             "props": {
               "color": "#8C8C8C",
@@ -955,6 +1009,16 @@
     ],
     "meta": {
       "name": "root"
+    },
+    "propConfig": {
+      "props.style.classes": {
+        "binding": {
+          "config": {
+            "expression": "\"Plant/Popup \" + if({session.custom.skin} = \"web\", \"Skin/Web\", \"Skin/Hmi\")"
+          },
+          "type": "expr"
+        }
+      }
     },
     "props": {
       "direction": "column",

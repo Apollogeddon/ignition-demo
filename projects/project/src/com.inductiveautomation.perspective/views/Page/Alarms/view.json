@@ -134,6 +134,16 @@
                       "basis": "20px",
                       "shrink": 0
                     },
+                    "propConfig": {
+                      "props.color": {
+                        "binding": {
+                          "config": {
+                            "path": "session.custom.palette.uiIcon"
+                          },
+                          "type": "property"
+                        }
+                      }
+                    },
                     "props": {
                       "color": "#8C8C8C",
                       "path": "material/notifications_active",
@@ -249,6 +259,16 @@
                       "basis": "20px",
                       "shrink": 0
                     },
+                    "propConfig": {
+                      "props.color": {
+                        "binding": {
+                          "config": {
+                            "path": "session.custom.palette.uiIcon"
+                          },
+                          "type": "property"
+                        }
+                      }
+                    },
                     "props": {
                       "color": "#8C8C8C",
                       "path": "material/notification_important",
@@ -363,6 +383,16 @@
                     "position": {
                       "basis": "20px",
                       "shrink": 0
+                    },
+                    "propConfig": {
+                      "props.color": {
+                        "binding": {
+                          "config": {
+                            "path": "session.custom.palette.uiIcon"
+                          },
+                          "type": "property"
+                        }
+                      }
                     },
                     "props": {
                       "color": "#8C8C8C",
@@ -622,119 +652,119 @@
                   "rowStyles": {
                     "activeAcked": {
                       "base": {
-                        "backgroundColor": "#E6E6E6",
+                        "backgroundColor": "var(--ww-alarm-acked-back)",
                         "classes": "",
-                        "color": "#1F1F1F"
+                        "color": "var(--ww-alarm-acked-text)"
                       },
                       "priorities": {
                         "critical": {
-                          "backgroundColor": "#E6E6E6",
-                          "color": "#1F1F1F"
+                          "backgroundColor": "var(--ww-alarm-acked-back)",
+                          "color": "var(--ww-alarm-acked-text)"
                         },
                         "diagnostic": {
-                          "backgroundColor": "#E6E6E6",
-                          "color": "#1F1F1F"
+                          "backgroundColor": "var(--ww-alarm-acked-back)",
+                          "color": "var(--ww-alarm-acked-text)"
                         },
                         "high": {
-                          "backgroundColor": "#E6E6E6",
-                          "color": "#1F1F1F"
+                          "backgroundColor": "var(--ww-alarm-acked-back)",
+                          "color": "var(--ww-alarm-acked-text)"
                         },
                         "low": {
-                          "backgroundColor": "#E6E6E6",
-                          "color": "#1F1F1F"
+                          "backgroundColor": "var(--ww-alarm-acked-back)",
+                          "color": "var(--ww-alarm-acked-text)"
                         },
                         "medium": {
-                          "backgroundColor": "#E6E6E6",
-                          "color": "#1F1F1F"
+                          "backgroundColor": "var(--ww-alarm-acked-back)",
+                          "color": "var(--ww-alarm-acked-text)"
                         }
                       }
                     },
                     "activeUnacked": {
                       "base": {
-                        "backgroundColor": "#E6E6E6",
+                        "backgroundColor": "var(--ww-alarm-active-back)",
                         "classes": "",
-                        "color": "#1F1F1F",
+                        "color": "var(--ww-alarm-active-text)",
                         "fontWeight": "600"
                       },
                       "priorities": {
                         "critical": {
-                          "backgroundColor": "#C62828",
-                          "color": "#FFFFFF"
+                          "backgroundColor": "var(--ww-alarm-critical)",
+                          "color": "var(--ww-alarm-critical-text)"
                         },
                         "diagnostic": {
-                          "backgroundColor": "#BDBDBD",
-                          "color": "#000000"
+                          "backgroundColor": "var(--ww-alarm-diagnostic)",
+                          "color": "var(--ww-alarm-priority-text)"
                         },
                         "high": {
-                          "backgroundColor": "#EF6C00",
-                          "color": "#000000"
+                          "backgroundColor": "var(--ww-alarm-high)",
+                          "color": "var(--ww-alarm-priority-text)"
                         },
                         "low": {
-                          "backgroundColor": "#4FC3F7",
-                          "color": "#000000"
+                          "backgroundColor": "var(--ww-alarm-low)",
+                          "color": "var(--ww-alarm-priority-text)"
                         },
                         "medium": {
-                          "backgroundColor": "#FDD835",
-                          "color": "#000000"
+                          "backgroundColor": "var(--ww-alarm-medium)",
+                          "color": "var(--ww-alarm-priority-text)"
                         }
                       }
                     },
                     "clearAcked": {
                       "base": {
-                        "backgroundColor": "#F2F2F2",
+                        "backgroundColor": "var(--ui-surface)",
                         "classes": "",
-                        "color": "#4D4D4D"
+                        "color": "var(--ui-muted)"
                       },
                       "priorities": {
                         "critical": {
-                          "backgroundColor": "#F2F2F2",
-                          "color": "#4D4D4D"
+                          "backgroundColor": "var(--ui-surface)",
+                          "color": "var(--ui-muted)"
                         },
                         "diagnostic": {
-                          "backgroundColor": "#F2F2F2",
-                          "color": "#4D4D4D"
+                          "backgroundColor": "var(--ui-surface)",
+                          "color": "var(--ui-muted)"
                         },
                         "high": {
-                          "backgroundColor": "#F2F2F2",
-                          "color": "#4D4D4D"
+                          "backgroundColor": "var(--ui-surface)",
+                          "color": "var(--ui-muted)"
                         },
                         "low": {
-                          "backgroundColor": "#F2F2F2",
-                          "color": "#4D4D4D"
+                          "backgroundColor": "var(--ui-surface)",
+                          "color": "var(--ui-muted)"
                         },
                         "medium": {
-                          "backgroundColor": "#F2F2F2",
-                          "color": "#4D4D4D"
+                          "backgroundColor": "var(--ui-surface)",
+                          "color": "var(--ui-muted)"
                         }
                       }
                     },
                     "clearUnacked": {
                       "base": {
-                        "backgroundColor": "#F2F2F2",
+                        "backgroundColor": "var(--ww-alarm-clear-back)",
                         "classes": "",
-                        "color": "#4D4D4D",
+                        "color": "var(--ww-alarm-clear-text)",
                         "fontWeight": "600"
                       },
                       "priorities": {
                         "critical": {
-                          "backgroundColor": "#F2F2F2",
-                          "color": "#4D4D4D"
+                          "backgroundColor": "var(--ww-alarm-clear-back)",
+                          "color": "var(--ww-alarm-clear-text)"
                         },
                         "diagnostic": {
-                          "backgroundColor": "#F2F2F2",
-                          "color": "#4D4D4D"
+                          "backgroundColor": "var(--ww-alarm-clear-back)",
+                          "color": "var(--ww-alarm-clear-text)"
                         },
                         "high": {
-                          "backgroundColor": "#F2F2F2",
-                          "color": "#4D4D4D"
+                          "backgroundColor": "var(--ww-alarm-clear-back)",
+                          "color": "var(--ww-alarm-clear-text)"
                         },
                         "low": {
-                          "backgroundColor": "#F2F2F2",
-                          "color": "#4D4D4D"
+                          "backgroundColor": "var(--ww-alarm-clear-back)",
+                          "color": "var(--ww-alarm-clear-text)"
                         },
                         "medium": {
-                          "backgroundColor": "#F2F2F2",
-                          "color": "#4D4D4D"
+                          "backgroundColor": "var(--ww-alarm-clear-back)",
+                          "color": "var(--ww-alarm-clear-text)"
                         }
                       }
                     }
@@ -838,89 +868,89 @@
                   "rowStyles": {
                     "acked": {
                       "base": {
-                        "backgroundColor": "#E6E6E6",
+                        "backgroundColor": "var(--ww-alarm-acked-back)",
                         "classes": "",
-                        "color": "#1F1F1F"
+                        "color": "var(--ww-journal-acked-text)"
                       },
                       "priorities": {
                         "critical": {
-                          "backgroundColor": "#E6E6E6",
-                          "color": "#1F1F1F"
+                          "backgroundColor": "var(--ww-alarm-acked-back)",
+                          "color": "var(--ww-journal-acked-text)"
                         },
                         "diagnostic": {
-                          "backgroundColor": "#E6E6E6",
-                          "color": "#1F1F1F"
+                          "backgroundColor": "var(--ww-alarm-acked-back)",
+                          "color": "var(--ww-journal-acked-text)"
                         },
                         "high": {
-                          "backgroundColor": "#E6E6E6",
-                          "color": "#1F1F1F"
+                          "backgroundColor": "var(--ww-alarm-acked-back)",
+                          "color": "var(--ww-journal-acked-text)"
                         },
                         "low": {
-                          "backgroundColor": "#E6E6E6",
-                          "color": "#1F1F1F"
+                          "backgroundColor": "var(--ww-alarm-acked-back)",
+                          "color": "var(--ww-journal-acked-text)"
                         },
                         "medium": {
-                          "backgroundColor": "#E6E6E6",
-                          "color": "#1F1F1F"
+                          "backgroundColor": "var(--ww-alarm-acked-back)",
+                          "color": "var(--ww-journal-acked-text)"
                         }
                       }
                     },
                     "active": {
                       "base": {
-                        "backgroundColor": "#E6E6E6",
+                        "backgroundColor": "var(--ww-alarm-active-back)",
                         "classes": "",
-                        "color": "#1F1F1F",
+                        "color": "var(--ww-alarm-active-text)",
                         "fontWeight": "600"
                       },
                       "priorities": {
                         "critical": {
-                          "backgroundColor": "#C62828",
-                          "color": "#FFFFFF"
+                          "backgroundColor": "var(--ww-alarm-critical)",
+                          "color": "var(--ww-alarm-critical-text)"
                         },
                         "diagnostic": {
-                          "backgroundColor": "#BDBDBD",
-                          "color": "#000000"
+                          "backgroundColor": "var(--ww-alarm-diagnostic)",
+                          "color": "var(--ww-alarm-priority-text)"
                         },
                         "high": {
-                          "backgroundColor": "#EF6C00",
-                          "color": "#000000"
+                          "backgroundColor": "var(--ww-alarm-high)",
+                          "color": "var(--ww-alarm-priority-text)"
                         },
                         "low": {
-                          "backgroundColor": "#4FC3F7",
-                          "color": "#000000"
+                          "backgroundColor": "var(--ww-alarm-low)",
+                          "color": "var(--ww-alarm-priority-text)"
                         },
                         "medium": {
-                          "backgroundColor": "#FDD835",
-                          "color": "#000000"
+                          "backgroundColor": "var(--ww-alarm-medium)",
+                          "color": "var(--ww-alarm-priority-text)"
                         }
                       }
                     },
                     "cleared": {
                       "base": {
-                        "backgroundColor": "#F2F2F2",
+                        "backgroundColor": "var(--ww-journal-clear-back)",
                         "classes": "",
-                        "color": "#4D4D4D"
+                        "color": "var(--ww-journal-clear-text)"
                       },
                       "priorities": {
                         "critical": {
-                          "backgroundColor": "#F2F2F2",
-                          "color": "#4D4D4D"
+                          "backgroundColor": "var(--ww-journal-clear-back)",
+                          "color": "var(--ww-journal-clear-text)"
                         },
                         "diagnostic": {
-                          "backgroundColor": "#F2F2F2",
-                          "color": "#4D4D4D"
+                          "backgroundColor": "var(--ww-journal-clear-back)",
+                          "color": "var(--ww-journal-clear-text)"
                         },
                         "high": {
-                          "backgroundColor": "#F2F2F2",
-                          "color": "#4D4D4D"
+                          "backgroundColor": "var(--ww-journal-clear-back)",
+                          "color": "var(--ww-journal-clear-text)"
                         },
                         "low": {
-                          "backgroundColor": "#F2F2F2",
-                          "color": "#4D4D4D"
+                          "backgroundColor": "var(--ww-journal-clear-back)",
+                          "color": "var(--ww-journal-clear-text)"
                         },
                         "medium": {
-                          "backgroundColor": "#F2F2F2",
-                          "color": "#4D4D4D"
+                          "backgroundColor": "var(--ww-journal-clear-back)",
+                          "color": "var(--ww-journal-clear-text)"
                         }
                       }
                     }
@@ -959,13 +989,13 @@
             },
             "props": {
               "contentStyle": {
-                "backgroundColor": "#F2F2F2",
+                "backgroundColor": "var(--ui-surface)",
                 "borderStyle": "none",
                 "paddingTop": "12px"
               },
               "currentTabIndex": 0,
               "menuStyle": {
-                "borderBottom": "1px solid #D0D0D0",
+                "borderBottom": "1px solid var(--ui-line)",
                 "fontFamily": "Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif"
               },
               "menuType": "modern",
@@ -978,13 +1008,13 @@
               },
               "tabStyle": {
                 "active": {
-                  "color": "#1F1F1F",
+                  "color": "var(--ui-text)",
                   "fontSize": "14px",
                   "fontWeight": "600"
                 },
                 "disabled": {},
                 "inactive": {
-                  "color": "#5E5E5E",
+                  "color": "var(--ui-subtle)",
                   "fontSize": "14px",
                   "fontWeight": "500"
                 }
@@ -1033,6 +1063,16 @@
     ],
     "meta": {
       "name": "root"
+    },
+    "propConfig": {
+      "props.style.classes": {
+        "binding": {
+          "config": {
+            "expression": "\"Hmi/Page \" + if({session.custom.skin} = \"web\", \"Skin/Web\", \"Skin/Hmi\")"
+          },
+          "type": "expr"
+        }
+      }
     },
     "props": {
       "direction": "column",

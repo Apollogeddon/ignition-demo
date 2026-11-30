@@ -149,6 +149,14 @@
               "type": "property"
             }
           },
+          "props.track.color": {
+            "binding": {
+              "config": {
+                "path": "session.custom.palette.uiLine"
+              },
+              "type": "property"
+            }
+          },
           "props.value": {
             "binding": {
               "config": {

@@ -163,15 +163,19 @@
     "custom.plant": {
       "binding": {
         "config": {
-          "expression": "now(5000)"
+          "struct": {
+            "skin": "{session.custom.skin}",
+            "tick": "now(5000)"
+          },
+          "waitOnAll": true
         },
         "transforms": [
           {
-            "code": "\treturn project.plant.getPlant()",
+            "code": "\treturn project.plant.getPlant(value[\"skin\"])",
             "type": "script"
           }
         ],
-        "type": "expr"
+        "type": "expr-struct"
       }
     }
   },
@@ -274,6 +278,16 @@
                     "position": {
                       "basis": "20px",
                       "shrink": 0
+                    },
+                    "propConfig": {
+                      "props.color": {
+                        "binding": {
+                          "config": {
+                            "path": "session.custom.palette.uiIcon"
+                          },
+                          "type": "property"
+                        }
+                      }
                     },
                     "props": {
                       "color": "#8C8C8C",
@@ -390,6 +404,16 @@
                       "basis": "20px",
                       "shrink": 0
                     },
+                    "propConfig": {
+                      "props.color": {
+                        "binding": {
+                          "config": {
+                            "path": "session.custom.palette.uiIcon"
+                          },
+                          "type": "property"
+                        }
+                      }
+                    },
                     "props": {
                       "color": "#8C8C8C",
                       "path": "material/grain",
@@ -505,6 +529,16 @@
                       "basis": "20px",
                       "shrink": 0
                     },
+                    "propConfig": {
+                      "props.color": {
+                        "binding": {
+                          "config": {
+                            "path": "session.custom.palette.uiIcon"
+                          },
+                          "type": "property"
+                        }
+                      }
+                    },
                     "props": {
                       "color": "#8C8C8C",
                       "path": "material/storage",
@@ -619,6 +653,16 @@
                     "position": {
                       "basis": "20px",
                       "shrink": 0
+                    },
+                    "propConfig": {
+                      "props.color": {
+                        "binding": {
+                          "config": {
+                            "path": "session.custom.palette.uiIcon"
+                          },
+                          "type": "property"
+                        }
+                      }
                     },
                     "props": {
                       "color": "#8C8C8C",
@@ -888,7 +932,7 @@
                         },
                         "props": {
                           "style": {
-                            "backgroundColor": "#4E6E8E",
+                            "backgroundColor": "var(--ww-north)",
                             "borderRadius": "3px",
                             "height": "10px"
                           },
@@ -973,6 +1017,38 @@
                             "expression": "{view.custom.plant.slots.well.capacity}"
                           },
                           "type": "expr"
+                        }
+                      },
+                      "props.liquidColor": {
+                        "binding": {
+                          "config": {
+                            "path": "session.custom.palette.wwNorth"
+                          },
+                          "type": "property"
+                        }
+                      },
+                      "props.liquidWarningColor": {
+                        "binding": {
+                          "config": {
+                            "path": "session.custom.palette.wwWarning"
+                          },
+                          "type": "property"
+                        }
+                      },
+                      "props.tankColor": {
+                        "binding": {
+                          "config": {
+                            "path": "session.custom.palette.wwIdle"
+                          },
+                          "type": "property"
+                        }
+                      },
+                      "props.tankWarningColor": {
+                        "binding": {
+                          "config": {
+                            "path": "session.custom.palette.wwIdle"
+                          },
+                          "type": "property"
                         }
                       },
                       "props.value": {
@@ -1417,12 +1493,28 @@
                       "type": "expr"
                     }
                   },
+                  "props.pipes[0].stroke": {
+                    "binding": {
+                      "config": {
+                        "path": "session.custom.palette.uiIcon"
+                      },
+                      "type": "property"
+                    }
+                  },
                   "props.pipes[1].fill": {
                     "binding": {
                       "config": {
                         "expression": "{view.custom.plant.pipes.intake}"
                       },
                       "type": "expr"
+                    }
+                  },
+                  "props.pipes[1].stroke": {
+                    "binding": {
+                      "config": {
+                        "path": "session.custom.palette.uiIcon"
+                      },
+                      "type": "property"
                     }
                   },
                   "props.pipes[2].fill": {
@@ -1433,12 +1525,28 @@
                       "type": "expr"
                     }
                   },
+                  "props.pipes[2].stroke": {
+                    "binding": {
+                      "config": {
+                        "path": "session.custom.palette.uiIcon"
+                      },
+                      "type": "property"
+                    }
+                  },
                   "props.pipes[3].fill": {
                     "binding": {
                       "config": {
                         "expression": "{view.custom.plant.pipes.intake}"
                       },
                       "type": "expr"
+                    }
+                  },
+                  "props.pipes[3].stroke": {
+                    "binding": {
+                      "config": {
+                        "path": "session.custom.palette.uiIcon"
+                      },
+                      "type": "property"
                     }
                   }
                 },
@@ -1614,7 +1722,7 @@
                         },
                         "props": {
                           "style": {
-                            "backgroundColor": "#5F8F86",
+                            "backgroundColor": "var(--ww-south)",
                             "borderRadius": "3px",
                             "height": "10px"
                           },
@@ -1899,6 +2007,14 @@
                       "y": 90
                     },
                     "propConfig": {
+                      "props.liquidColor": {
+                        "binding": {
+                          "config": {
+                            "path": "session.custom.palette.wwSouth"
+                          },
+                          "type": "property"
+                        }
+                      },
                       "props.state": {
                         "binding": {
                           "config": {
@@ -2323,12 +2439,28 @@
                       "type": "expr"
                     }
                   },
+                  "props.pipes[0].stroke": {
+                    "binding": {
+                      "config": {
+                        "path": "session.custom.palette.uiIcon"
+                      },
+                      "type": "property"
+                    }
+                  },
                   "props.pipes[1].fill": {
                     "binding": {
                       "config": {
                         "expression": "{view.custom.plant.pipes.dosing}"
                       },
                       "type": "expr"
+                    }
+                  },
+                  "props.pipes[1].stroke": {
+                    "binding": {
+                      "config": {
+                        "path": "session.custom.palette.uiIcon"
+                      },
+                      "type": "property"
                     }
                   },
                   "props.pipes[2].fill": {
@@ -2339,6 +2471,14 @@
                       "type": "expr"
                     }
                   },
+                  "props.pipes[2].stroke": {
+                    "binding": {
+                      "config": {
+                        "path": "session.custom.palette.uiIcon"
+                      },
+                      "type": "property"
+                    }
+                  },
                   "props.pipes[3].fill": {
                     "binding": {
                       "config": {
@@ -2347,12 +2487,28 @@
                       "type": "expr"
                     }
                   },
+                  "props.pipes[3].stroke": {
+                    "binding": {
+                      "config": {
+                        "path": "session.custom.palette.uiIcon"
+                      },
+                      "type": "property"
+                    }
+                  },
                   "props.pipes[4].fill": {
                     "binding": {
                       "config": {
                         "expression": "{view.custom.plant.pipes.intake}"
                       },
                       "type": "expr"
+                    }
+                  },
+                  "props.pipes[4].stroke": {
+                    "binding": {
+                      "config": {
+                        "path": "session.custom.palette.uiIcon"
+                      },
+                      "type": "property"
                     }
                   }
                 },
@@ -2513,7 +2669,7 @@
                         },
                         "props": {
                           "style": {
-                            "backgroundColor": "#A08660",
+                            "backgroundColor": "var(--ww-east)",
                             "borderRadius": "3px",
                             "height": "10px"
                           },
@@ -2598,6 +2754,38 @@
                             "expression": "{view.custom.plant.slots.reservoir.capacity}"
                           },
                           "type": "expr"
+                        }
+                      },
+                      "props.liquidColor": {
+                        "binding": {
+                          "config": {
+                            "path": "session.custom.palette.wwWater"
+                          },
+                          "type": "property"
+                        }
+                      },
+                      "props.liquidWarningColor": {
+                        "binding": {
+                          "config": {
+                            "path": "session.custom.palette.wwWarning"
+                          },
+                          "type": "property"
+                        }
+                      },
+                      "props.tankColor": {
+                        "binding": {
+                          "config": {
+                            "path": "session.custom.palette.wwIdle"
+                          },
+                          "type": "property"
+                        }
+                      },
+                      "props.tankWarningColor": {
+                        "binding": {
+                          "config": {
+                            "path": "session.custom.palette.wwIdle"
+                          },
+                          "type": "property"
                         }
                       },
                       "props.value": {
@@ -2992,12 +3180,28 @@
                       "type": "expr"
                     }
                   },
+                  "props.pipes[0].stroke": {
+                    "binding": {
+                      "config": {
+                        "path": "session.custom.palette.uiIcon"
+                      },
+                      "type": "property"
+                    }
+                  },
                   "props.pipes[1].fill": {
                     "binding": {
                       "config": {
                         "expression": "{view.custom.plant.pipes.transfer}"
                       },
                       "type": "expr"
+                    }
+                  },
+                  "props.pipes[1].stroke": {
+                    "binding": {
+                      "config": {
+                        "path": "session.custom.palette.uiIcon"
+                      },
+                      "type": "property"
                     }
                   },
                   "props.pipes[2].fill": {
@@ -3008,12 +3212,28 @@
                       "type": "expr"
                     }
                   },
+                  "props.pipes[2].stroke": {
+                    "binding": {
+                      "config": {
+                        "path": "session.custom.palette.uiIcon"
+                      },
+                      "type": "property"
+                    }
+                  },
                   "props.pipes[3].fill": {
                     "binding": {
                       "config": {
                         "expression": "{view.custom.plant.pipes.transfer}"
                       },
                       "type": "expr"
+                    }
+                  },
+                  "props.pipes[3].stroke": {
+                    "binding": {
+                      "config": {
+                        "path": "session.custom.palette.uiIcon"
+                      },
+                      "type": "property"
                     }
                   }
                 },
@@ -3183,6 +3403,16 @@
     ],
     "meta": {
       "name": "root"
+    },
+    "propConfig": {
+      "props.style.classes": {
+        "binding": {
+          "config": {
+            "expression": "\"Hmi/Page \" + if({session.custom.skin} = \"web\", \"Skin/Web\", \"Skin/Hmi\")"
+          },
+          "type": "expr"
+        }
+      }
     },
     "props": {
       "direction": "column",

@@ -41,6 +41,16 @@
               "basis": "26px",
               "shrink": 0
             },
+            "propConfig": {
+              "props.color": {
+                "binding": {
+                  "config": {
+                    "path": "session.custom.palette.wwLogo"
+                  },
+                  "type": "property"
+                }
+              }
+            },
             "props": {
               "color": "#8FB3D9",
               "path": "material/opacity",
@@ -270,6 +280,7 @@
               "name": "Alarms"
             },
             "position": {
+              "basis": "auto",
               "shrink": 0
             },
             "propConfig": {
@@ -318,7 +329,7 @@
                 "classes": ""
               },
               "useDefaultViewHeight": true,
-              "useDefaultViewWidth": true
+              "useDefaultViewWidth": false
             },
             "type": "ia.display.view"
           },
@@ -377,6 +388,110 @@
               "text": ""
             },
             "type": "ia.display.label"
+          },
+          {
+            "children": [
+              {
+                "events": {
+                  "dom": {
+                    "onClick": {
+                      "config": {
+                        "script": "\tself.session.custom.skin = \"hmi\""
+                      },
+                      "scope": "G",
+                      "type": "script"
+                    }
+                  }
+                },
+                "meta": {
+                  "name": "Hmi",
+                  "tooltip": {
+                    "enabled": true,
+                    "text": "Show the application in its HMI look"
+                  }
+                },
+                "position": {
+                  "shrink": 0
+                },
+                "propConfig": {
+                  "props.style.classes": {
+                    "binding": {
+                      "config": {
+                        "expression": "if({session.custom.skin} = \"hmi\", \"Hmi/Nav Hmi/NavActive\", \"Hmi/Nav\")"
+                      },
+                      "type": "expr"
+                    }
+                  }
+                },
+                "props": {
+                  "style": {
+                    "classes": "Hmi/Nav",
+                    "cursor": "pointer"
+                  },
+                  "text": "HMI"
+                },
+                "type": "ia.display.label"
+              },
+              {
+                "events": {
+                  "dom": {
+                    "onClick": {
+                      "config": {
+                        "script": "\tself.session.custom.skin = \"web\""
+                      },
+                      "scope": "G",
+                      "type": "script"
+                    }
+                  }
+                },
+                "meta": {
+                  "name": "Web",
+                  "tooltip": {
+                    "enabled": true,
+                    "text": "Show the application in its Web look"
+                  }
+                },
+                "position": {
+                  "shrink": 0
+                },
+                "propConfig": {
+                  "props.style.classes": {
+                    "binding": {
+                      "config": {
+                        "expression": "if({session.custom.skin} = \"web\", \"Hmi/Nav Hmi/NavActive\", \"Hmi/Nav\")"
+                      },
+                      "type": "expr"
+                    }
+                  }
+                },
+                "props": {
+                  "style": {
+                    "classes": "Hmi/Nav",
+                    "cursor": "pointer"
+                  },
+                  "text": "Web"
+                },
+                "type": "ia.display.label"
+              }
+            ],
+            "meta": {
+              "name": "Skin",
+              "tooltip": {
+                "enabled": true,
+                "text": "The same views in two looks: ISA-101 HMI, or a web dashboard"
+              }
+            },
+            "position": {
+              "shrink": 0
+            },
+            "props": {
+              "alignItems": "center",
+              "style": {
+                "classes": "Shell/Skin",
+                "gap": "2px"
+              }
+            },
+            "type": "ia.container.flex"
           }
         ],
         "meta": {
@@ -397,6 +512,16 @@
     ],
     "meta": {
       "name": "root"
+    },
+    "propConfig": {
+      "props.style.classes": {
+        "binding": {
+          "config": {
+            "expression": "\"Hmi/Header \" + if({session.custom.skin} = \"web\", \"Skin/Web\", \"Skin/Hmi\")"
+          },
+          "type": "expr"
+        }
+      }
     },
     "props": {
       "alignItems": "center",

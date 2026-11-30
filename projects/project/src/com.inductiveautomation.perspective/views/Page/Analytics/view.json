@@ -37,15 +37,19 @@
     "custom.analytics": {
       "binding": {
         "config": {
-          "expression": "now(60000)"
+          "struct": {
+            "skin": "{session.custom.skin}",
+            "tick": "now(60000)"
+          },
+          "waitOnAll": true
         },
         "transforms": [
           {
-            "code": "\treturn project.analytics.getAnalytics()",
+            "code": "\treturn project.analytics.getAnalytics(value[\"skin\"])",
             "type": "script"
           }
         ],
-        "type": "expr"
+        "type": "expr-struct"
       }
     },
     "custom.levels": {
@@ -163,6 +167,16 @@
                       "basis": "20px",
                       "shrink": 0
                     },
+                    "propConfig": {
+                      "props.color": {
+                        "binding": {
+                          "config": {
+                            "path": "session.custom.palette.uiIcon"
+                          },
+                          "type": "property"
+                        }
+                      }
+                    },
                     "props": {
                       "color": "#8C8C8C",
                       "path": "material/check_circle",
@@ -193,6 +207,30 @@
                   "shrink": 0
                 },
                 "propConfig": {
+                  "props.arc.color": {
+                    "binding": {
+                      "config": {
+                        "path": "session.custom.palette.wwGood"
+                      },
+                      "type": "property"
+                    }
+                  },
+                  "props.arcBackground.color": {
+                    "binding": {
+                      "config": {
+                        "path": "session.custom.palette.uiLine"
+                      },
+                      "type": "property"
+                    }
+                  },
+                  "props.label.color": {
+                    "binding": {
+                      "config": {
+                        "path": "session.custom.palette.uiText"
+                      },
+                      "type": "property"
+                    }
+                  },
                   "props.value": {
                     "binding": {
                       "config": {
@@ -303,6 +341,16 @@
                       "basis": "20px",
                       "shrink": 0
                     },
+                    "propConfig": {
+                      "props.color": {
+                        "binding": {
+                          "config": {
+                            "path": "session.custom.palette.uiIcon"
+                          },
+                          "type": "property"
+                        }
+                      }
+                    },
                     "props": {
                       "color": "#8C8C8C",
                       "path": "material/waves",
@@ -333,6 +381,30 @@
                   "shrink": 0
                 },
                 "propConfig": {
+                  "props.arc.color": {
+                    "binding": {
+                      "config": {
+                        "path": "session.custom.palette.wwNorth"
+                      },
+                      "type": "property"
+                    }
+                  },
+                  "props.arcBackground.color": {
+                    "binding": {
+                      "config": {
+                        "path": "session.custom.palette.uiLine"
+                      },
+                      "type": "property"
+                    }
+                  },
+                  "props.label.color": {
+                    "binding": {
+                      "config": {
+                        "path": "session.custom.palette.uiText"
+                      },
+                      "type": "property"
+                    }
+                  },
                   "props.maxValue": {
                     "binding": {
                       "config": {
@@ -451,6 +523,16 @@
                       "basis": "20px",
                       "shrink": 0
                     },
+                    "propConfig": {
+                      "props.color": {
+                        "binding": {
+                          "config": {
+                            "path": "session.custom.palette.uiIcon"
+                          },
+                          "type": "property"
+                        }
+                      }
+                    },
                     "props": {
                       "color": "#8C8C8C",
                       "path": "material/storage",
@@ -481,6 +563,30 @@
                   "shrink": 0
                 },
                 "propConfig": {
+                  "props.arc.color": {
+                    "binding": {
+                      "config": {
+                        "path": "session.custom.palette.wwEast"
+                      },
+                      "type": "property"
+                    }
+                  },
+                  "props.arcBackground.color": {
+                    "binding": {
+                      "config": {
+                        "path": "session.custom.palette.uiLine"
+                      },
+                      "type": "property"
+                    }
+                  },
+                  "props.label.color": {
+                    "binding": {
+                      "config": {
+                        "path": "session.custom.palette.uiText"
+                      },
+                      "type": "property"
+                    }
+                  },
                   "props.value": {
                     "binding": {
                       "config": {
@@ -591,6 +697,16 @@
                       "basis": "20px",
                       "shrink": 0
                     },
+                    "propConfig": {
+                      "props.color": {
+                        "binding": {
+                          "config": {
+                            "path": "session.custom.palette.uiIcon"
+                          },
+                          "type": "property"
+                        }
+                      }
+                    },
                     "props": {
                       "color": "#8C8C8C",
                       "path": "material/local_drink",
@@ -623,6 +739,30 @@
                       "shrink": 0
                     },
                     "propConfig": {
+                      "props.backgroundColor": {
+                        "binding": {
+                          "config": {
+                            "path": "session.custom.palette.wwLedBack"
+                          },
+                          "type": "property"
+                        }
+                      },
+                      "props.diodeOffColor": {
+                        "binding": {
+                          "config": {
+                            "path": "session.custom.palette.wwLedOff"
+                          },
+                          "type": "property"
+                        }
+                      },
+                      "props.diodeOnColor": {
+                        "binding": {
+                          "config": {
+                            "path": "session.custom.palette.wwLedOn"
+                          },
+                          "type": "property"
+                        }
+                      },
                       "props.value": {
                         "binding": {
                           "config": {
@@ -794,10 +934,106 @@
               "grow": 1
             },
             "propConfig": {
+              "props.cursor.lineX.stroke.color": {
+                "binding": {
+                  "config": {
+                    "path": "session.custom.palette.uiIcon"
+                  },
+                  "type": "property"
+                }
+              },
               "props.dataSources.hourly": {
                 "binding": {
                   "config": {
                     "path": "view.custom.analytics.chart"
+                  },
+                  "type": "property"
+                }
+              },
+              "props.legend.labels.font.color": {
+                "binding": {
+                  "config": {
+                    "path": "session.custom.palette.uiMuted"
+                  },
+                  "type": "property"
+                }
+              },
+              "props.series[0].column.appearance.fill.color": {
+                "binding": {
+                  "config": {
+                    "path": "session.custom.palette.wwDelivered"
+                  },
+                  "type": "property"
+                }
+              },
+              "props.series[0].column.appearance.stroke.color": {
+                "binding": {
+                  "config": {
+                    "path": "session.custom.palette.wwWater"
+                  },
+                  "type": "property"
+                }
+              },
+              "props.series[1].line.appearance.stroke.color": {
+                "binding": {
+                  "config": {
+                    "path": "session.custom.palette.wwEast"
+                  },
+                  "type": "property"
+                }
+              },
+              "props.xAxes[0].appearance.grid.color": {
+                "binding": {
+                  "config": {
+                    "path": "session.custom.palette.uiLine"
+                  },
+                  "type": "property"
+                }
+              },
+              "props.xAxes[0].appearance.labels.color": {
+                "binding": {
+                  "config": {
+                    "path": "session.custom.palette.uiSubtle"
+                  },
+                  "type": "property"
+                }
+              },
+              "props.yAxes[0].appearance.grid.color": {
+                "binding": {
+                  "config": {
+                    "path": "session.custom.palette.uiLine"
+                  },
+                  "type": "property"
+                }
+              },
+              "props.yAxes[0].appearance.labels.color": {
+                "binding": {
+                  "config": {
+                    "path": "session.custom.palette.uiSubtle"
+                  },
+                  "type": "property"
+                }
+              },
+              "props.yAxes[0].label.color": {
+                "binding": {
+                  "config": {
+                    "path": "session.custom.palette.uiSubtle"
+                  },
+                  "type": "property"
+                }
+              },
+              "props.yAxes[1].appearance.labels.color": {
+                "binding": {
+                  "config": {
+                    "path": "session.custom.palette.wwEast"
+                  },
+                  "type": "property"
+                }
+              },
+              "props.yAxes[1].label.color": {
+                "binding": {
+                  "config": {
+                    "path": "session.custom.palette.wwEast"
                   },
                   "type": "property"
                 }
@@ -1614,10 +1850,162 @@
               "grow": 1
             },
             "propConfig": {
+              "props.plots[0].axes[0].grid.color": {
+                "binding": {
+                  "config": {
+                    "path": "session.custom.palette.uiLine"
+                  },
+                  "type": "property"
+                }
+              },
+              "props.plots[0].axes[0].label.font.color": {
+                "binding": {
+                  "config": {
+                    "path": "session.custom.palette.uiSubtle"
+                  },
+                  "type": "property"
+                }
+              },
+              "props.plots[0].axes[0].tick.color": {
+                "binding": {
+                  "config": {
+                    "path": "session.custom.palette.uiLine"
+                  },
+                  "type": "property"
+                }
+              },
+              "props.plots[0].axes[0].tick.label.font.color": {
+                "binding": {
+                  "config": {
+                    "path": "session.custom.palette.uiSubtle"
+                  },
+                  "type": "property"
+                }
+              },
+              "props.plots[0].trends[0].columns[0].color": {
+                "binding": {
+                  "config": {
+                    "path": "session.custom.palette.wwNorth"
+                  },
+                  "type": "property"
+                }
+              },
+              "props.plots[0].trends[0].columns[0].styles.highlighted.fill.color": {
+                "binding": {
+                  "config": {
+                    "path": "session.custom.palette.wwNorth"
+                  },
+                  "type": "property"
+                }
+              },
+              "props.plots[0].trends[0].columns[0].styles.highlighted.stroke.color": {
+                "binding": {
+                  "config": {
+                    "path": "session.custom.palette.wwNorth"
+                  },
+                  "type": "property"
+                }
+              },
+              "props.plots[0].trends[0].columns[0].styles.normal.fill.color": {
+                "binding": {
+                  "config": {
+                    "path": "session.custom.palette.wwNorth"
+                  },
+                  "type": "property"
+                }
+              },
+              "props.plots[0].trends[0].columns[0].styles.normal.stroke.color": {
+                "binding": {
+                  "config": {
+                    "path": "session.custom.palette.wwNorth"
+                  },
+                  "type": "property"
+                }
+              },
+              "props.plots[0].trends[0].columns[1].color": {
+                "binding": {
+                  "config": {
+                    "path": "session.custom.palette.wwAccent"
+                  },
+                  "type": "property"
+                }
+              },
+              "props.plots[0].trends[0].columns[1].styles.highlighted.fill.color": {
+                "binding": {
+                  "config": {
+                    "path": "session.custom.palette.wwAccent"
+                  },
+                  "type": "property"
+                }
+              },
+              "props.plots[0].trends[0].columns[1].styles.highlighted.stroke.color": {
+                "binding": {
+                  "config": {
+                    "path": "session.custom.palette.wwAccent"
+                  },
+                  "type": "property"
+                }
+              },
+              "props.plots[0].trends[0].columns[1].styles.normal.fill.color": {
+                "binding": {
+                  "config": {
+                    "path": "session.custom.palette.wwAccent"
+                  },
+                  "type": "property"
+                }
+              },
+              "props.plots[0].trends[0].columns[1].styles.normal.stroke.color": {
+                "binding": {
+                  "config": {
+                    "path": "session.custom.palette.wwAccent"
+                  },
+                  "type": "property"
+                }
+              },
               "props.series[0].data": {
                 "binding": {
                   "config": {
                     "path": "view.custom.levels"
+                  },
+                  "type": "property"
+                }
+              },
+              "props.timeAxis.color": {
+                "binding": {
+                  "config": {
+                    "path": "session.custom.palette.uiLine"
+                  },
+                  "type": "property"
+                }
+              },
+              "props.timeAxis.grid.color": {
+                "binding": {
+                  "config": {
+                    "path": "session.custom.palette.uiLine"
+                  },
+                  "type": "property"
+                }
+              },
+              "props.timeAxis.tick.color": {
+                "binding": {
+                  "config": {
+                    "path": "session.custom.palette.uiLine"
+                  },
+                  "type": "property"
+                }
+              },
+              "props.timeAxis.tick.label.font.color": {
+                "binding": {
+                  "config": {
+                    "path": "session.custom.palette.uiSubtle"
+                  },
+                  "type": "property"
+                }
+              },
+              "props.xTrace.line.color": {
+                "binding": {
+                  "config": {
+                    "path": "session.custom.palette.uiIcon"
                   },
                   "type": "property"
                 }
@@ -2345,6 +2733,16 @@
     ],
     "meta": {
       "name": "root"
+    },
+    "propConfig": {
+      "props.style.classes": {
+        "binding": {
+          "config": {
+            "expression": "\"Hmi/Page \" + if({session.custom.skin} = \"web\", \"Skin/Web\", \"Skin/Hmi\")"
+          },
+          "type": "expr"
+        }
+      }
     },
     "props": {
       "direction": "column",

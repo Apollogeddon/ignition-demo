@@ -16,6 +16,7 @@ from project.analytics.code import (
 	utilisation,
 )
 from project.overview.code import AREA_COLORS
+from project.skin.code import colour
 
 HOUR = 3_600_000
 
@@ -101,16 +102,16 @@ def test_heatmap_grid() -> None:
 	monday = grid["rows"][0]["cells"]
 	assert len(monday) == 24
 	assert monday[0] == {
-		"color": HEAT_EMPTY,
+		"color": colour(HEAT_EMPTY),
 		"dark": False,
 		"text": "",
 		"tooltip": "Mon 23 Nov 00:00, no data",
 	}
 	assert monday[22]["text"] == "100"
 	assert monday[22]["tooltip"] == "Mon 23 Nov 22:00, 100.0 L/s"
-	assert monday[23]["color"] == HEAT[-1]
+	assert monday[23]["color"] == colour(HEAT[-1])
 	assert monday[23]["dark"]
-	assert grid["rows"][1]["cells"][0]["color"] == HEAT[0]
+	assert grid["rows"][1]["cells"][0]["color"] == colour(HEAT[0])
 	assert grid["low"] == "80 L/s"
 	assert grid["high"] == "120 L/s"
 	assert [cell["text"] for cell in grid["hours"]][:4] == ["00", "", "", "03"]
@@ -150,7 +151,7 @@ def test_utilisation_per_area_in_order() -> None:
 	assert north["value"] == 52.5
 	assert north["text"] == "52%"
 	assert north["caption"] == "3 of 4 online"
-	assert north["color"] == AREA_COLORS["North"]
+	assert north["color"] == colour(AREA_COLORS["North"])
 	assert areas[2]["value"] == 85.0
 	assert areas[3]["value"] == 0.0
 

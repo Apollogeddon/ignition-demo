@@ -337,6 +337,16 @@
     "position": {
       "shrink": 0
     },
+    "propConfig": {
+      "props.style.classes": {
+        "binding": {
+          "config": {
+            "expression": "\"Hmi/Page \" + if({session.custom.skin} = \"web\", \"Skin/Web\", \"Skin/Hmi\")"
+          },
+          "type": "expr"
+        }
+      }
+    },
     "props": {
       "direction": "column",
       "style": {

@@ -34,6 +34,100 @@
   color: #4D4D4D !important;
 }
 
+/* The two looks. A view root carries Skin/Hmi or Skin/Web, from session.custom.skin
+   (session-props): the HMI look is the default, and the web look restyles the same
+   Hmi classes as a web dashboard, white cards on slate under a navy header. A colour
+   that follows the look is a variable: a style uses var(--ui-line), and a
+   component's own colour property binds to session.custom.palette.uiLine, from
+   library.skin, which holds the same values (its test compares them) */
+:root,
+.psc-Skin\/Hmi {
+  --ui-text: #1F1F1F;
+  --ui-strong: #262626;
+  --ui-muted: #4D4D4D;
+  --ui-subtle: #5E5E5E;
+  --ui-icon: #8C8C8C;
+  --ui-line: #D0D0D0;
+  --ui-line-faint: #D9D9D9;
+  --ui-surface: #F2F2F2;
+  --ui-surface-alt: #F2F2F2;
+  --ui-highlight: #E6E6E6;
+}
+.psc-Skin\/Web {
+  --ui-text: #0F172A;
+  --ui-strong: #1E293B;
+  --ui-muted: #475569;
+  --ui-subtle: #64748B;
+  --ui-icon: #94A3B8;
+  --ui-line: #E2E8F0;
+  --ui-line-faint: #F1F5F9;
+  --ui-surface: #FFFFFF;
+  --ui-surface-alt: #F8FAFC;
+  --ui-highlight: #E0F2FE;
+}
+.psc-Skin\/Web.psc-Hmi\/Page,
+.psc-Skin\/Web .psc-Hmi\/Page {
+  background-color: #F1F5F9;
+  color: #0F172A;
+  padding: 24px;
+  gap: 20px;
+}
+.psc-Skin\/Web .psc-Hmi\/Panel {
+  background-color: #FFFFFF;
+  border: 1px solid #E2E8F0;
+  border-radius: 12px;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06), 0 1px 3px rgba(15, 23, 42, 0.04);
+  padding: 18px 20px;
+}
+.psc-Skin\/Web .psc-Hmi\/PageTitle {
+  color: #0F172A;
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.psc-Skin\/Web .psc-Hmi\/PanelTitle {
+  color: #0F172A;
+  font-size: 16px;
+}
+.psc-Skin\/Web .psc-Hmi\/Muted { color: #475569; }
+.psc-Skin\/Web .psc-Hmi\/Label { color: #1E293B; font-size: 14px; }
+.psc-Skin\/Web.psc-Hmi\/Header,
+.psc-Skin\/Web .psc-Hmi\/Header {
+  background-color: #0F172A;
+  border-bottom: 1px solid #1E293B;
+  padding: 0 24px;
+}
+.psc-Skin\/Web .psc-Hmi\/HeaderTitle {
+  color: #F8FAFC;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.psc-Skin\/Web .psc-Hmi\/HeaderMeta { color: #94A3B8; }
+.psc-Skin\/Web .psc-Hmi\/Nav {
+  border-radius: 8px;
+  color: #CBD5E1;
+  font-weight: 500;
+  padding: 8px 10px;
+}
+.psc-Skin\/Web .psc-Hmi\/Nav:hover {
+  background-color: rgba(255, 255, 255, 0.08);
+  color: #FFFFFF;
+}
+.psc-Skin\/Web .psc-Hmi\/NavActive {
+  background-color: rgba(255, 255, 255, 0.12);
+  color: #FFFFFF;
+}
+/* in the web look an abnormal value is red text, without the HMI's indicator bar */
+.psc-Skin\/Web .psc-Hmi\/Abnormal {
+  box-shadow: none;
+  color: #DC2626;
+  padding-left: 0;
+}
+.psc-Skin\/Web .ia_legend [class*="legendItemContainer"] > div {
+  color: #475569 !important;
+}
+
 /* on a phone the header keeps its links and the priorities that have active
    alarms: the clock, the system name and the zero counts give way */
 @media (max-width: 640px) {
@@ -100,37 +194,37 @@
 /* the alarm tables in the app's palette: light bars instead of grey, white
    cells and hairline rows; a style class can't reach their inner elements */
 .psc-Alarm\/Table {
-  border: 1px solid #D0D0D0 !important;
+  border: 1px solid var(--ui-line) !important;
   border-radius: 10px;
   overflow: hidden;
 }
 .psc-Alarm\/Table .alarmTableToolbar,
 .psc-Alarm\/Table .alarmTableFoot,
 .psc-Alarm\/Table .pager-container {
-  background-color: #F2F2F2 !important;
+  background-color: var(--ui-surface-alt) !important;
 }
 .psc-Alarm\/Table .alarmTableToolbar {
-  border-bottom: 1px solid #D0D0D0;
+  border-bottom: 1px solid var(--ui-line);
 }
 .psc-Alarm\/Table .alarmTableFoot {
-  border-top: 1px solid #D0D0D0;
+  border-top: 1px solid var(--ui-line);
 }
 .psc-Alarm\/Table .t,
 .psc-Alarm\/Table .tb,
 .psc-Alarm\/Table .tf-container {
-  background-color: #F2F2F2 !important;
+  background-color: var(--ui-surface) !important;
 }
 .psc-Alarm\/Table .th-container {
-  background-color: #F2F2F2 !important;
-  border-bottom: 1px solid #D0D0D0;
-  color: #5E5E5E;
+  background-color: var(--ui-surface) !important;
+  border-bottom: 1px solid var(--ui-line);
+  color: var(--ui-subtle);
   font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }
 .psc-Alarm\/Table .tr {
-  border-bottom: 1px solid #D9D9D9;
+  border-bottom: 1px solid var(--ui-line-faint);
 }
 
 /* the page links scroll sideways rather than push the header off the screen */
@@ -255,5 +349,215 @@
 .psc-Kpi\/Bad {
   align-self: flex-start !important;
   box-shadow: inset 4px 0 0 #EF6C00;
+}
+/* Waterworks in each look: its colours (project.skin, which its test compares),
+   and its own classes in the web look, as they were before the HMI restyle */
+:root,
+.psc-Skin\/Hmi {
+  --ww-north: #4E6E8E;
+  --ww-south: #5F8F86;
+  --ww-east: #A08660;
+  --ww-accent: #4D4D4D;
+  --ww-note: #333333;
+  --ww-good: #1F1F1F;
+  --ww-bad: #EF6C00;
+  --ww-warning: #FDD835;
+  --ww-logo: #8FB3D9;
+  --ww-water: #5B7FA3;
+  --ww-air: #8A82B0;
+  --ww-dosing: #7C9A84;
+  --ww-idle: #BFBFBF;
+  --ww-delivered: #4D4D4D;
+  --ww-led-back: #262626;
+  --ww-led-on: #F2F2F2;
+  --ww-led-off: #333333;
+  --ww-heat0: #E4EAF0;
+  --ww-heat1: #CFDAE4;
+  --ww-heat2: #B5C5D5;
+  --ww-heat3: #9AB0C6;
+  --ww-heat4: #7F9BB7;
+  --ww-heat5: #7590B0;
+  --ww-heat6: #4E6E8E;
+  --ww-heat7: #3E5C7A;
+  --ww-alarm-active-back: #E6E6E6;
+  --ww-alarm-active-text: #1F1F1F;
+  --ww-alarm-critical: #C62828;
+  --ww-alarm-critical-text: #FFFFFF;
+  --ww-alarm-high: #EF6C00;
+  --ww-alarm-medium: #FDD835;
+  --ww-alarm-low: #4FC3F7;
+  --ww-alarm-diagnostic: #BDBDBD;
+  --ww-alarm-priority-text: #000000;
+  --ww-alarm-acked-back: #E6E6E6;
+  --ww-alarm-acked-text: #1F1F1F;
+  --ww-alarm-clear-back: #F2F2F2;
+  --ww-alarm-clear-text: #4D4D4D;
+  --ww-journal-acked-text: #1F1F1F;
+  --ww-journal-clear-back: #F2F2F2;
+  --ww-journal-clear-text: #4D4D4D;
+}
+.psc-Skin\/Web {
+  --ww-north: #2563EB;
+  --ww-south: #0D9488;
+  --ww-east: #D97706;
+  --ww-accent: #0EA5E9;
+  --ww-note: #4F46E5;
+  --ww-good: #16A34A;
+  --ww-bad: #DC2626;
+  --ww-warning: #F59E0B;
+  --ww-logo: #38BDF8;
+  --ww-water: #38BDF8;
+  --ww-air: #A5B4FC;
+  --ww-dosing: #34D399;
+  --ww-idle: #CBD5E1;
+  --ww-delivered: #7DD3FC;
+  --ww-led-back: #0F172A;
+  --ww-led-on: #38BDF8;
+  --ww-led-off: #1E293B;
+  --ww-heat0: #EFF6FF;
+  --ww-heat1: #DBEAFE;
+  --ww-heat2: #BFDBFE;
+  --ww-heat3: #93C5FD;
+  --ww-heat4: #60A5FA;
+  --ww-heat5: #3B82F6;
+  --ww-heat6: #2563EB;
+  --ww-heat7: #1D4ED8;
+  --ww-alarm-active-back: #FEF2F2;
+  --ww-alarm-active-text: #991B1B;
+  --ww-alarm-critical: #FEF2F2;
+  --ww-alarm-critical-text: #991B1B;
+  --ww-alarm-high: #FEF2F2;
+  --ww-alarm-medium: #FEF2F2;
+  --ww-alarm-low: #FEF2F2;
+  --ww-alarm-diagnostic: #FEF2F2;
+  --ww-alarm-priority-text: #991B1B;
+  --ww-alarm-acked-back: #FFFFFF;
+  --ww-alarm-acked-text: #B91C1C;
+  --ww-alarm-clear-back: #EFF6FF;
+  --ww-alarm-clear-text: #1E40AF;
+  --ww-journal-acked-text: #334155;
+  --ww-journal-clear-back: #F0FDF4;
+  --ww-journal-clear-text: #166534;
+}
+.psc-Skin\/Web .psc-Banner\/Bad {
+  background-color: #FEF2F2;
+  border: 1px solid #FECACA;
+  border-radius: 8px;
+  color: #991B1B;
+}
+.psc-Skin\/Web .psc-Banner\/Ok {
+  background-color: #F0FDF4;
+  border: 1px solid #BBF7D0;
+  border-radius: 8px;
+  color: #166534;
+}
+.psc-Skin\/Web .psc-Heat\/Cell {
+  border-radius: 4px;
+}
+.psc-Skin\/Web .psc-Heat\/Day {
+  color: #475569;
+}
+.psc-Skin\/Web .psc-Heat\/Text {
+  color: #0F172A;
+}
+.psc-Skin\/Web .psc-Heat\/TextDark {
+  color: #FFFFFF;
+}
+.psc-Skin\/Web .psc-Kpi\/Bad {
+  color: #DC2626;
+  padding-left: unset;
+}
+.psc-Skin\/Web .psc-Kpi\/Caption {
+  color: #64748B;
+}
+.psc-Skin\/Web .psc-Kpi\/Good {
+  color: #16A34A;
+}
+.psc-Skin\/Web .psc-Kpi\/Label {
+  color: #64748B;
+}
+.psc-Skin\/Web .psc-Kpi\/Led {
+  border-radius: 10px;
+}
+.psc-Skin\/Web .psc-Kpi\/Value {
+  color: #0F172A;
+}
+.psc-Skin\/Web .psc-Layout\/CardClickable:hover {
+  border-color: #7DD3FC;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+}
+.psc-Skin\/Web .psc-Layout\/CardSelected {
+  background-color: #F0F9FF;
+  border: 1px solid #0EA5E9;
+}
+.psc-Skin\/Web .psc-Layout\/Table {
+  color: #1E293B;
+}
+.psc-Skin\/Web .psc-Pill\/Ack {
+  background-color: #E0E7FF;
+  color: #3730A3;
+}
+.psc-Skin\/Web .psc-Pill\/Bad {
+  background-color: #FEE2E2;
+  color: #991B1B;
+}
+.psc-Skin\/Web .psc-Pill\/Info {
+  background-color: #E2E8F0;
+  color: #334155;
+}
+.psc-Skin\/Web .psc-Pill\/Note {
+  background-color: #FEF3C7;
+  color: #92400E;
+}
+.psc-Skin\/Web .psc-Pill\/Ok {
+  background-color: #DCFCE7;
+  color: #166534;
+}
+.psc-Skin\/Web .psc-Plant\/Band {
+  border-radius: 12px;
+}
+.psc-Skin\/Web .psc-Plant\/Button {
+  border-radius: 8px;
+}
+.psc-Skin\/Web .psc-Plant\/Panel {
+  background-color: #F8FAFC;
+  border-color: #E2E8F0;
+  border-radius: 10px;
+}
+.psc-Skin\/Web .psc-Plant\/Popup {
+  background-color: #FFFFFF;
+}
+.psc-Skin\/Web .psc-Plant\/Tag {
+  color: #0F172A;
+}
+.psc-Skin\/Web .psc-Plant\/Value {
+  color: #475569;
+}
+.psc-Skin\/Web .psc-Text\/Strong {
+  color: #0F172A;
+}
+.psc-Skin\/Web .psc-Kpi\/Bad { box-shadow: none; }
+.psc-Skin\/Web .psc-Alarm\/Table { border-radius: 10px; }
+/* the symbols run green and pulse in the web look, and glow blue on hover */
+.psc-Skin\/Web .psc-Plant\/Equipment {
+  --symbolFill--running: #F0FDF4;
+  --symbolFillAnimation--running: #86EFAC;
+  --symbolStroke--running: #15803D;
+}
+.psc-Skin\/Web .psc-Plant\/Equipment:hover {
+  filter: drop-shadow(0 0 6px rgba(56, 189, 248, 0.75));
+}
+
+/* the header's look switch: a small segmented control at the far right */
+.psc-Shell\/Skin {
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 4px;
+  padding: 2px;
+}
+.psc-Shell\/Skin .psc-Hmi\/Nav,
+.psc-Skin\/Web .psc-Shell\/Skin .psc-Hmi\/Nav {
+  border-radius: 2px;
+  font-size: 12px;
+  padding: 2px 8px;
 }
 /* ignite: end */
