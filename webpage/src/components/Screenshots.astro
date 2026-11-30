@@ -1,21 +1,32 @@
 ---
 import { Image } from "astro:assets";
-import alarms from "../assets/screens/desktop-alarms.webp";
-import analytics from "../assets/screens/desktop-analytics.webp";
-import assets from "../assets/screens/desktop-assets.webp";
-import events from "../assets/screens/desktop-events.webp";
-import overview from "../assets/screens/desktop-overview.webp";
-import plant from "../assets/screens/desktop-plant.webp";
-import plantPopup from "../assets/screens/desktop-plant-popup.webp";
-import phoneAnalytics from "../assets/screens/phone-analytics.webp";
-import phoneOverview from "../assets/screens/phone-overview.webp";
-import phonePlant from "../assets/screens/phone-plant.webp";
+import alarms from "../assets/screens/hmi/desktop-alarms.webp";
+import analytics from "../assets/screens/hmi/desktop-analytics.webp";
+import assets from "../assets/screens/hmi/desktop-assets.webp";
+import events from "../assets/screens/hmi/desktop-events.webp";
+import overview from "../assets/screens/hmi/desktop-overview.webp";
+import plant from "../assets/screens/hmi/desktop-plant.webp";
+import plantPopup from "../assets/screens/hmi/desktop-plant-popup.webp";
+import phoneAnalytics from "../assets/screens/hmi/phone-analytics.webp";
+import phoneOverview from "../assets/screens/hmi/phone-overview.webp";
+import phonePlant from "../assets/screens/hmi/phone-plant.webp";
+import alarmsWeb from "../assets/screens/web/desktop-alarms.webp";
+import analyticsWeb from "../assets/screens/web/desktop-analytics.webp";
+import assetsWeb from "../assets/screens/web/desktop-assets.webp";
+import eventsWeb from "../assets/screens/web/desktop-events.webp";
+import overviewWeb from "../assets/screens/web/desktop-overview.webp";
+import plantWeb from "../assets/screens/web/desktop-plant.webp";
+import plantPopupWeb from "../assets/screens/web/desktop-plant-popup.webp";
+import phoneAnalyticsWeb from "../assets/screens/web/phone-analytics.webp";
+import phoneOverviewWeb from "../assets/screens/web/phone-overview.webp";
+import phonePlantWeb from "../assets/screens/web/phone-plant.webp";
 
 const pages = [
   {
     id: "overview",
     label: "Overview",
     image: overview,
+    web: overviewWeb,
     alt: "Overview page: KPI cards, a 72-hour time-series chart of pumped flow with a series per area, a donut chart of assets by area, area cards and the selected area's asset table",
     caption:
       "KPI cards, a time-series chart of pumped flow with a series per area, and a donut chart. Clicking an area card sends the areaSelected page message to the table below.",
@@ -25,6 +36,7 @@ const pages = [
     id: "plant",
     label: "Plant",
     image: plant,
+    web: plantWeb,
     alt: "Plant page: a process schematic with tanks, pumps, blowers, a mixer and a valve joined by pipes that are coloured while their stage flows",
     caption:
       "A schematic in coordinate containers, one per stage. Its symbols bind straight to the asset tags a gateway timer drives, and a pipe is coloured while its stage flows.",
@@ -34,6 +46,7 @@ const pages = [
     id: "popup",
     label: "Equipment popup",
     image: plantPopup,
+    web: plantPopupWeb,
     alt: "Equipment popup over the plant schematic: a gauge, the latest reading against the rated value, a 24-hour sparkline and an Acknowledge button",
     caption:
       "Clicking any equipment opens a popup bound indirectly to its UDT instance: a live gauge, a 24-hour sparkline, Start or Stop, and Acknowledge.",
@@ -43,6 +56,7 @@ const pages = [
     id: "analytics",
     label: "Analytics",
     image: analytics,
+    web: analyticsWeb,
     alt: "Analytics page: three simple gauges, an LED display, an XY chart of hourly delivered water against reservoir level, and the top of the tank level history chart",
     caption:
       "Simple gauges, an LED display, an XY chart with two axes and, below them, the tanks' level history from the SQL historian.",
@@ -52,6 +66,7 @@ const pages = [
     id: "assets",
     label: "Assets",
     image: assets,
+    web: assetsWeb,
     alt: "Assets page: a table of every asset with its status, and a detail panel for the selected asset with a trend, its events and note and acknowledge actions",
     caption:
       "Selecting a row sends assetSelected to the detail panel. Log note and Acknowledge write to the event log through system.util.sendRequest.",
@@ -61,6 +76,7 @@ const pages = [
     id: "events",
     label: "Events",
     image: events,
+    web: eventsWeb,
     alt: "Events page: counts of events, notes and acknowledgements, and the event log table",
     caption:
       "The event log. It refreshes whenever any page in the session records an event, through the eventRecorded session message.",
@@ -70,6 +86,7 @@ const pages = [
     id: "alarms",
     label: "Alarms",
     image: alarms,
+    web: alarmsWeb,
     alt: "Alarms page: counts of active, unacknowledged and high-priority alarms, the alarm status table with two motor faults, and the alarm journal",
     caption:
       "The UDTs' motor-fault and tank-level alarms in a Tab Container: acknowledge them in Active, and the Journal keeps every event. The header shows the active count.",
@@ -78,13 +95,25 @@ const pages = [
 ];
 
 const phones = [
-  { image: phoneOverview, alt: "Overview page on a phone: KPI cards two to a row above the pumped flow chart" },
-  { image: phonePlant, alt: "Plant page on a phone: KPI cards and the start of the schematic, which scrolls sideways" },
-  { image: phoneAnalytics, alt: "Analytics page on a phone: full-width gauges stacked down the page" },
+  {
+    image: phoneOverview,
+    web: phoneOverviewWeb,
+    alt: "Overview page on a phone: KPI cards two to a row above the pumped flow chart",
+  },
+  {
+    image: phonePlant,
+    web: phonePlantWeb,
+    alt: "Plant page on a phone: KPI cards and the start of the schematic, which scrolls sideways",
+  },
+  {
+    image: phoneAnalytics,
+    web: phoneAnalyticsWeb,
+    alt: "Analytics page on a phone: full-width gauges stacked down the page",
+  },
 ];
 ---
 
-<section class="screens-section" aria-labelledby="screens-title">
+<section class="screens-section" aria-labelledby="screens-title" data-look="hmi">
   <div class="header">
     <p class="section-eyebrow">Sample project</p>
     <h2 id="screens-title">See it running</h2>
@@ -93,6 +122,15 @@ const phones = [
       model on UDT tags, with alarms and tag history. It uses built-in components only, and the same files run on
       Ignition 8.1 and 8.3.
     </p>
+    <p class="lede">
+      Every page has two looks from the same views: an ISA-101 high-performance HMI for operators, grey until
+      something needs attention, and a web dashboard for everyone else. A switch in the app's header changes it.
+    </p>
+  </div>
+
+  <div class="looks" role="group" aria-label="Look">
+    <button type="button" data-look-button="hmi" aria-pressed="true">HMI look</button>
+    <button type="button" data-look-button="web" aria-pressed="false">Web look</button>
   </div>
 
   <div class="tabs" role="tablist" aria-label="Sample project pages">
@@ -117,11 +155,20 @@ const phones = [
       <figure class="panel" role="tabpanel" id={`panel-${page.id}`} aria-labelledby={`tab-${page.id}`} hidden={i !== 0}>
         <div class="browser glass">
           <Image
+            data-look-image="hmi"
             src={page.image}
-            alt={page.alt}
+            alt={`${page.alt}, in the HMI look`}
             widths={[720, 1440, 2160, 2880]}
             sizes="(max-width: 1200px) 100vw, 1200px"
             loading={i === 0 ? "eager" : "lazy"}
+          />
+          <Image
+            data-look-image="web"
+            src={page.web}
+            alt={`${page.alt}, in the web look`}
+            widths={[720, 1440, 2160, 2880]}
+            sizes="(max-width: 1200px) 100vw, 1200px"
+            loading="lazy"
           />
         </div>
         <figcaption>
@@ -150,7 +197,22 @@ const phones = [
       {
         phones.map((phone) => (
           <div class="phone">
-            <Image src={phone.image} alt={phone.alt} widths={[240, 480]} sizes="(max-width: 640px) 60vw, 240px" loading="lazy" />
+            <Image
+              data-look-image="hmi"
+              src={phone.image}
+              alt={`${phone.alt}, in the HMI look`}
+              widths={[240, 480]}
+              sizes="(max-width: 640px) 60vw, 240px"
+              loading="lazy"
+            />
+            <Image
+              data-look-image="web"
+              src={phone.web}
+              alt={`${phone.alt}, in the web look`}
+              widths={[240, 480]}
+              sizes="(max-width: 640px) 60vw, 240px"
+              loading="lazy"
+            />
           </div>
         ))
       }
@@ -159,6 +221,15 @@ const phones = [
 </section>
 
 <script>
+  for (const section of document.querySelectorAll<HTMLElement>(".screens-section")) {
+    const buttons = [...section.querySelectorAll<HTMLButtonElement>("[data-look-button]")];
+    for (const button of buttons) {
+      button.addEventListener("click", () => {
+        section.dataset.look = button.dataset.lookButton;
+        for (const b of buttons) b.setAttribute("aria-pressed", String(b === button));
+      });
+    }
+  }
   for (const list of document.querySelectorAll<HTMLElement>(".screens-section [role=tablist]")) {
     const tabs = [...list.querySelectorAll<HTMLButtonElement>("[role=tab]")];
     const select = (tab: HTMLButtonElement) => {
@@ -253,6 +324,49 @@ const phones = [
 
   .panel {
     margin: 0;
+  }
+
+  /* the look switch, and only the chosen look's screenshots */
+  .looks {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 1rem;
+  }
+
+  .looks button {
+    font: inherit;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    padding: 0.375rem 0.875rem;
+    border: 1px solid var(--sl-color-hairline);
+    background: transparent;
+    color: var(--sl-color-text-muted);
+    cursor: pointer;
+  }
+
+  .looks button:first-child {
+    border-radius: 8px 0 0 8px;
+  }
+
+  .looks button:last-child {
+    border-radius: 0 8px 8px 0;
+    border-left: 0;
+  }
+
+  .looks button[aria-pressed="true"] {
+    color: var(--sl-color-bg);
+    background: var(--sl-color-text);
+    border-color: var(--sl-color-text);
+  }
+
+  .looks button:focus-visible {
+    outline: 2px solid var(--sl-color-accent);
+    outline-offset: 2px;
+  }
+
+  .screens-section[data-look="hmi"] [data-look-image="web"],
+  .screens-section[data-look="web"] [data-look-image="hmi"] {
+    display: none;
   }
 
   .browser {
