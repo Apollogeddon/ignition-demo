@@ -52,6 +52,9 @@ Ignition 8.1 or 8.3 as code: one repository builds the gateway image, its config
 <!-- ignite: kubernetes only -->
 - **`cluster/`** is three modules, `platform` (namespace, Postgres, backups), `gateway` (the `ignition-failover` chart, its Secret, backups) and `resources` (gateway resources through the Ignition provider, 8.3), and the k3s environment's two stages: `infra` (platform + gateway) and then `config` (resources, reading `infra`'s state). Both use the kubernetes backend (a Secret plus Lease in `tofu-state`) with state and plans encrypted by `TF_VAR_state_passphrase`. `chart_path` installs a local, unreleased chart; a chart from 5.0, or a local one, takes the module's own Secret through `existingSecret`.
 <!-- ignite: end kubernetes -->
+<!-- ignite: compose only -->
+- **`compose/`** is production on one Docker host: the released gateway image behind Caddy (TLS, HSTS), PostgreSQL (the `database` profile) or an external database, a `config` service that applies `compose/config` (the cluster's `resources` module) on 8.3, and nightly backups. Everything comes from `compose/.env`, which the user writes; `scripts/compose-check.sh` checks a running stack, and CI's `e2e (compose)` runs it.
+<!-- ignite: end compose -->
 <!-- ignite: no-deploy instead
 - **`cluster/modules/resources`** is the gateway's resources (database connection, historian, alarm journal, user source) through the Ignition provider, which `develop/config` applies to the develop gateway on 8.3. There's no production deployment yet: `ignite init --deploy kubernetes` in a new folder shows what one adds.
 -->

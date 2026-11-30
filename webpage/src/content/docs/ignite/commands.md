@@ -24,7 +24,7 @@ ignite init my-plant --owner my-org/ignition-team --repository my-org/my-plant
 | `--name` | The system's name, for the README (default: the folder's name) |
 | `--example` | The Waterworks example (the live plant model, its pages, database and checks) instead of the starter |
 | `--no-81` | 8.3 only: leaves out 8.1's seed, event scripts, configuration adapter, API stubs and CI jobs, and their lines in shared files. `ignite.toml` records it (`lines`), and sync keeps them out. Not with `--example` |
-| `--deploy` | Where production runs: `kubernetes` (the default: `cluster/`, the e2e and deploy pipelines), or `none` for the develop stack only, for now ([What a project is made for](../choices/#no-production-yet)) |
+| `--deploy` | Where production runs: `kubernetes` (the default: `cluster/`, the e2e and deploy pipelines), `compose` for one Docker host (`compose/`, with `--single-gateway`), or `none` for the develop stack only, for now ([What a project is made for](../choices/)) |
 | `--single-gateway` | One gateway instead of a redundant Master/Backup pair: `redundancy = false` in the example tfvars, a one-gateway e2e check, and no convergence test |
 | `--external-database` | Production uses a PostgreSQL server you run instead of the stack's own: `external_database` in the example tfvars; apply its schema with `scripts/db-init.sh` |
 | `--owner` | The GitHub user or `org/team` that reviews every change, for `.github/CODEOWNERS` (default: a placeholder) |

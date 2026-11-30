@@ -15,8 +15,15 @@ The root workflow, [`.index.yml`](./workflows/.index.yml) (`index`), runs on eve
 | `scripts / lint`, `scripts / test` | `scripts.yml` | On a pull request that changes the scripts, the gateway, the projects or the database, and for a release ([Scripts](#scripts)) |
 | `infra / lint`, `infra / test`, `infra / scan` | `infra.yml` | On a pull request that changes the OpenTofu code or the Dockerfile, and for a release ([Infra](#infra)) |
 | `docker (8.1)`, `docker (8.3)` / `build`, `test`, `push` | `docker.yml` | On a pull request that changes the image, once the library and scripts checks pass; on every push to `main`, which pushes the image ([Gateway image](#gateway-image)) |
+<!-- ignite: kubernetes only -->
 | `e2e (published) / deploy`, `e2e (ignition-helm) / deploy`, `e2e (upgrade) / deploy`, `e2e (convergence) / deploy` | `e2e.yml` | On a pull request that changes the cluster code, the gateway, the projects or the database, against the pinned chart, and as an upgrade from its base when it changes the cluster code or the image; nightly and on a manual run, also against an ignition-helm branch ([E2E](#e2e)) |
+<!-- ignite: end kubernetes -->
+<!-- ignite: compose only -->
+| `e2e (compose) / check` | `compose.yml` | On a pull request that changes `compose/`, the gateway, the projects, the database or the config the stack applies; nightly and on a manual run ([Compose](#compose)) |
+<!-- ignite: end compose -->
+<!-- ignite: kubernetes only -->
 | `deploy / plan`, `deploy / apply` | `deploy.yml` | On a manual run, and on a push to `main` when the `DEPLOY_ON_PUSH` variable is `true` ([Deploy](#deploy)) |
+<!-- ignite: end kubernetes -->
 | `publish / assets` | (this workflow) | When the run creates a release, once its checks and images pass ([Releases](#releases)) |
 | `website / lint`, `scan`, `build`, `check` | forgejs's `website.yml` | Every run but the weekly one, when there's a site in `webpage/` ([Documentation site](#documentation-site)) |
 | `website / lint (markdown)` | (this workflow) | Every run but the weekly one |
@@ -101,6 +108,7 @@ There's nothing to build, so the `build` stage is off, and Gitleaks is turned of
 
 - **Trivy**: scans the OpenTofu code, the Compose file and the Dockerfile for misconfigurations, failing on high or critical ones. `.trivyignore` lists the accepted findings, each with its reason.
 
+<!-- ignite: kubernetes only -->
 ## E2E
 
 [`e2e.yml`](./workflows/e2e.yml) deploys the k3s environment to a throwaway k3d cluster on the runner, to catch what only a cluster refuses. Its one stage, `deploy`:
@@ -127,6 +135,22 @@ On a failure it prints pods, events, certificates and gateway logs, never Secret
 
 To test another repository laid out as ignition-helm, call `e2e.yml` with `chart_repository` and `chart_ref`.
 
+<!-- ignite: end kubernetes -->
+<!-- ignite: compose only -->
+## Compose
+
+`e2e (compose) / check` brings the production compose stack (`compose/docker-compose.yml`) up on the runner and checks it as a user would. It builds the gateway image from the commit, writes a `compose/.env` for the run (the EULA accepted for that throwaway stack only, with generated passwords and an API key, and Caddy's own CA), and starts every service. `scripts/compose-check.sh` then checks:
+
+- RUNNING over HTTPS, with a certificate that verifies against Caddy's CA;
+- HTTP redirected to HTTPS, and HSTS sent;
+- the API refusing a request without a key;
+- the `config` service exiting 0, and the database connection valid;
+- each backup job running.
+
+`scripts/perspective_check.py` then opens every Perspective page through Caddy. It's the same kind of proof `e2e.yml` gives for Kubernetes ([compose/README.md](../compose/README.md)).
+
+<!-- ignite: end compose -->
+<!-- ignite: kubernetes only -->
 ## Deploy
 
 [`deploy.yml`](./workflows/deploy.yml) applies the k3s environment on a manual run of `index` (Actions → index → Run workflow), and on a push to `main` when the variable `DEPLOY_ON_PUSH` is `true`. It deploys the tag or digest `TFVARS` pins, not the image the run built. A manual run also runs `index`'s other manual-run jobs, such as the image push.
@@ -157,6 +181,7 @@ Promotion is the same image moving on: staging deploys the release's tag (or dig
 
 **Cloud clusters.** For EKS, GKE or AKS, use OIDC instead of a kubeconfig: grant `id-token: write` in `deploy.yml` and in `.index.yml`'s `deploy` job, add the cloud's login action (`aws-actions/configure-aws-credentials`, `google-github-actions/auth`, `azure/login`) trusting the `environment:k3s` and `environment:k3s-plan` subjects, and write the kubeconfig with its CLI (`aws eks update-kubeconfig`, `gcloud container clusters get-credentials`, `az aks get-credentials`).
 
+<!-- ignite: end kubernetes -->
 ## Gateway image
 
 [`docker.yml`](./workflows/docker.yml) builds the gateway image once per Ignition version, as `docker (8.1)` and `docker (8.3)`. It stays local rather than forgepy's `docker.yml`, as the image is `gateway/Dockerfile` with the Ignition version as a build argument, `main` pushes it as well as a release, and the pushed image is smoke-tested again:

@@ -13,6 +13,7 @@ A decision record captures one significant choice: the situation, what was decid
 - [0007: Support Ignition 8.1 and 8.3 from one repository](0007-support-8-1-and-8-3-from-one-repository.md)
 - [0008: Gateway metrics from its REST API, through json_exporter](0008-metrics-from-the-gateway-api.md)
 - [0010: Two looks, HMI and web, from one set of views](0010-two-looks-from-one-set-of-views.md)
+- [0011: Production on one Docker host, as an init choice](0011-production-on-one-docker-host.md)
 <!-- ignite: template -->
 - [0009: Adopt by template, kept current by a sync CLI](0009-a-template-with-a-sync-cli.md)
 <!-- ignite: end -->
