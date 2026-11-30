@@ -1,29 +1,14 @@
 version: 2
-# @apollogeddon packages come from GitHub Packages, which Dependabot can't read without a
-# token, even for a public package: PACKAGES_TOKEN is a read:packages Dependabot secret.
-registries:
-  npm-github:
-    type: npm-registry
-    url: https://npm.pkg.github.com
-    # No .npmrc is committed (it holds a token), so name the scope this registry serves.
-    scope: "@apollogeddon"
-    token: ${{ secrets.PACKAGES_TOKEN }}
-
 updates:
   - package-ecosystem: "npm"
     directories:
       - "/"
       - "/webpage"
     # Weekly and grouped: one pull request, so one CI run, for the week's updates.
-    registries:
-      - npm-github
     schedule:
       interval: "daily"
     open-pull-requests-limit: 10
     groups:
-      # our own packages, apart from the rest so they never wait on a third-party update
-      apollogeddon:
-        patterns: ["@apollogeddon/*"]
       dependencies:
         patterns: ["*"]
         # a major update comes as a pull request of its own, so it never rides in with the minors
@@ -76,6 +61,19 @@ updates:
         update-types: ["version-update:semver-major", "version-update:semver-minor"]
     commit-message:
       prefix: "fix(deps)"
+    cooldown:
+      default-days: 3
+
+  # OpenTofu and Alpine for the develop stack's config service: development tooling, so chore
+  - package-ecosystem: "docker"
+    directory: "/develop/config"
+    schedule:
+      interval: "weekly"
+    groups:
+      develop-config:
+        patterns: ["*"]
+    commit-message:
+      prefix: "chore(deps)"
     cooldown:
       default-days: 3
 

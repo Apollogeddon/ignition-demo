@@ -51,11 +51,7 @@ scripts/setup-git.sh    # setup-git.ps1 on Windows
 npm ci
 ```
 
-`npm ci` installs lefthook, which lints staged Python scripts and shell scripts and checks that commit messages follow Conventional Commits. It also installs `@apollogeddon/forgejs` from GitHub Packages, which needs a GitHub token with `read:packages` in your user `~/.npmrc`:
-
-```sh
-npm config set "//npm.pkg.github.com/:_authToken" "<token>"
-```
+`npm ci` installs lefthook, which lints staged Python scripts and shell scripts and checks that commit messages follow Conventional Commits. It needs no token.
 
 ## Start your own
 
