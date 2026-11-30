@@ -10,7 +10,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from scaffold import ScaffoldError, main, module, query, view
+from scaffold import ScaffoldError, main, module, project, query, view
 
 
 @pytest.fixture
@@ -67,3 +67,37 @@ def test_rejects_a_bad_name(root: Path, monkeypatch, capsys) -> None:
     assert main(["module", "app", "2pumps"]) == 2
     assert "isn't a usable module name" in capsys.readouterr().err
     assert main(["module", "nope", "pumps"]) == 2
+
+
+def test_project_joins_every_list(tmp_path: Path) -> None:
+    repo = tmp_path / "repo"
+    projects = repo / "projects"
+    (projects / "library" / "src").mkdir(parents=True)
+    (projects / "app" / "src").mkdir(parents=True)
+    (projects / "pyrightconfig.json").write_text('{"include": ["library", "app"], "extraPaths": []}')
+    (projects / "pyproject.toml").write_text('[tool.coverage.run]\nsource = ["library/src/ignition/script-python"]\n')
+    (repo / "gateway").mkdir()
+    (repo / "gateway" / "Dockerfile").write_text("FROM x\n# ignite: projects\nCOPY old\n# ignite: end\n")
+    project(projects, "filling", None)
+    src = projects / "filling" / "src"
+    assert json.loads((src / "project.json").read_text())["parent"] == "library"
+    assert (src / "ignition" / "script-python" / "filling" / "home" / "code.py").is_file()
+    pages = json.loads((src / "com.inductiveautomation.perspective" / "page-config" / "config.json").read_text())
+    assert pages["pages"]["/"]["viewPath"] == "Page/Home"
+    assert "filling" in json.loads((projects / "pyrightconfig.json").read_text())["include"]
+    assert "filling/src/ignition/script-python" in (projects / "pyproject.toml").read_text()
+    dockerfile = (repo / "gateway" / "Dockerfile").read_text()
+    assert "projects/filling/src/ assets/projects/filling/" in dockerfile
+    assert "projects/app/src/" in dockerfile and "COPY old" not in dockerfile
+
+
+def test_project_name_is_checked(tmp_path: Path) -> None:
+    (tmp_path / "library" / "src").mkdir(parents=True)
+    with pytest.raises(ScaffoldError, match="usable project name"):
+        project(tmp_path, "Packaging", None)
+
+
+def test_project_name_cant_shadow_a_python_module(tmp_path: Path) -> None:
+    (tmp_path / "library" / "src").mkdir(parents=True)
+    with pytest.raises(ScaffoldError, match="shadow"):
+        project(tmp_path, "json", None)

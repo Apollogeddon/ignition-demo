@@ -1,4 +1,4 @@
-"""Start a script module, a named query or a page view the way this template builds them.
+"""Start an Ignition project, a script module, a named query or a page view the way this template builds them.
 
 Each comes out passing every check (`poe lint`, `type`, `compat`, `test`, `views`, and the named query
 tests), so the work left is the logic itself. Run it from `projects/` (`uv run poe scaffold ...`):
@@ -6,6 +6,11 @@ tests), so the work left is the logic itself. Run it from `projects/` (`uv run p
     scaffold.py module <project> <name>                     # <project>.<name>: code, __init__, resource, test
     scaffold.py query <project> <group/name> [PARAM:TYPE..]  # named query: query.sql and its resource
     scaffold.py view <project> <Folder/Name> [--url /path]   # page view bound to <project>.<module>.get<Name>()
+    scaffold.py project <name> [--title Title]               # another Ignition project, inheriting library
+
+A project gets its project.json (parent library), a home module and page, and its place everywhere the
+repository lists projects: the type checker's paths, test coverage, and the gateway image, build context
+and develop stack (their "# ignite: projects" blocks, which `ignite sync` keeps in step too).
 
 A view's data comes from one function in a script module (the `--module`, default the view's name in
 lower case); scaffold the module first, or the view's binding names a function that doesn't exist yet.
@@ -15,6 +20,7 @@ Parameter types for a query: int, long, float, bool or string. Nothing is overwr
 from __future__ import annotations
 
 import argparse
+import importlib.util
 import json
 import re
 import sys
@@ -153,15 +159,44 @@ def view(root: Path, project: str, path: str, url: str | None, module_name: str 
     module_name = module_name or name.lower()
     function = f"get{module_name[:1].upper()}{module_name[1:]}"
     perspective = root / project / "src" / "com.inductiveautomation.perspective"
-    label = {
+    # the Hmi design system (projects/library/README.md): a grey page, a titled panel, values in Hmi classes
+    title = {
         "meta": {"name": "Title"},
         "position": {"shrink": 0},
         "propConfig": {"props.text": {"binding": {"config": {"path": "view.custom.data.title"}, "type": "property"}}},
-        "props": {"style": {"classes": "Section/Title"}},
+        "props": {"style": {"classes": "Hmi/PageTitle"}},
         "type": "ia.display.label",
     }
+    panel = {
+        "children": [
+            {
+                "meta": {"name": "Title"},
+                "position": {"shrink": 0},
+                "props": {"style": {"classes": "Hmi/PanelTitle"}, "text": name},
+                "type": "ia.display.label",
+            },
+            {
+                "meta": {"name": "Empty"},
+                "position": {"shrink": 0},
+                "propConfig": {
+                    "props.text": {
+                        "binding": {
+                            "config": {"expression": "if(len({view.custom.data.items}) = 0, 'Nothing to show yet', '')"},
+                            "type": "expr",
+                        }
+                    }
+                },
+                "props": {"style": {"classes": "Hmi/Muted"}},
+                "type": "ia.display.label",
+            },
+        ],
+        "meta": {"name": "Panel"},
+        "position": {"basis": "auto", "shrink": 0},
+        "props": {"direction": "column", "style": {"classes": "Hmi/Panel"}},
+        "type": "ia.container.flex",
+    }
     body = {
-        "custom": {},
+        "custom": {"data": {}},
         "params": {},
         "propConfig": {
             "custom.data": {
@@ -174,9 +209,9 @@ def view(root: Path, project: str, path: str, url: str | None, module_name: str 
         },
         "props": {"defaultSize": {"height": 600, "width": 800}},
         "root": {
-            "children": [label],
+            "children": [title, panel],
             "meta": {"name": "root"},
-            "props": {"direction": "column", "style": {"classes": "Layout/Page", "gap": "20px", "overflow": "auto"}},
+            "props": {"direction": "column", "style": {"classes": "Hmi/Page", "overflow": "auto"}},
             "type": "ia.container.flex",
         },
     }
@@ -200,6 +235,81 @@ def view(root: Path, project: str, path: str, url: str | None, module_name: str 
     return written
 
 
+# the lines each of the repository's "# ignite: projects" blocks holds per project (ignite/manifest.toml)
+BLOCKS = {
+    "gateway/Dockerfile": "COPY --chown=ignition:ignition projects/{name}/src/ assets/projects/{name}/",
+    ".dockerignore": "!projects/{name}/src/",
+    "develop/docker-compose.yml": "      - ../projects/{name}/src:/usr/local/bin/ignition/assets/projects/{name}",
+}
+BLOCK = re.compile(r"(?m)^(?P<open>[ \t]*#[^\n]*\bignite: projects\b[^\n]*\n)(?P<body>.*?)(?P<close>^[ \t]*# ignite: end)", re.S)
+PROJECT = re.compile(r"^[a-z][a-z0-9_]*$")
+
+
+def _list_projects(root: Path) -> list[str]:
+    return sorted(p.parent.name for p in root.glob("*/src") if p.is_dir())
+
+
+def _blocks(repo: Path, names: list[str]) -> list[Path]:
+    """Rewrite the "# ignite: projects" blocks to list these projects; the files it changed."""
+    changed = []
+    for file, line in BLOCKS.items():
+        path = repo / file
+        if not path.is_file():
+            continue
+        text = path.read_text("utf-8")
+        lines = "".join(line.format(name=name) + "\n" for name in names)
+        new = BLOCK.sub(lambda m: m["open"] + lines + m["close"], text, count=1)
+        if new != text:
+            path.write_text(new, "utf-8")
+            changed.append(path)
+    return changed
+
+
+def project(root: Path, name: str, title: str | None) -> list[Path]:
+    """Another Ignition project: inherits library, has a home page, and joins every list of projects."""
+    if not PROJECT.match(name):
+        raise ScaffoldError(f"{name!r} isn't a usable project name: lower case letters, digits and underscores")
+    # its scripts import as <name>.<module>: a Python package of the same name would shadow them in the checks
+    if name not in _list_projects(root) and importlib.util.find_spec(name) is not None:
+        raise ScaffoldError(f"{name!r} is already a Python module's name, which would shadow the project's scripts")
+    title = title or name.replace("_", " ").title()
+    src = root / name / "src"
+    perspective = src / "com.inductiveautomation.perspective"
+    written = _write(
+        {
+            src / "project.json": json.dumps(
+                {"description": "", "enabled": True, "inheritable": False, "parent": "library", "title": title},
+                indent=2,
+                sort_keys=True,
+            )
+            + "\n",
+            perspective / "page-config" / "resource.json": _resource(["config.json"], "G", 1),
+        }
+    )
+    written += module(root, name, "home")
+    written += view(root, name, "Page/Home", "/", "home")
+    # the type checker and coverage see its scripts
+    scripts = f"{name}/src/ignition/script-python"
+    config = root / "pyrightconfig.json"
+    if config.is_file():
+        data = json.loads(config.read_text("utf-8"))
+        for key, value in (("include", name), ("extraPaths", scripts)):
+            if value not in data.get(key, []):
+                data.setdefault(key, []).append(value)
+        config.write_text(json.dumps(data, indent=2) + "\n", "utf-8")
+        written.append(config)
+    pyproject = root / "pyproject.toml"
+    if pyproject.is_file():
+        text = pyproject.read_text("utf-8")
+        new = re.sub(r'(?m)^(source = \[[^\]]*)\]', lambda m: m[1] + f', "{scripts}"]', text, count=1)
+        if new != text and f'"{scripts}"' not in text:
+            pyproject.write_text(new, "utf-8")
+            written.append(pyproject)
+    # the gateway image, the build context and the develop stack
+    written += _blocks(root.parent, _list_projects(root))
+    return written
+
+
 def main(argv: list[str] | None = None) -> int:
     """Run one scaffold from the command line."""
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
@@ -217,8 +327,21 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("path", help="Folder/Name, such as Page/Pumps")
     p.add_argument("--url", help="map it to this page URL in page-config, such as /pumps")
     p.add_argument("--module", help="the script module its data comes from (default: the name in lower case)")
+    p = kinds.add_parser("project", help="another Ignition project, inheriting library")
+    p.add_argument("name", help="the project's folder and name, such as packaging")
+    p.add_argument("--title", help="the project's title (default: from the name)")
     args = parser.parse_args(argv)
     root = Path.cwd()
+    if args.kind == "project":
+        try:
+            written = project(root, args.name, args.title)
+        except ScaffoldError as error:
+            print(f"scaffold: {error}", file=sys.stderr)
+            return 2
+        for path in written:
+            print(f"wrote {path.resolve().relative_to(root.parent.resolve())}")
+        print("then: uv run poe test, and rebuild the develop stack (docker compose ... up -d --build)")
+        return 0
     if not (root / args.project / "src").is_dir():
         print(f"scaffold: there's no project {args.project!r} here (run it from projects/)", file=sys.stderr)
         return 2
