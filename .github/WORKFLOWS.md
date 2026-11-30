@@ -146,6 +146,10 @@ Give `k3s` required reviewers, both environments a deployment branch rule for `m
 - The jobs share a concurrency group, and the state's Lease stops a second apply.
 - The runner must reach the cluster's API, and the ingress for `config`.
 
+**Staging and prod.** Several environments can share one set of stages. A manual run takes `environment` (say `prod`) and `stages` (`k3s`), and a push deploys `DEPLOY_ENVIRONMENT` from `DEPLOY_STAGES` (repository variables, say `staging` and `k3s`). Each environment then has its own GitHub environments (`staging-plan` and `staging`, `prod-plan` and `prod`), its own secrets, and its own state, `ignition-infra-<environment>` and `ignition-config-<environment>`. Its `TFVARS` sets its own `namespace` and `hostname`, so the two can share a cluster (`cluster/environments/k3s/infra/staging.example.tfvars`). An environment in its own folder, such as plain `k3s`, keeps the state names it had.
+
+Promotion is the same image moving on: staging deploys the release's tag (or digest) from its `TFVARS`; once it has run there, set the same tag in prod's `TFVARS` and run `index` with `environment: prod`. The release's `images-<version>.txt` records which digest that was ([Releases](#releases)).
+
 **Cloud clusters.** For EKS, GKE or AKS, use OIDC instead of a kubeconfig: grant `id-token: write` in `deploy.yml` and in `.index.yml`'s `deploy` job, add the cloud's login action (`aws-actions/configure-aws-credentials`, `google-github-actions/auth`, `azure/login`) trusting the `environment:k3s` and `environment:k3s-plan` subjects, and write the kubeconfig with its CLI (`aws eks update-kubeconfig`, `gcloud container clusters get-credentials`, `az aks get-credentials`).
 
 ## Gateway image

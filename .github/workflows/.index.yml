@@ -5,6 +5,17 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+    inputs:
+      environment:
+        description: "The environment to deploy (the deploy job): e.g. k3s, or prod to promote what staging runs"
+        required: false
+        type: string
+        default: ""
+      stages:
+        description: "The folder under cluster/environments its stages are in, when it isn't the environment's name (e.g. k3s for staging and prod)"
+        required: false
+        type: string
+        default: ""
   # sent by the merge pipeline, as a merge it makes starts no push run on main
   repository_dispatch:
     types: [auto-merged]
@@ -302,7 +313,10 @@ jobs:
     permissions:
       contents: read
     with:
-      environment: k3s
+      # a manual run deploys the environment it names; a push deploys DEPLOY_ENVIRONMENT (staging, say),
+      # and the same release reaches prod by a manual run once it's proven there
+      environment: ${{ inputs.environment || vars.DEPLOY_ENVIRONMENT || 'k3s' }}
+      stages: ${{ inputs.stages || vars.DEPLOY_STAGES || '' }}
       runs_on: ${{ vars.DEPLOY_RUNNER || 'ubuntu-latest' }}
 
   # forgejs's website pipeline for the documentation site: Gitleaks over the whole repository (so it
