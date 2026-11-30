@@ -84,6 +84,8 @@ jobs:
           uv run --no-project --with pytest --with 'psycopg[binary]==3.3.3' pytest -q database/tests
       - name: Test the Ignition version check
         run: bash scripts/tests/check-ignition-versions_test.sh
+      - name: Test the convergence watch
+        run: bash scripts/tests/convergence-watch_test.sh
       - name: Test the e2e checks
         run: bash scripts/tests/e2e-check_test.sh
       - name: Test the restore drill

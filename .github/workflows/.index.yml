@@ -266,6 +266,23 @@ jobs:
       ignition_version: "8.3.10"
       upgrade_from: ${{ github.event.pull_request.base.sha }}
 
+  # Whether a redundant pair converges on the image's projects during a rolling upgrade: this commit
+  # deployed, then the same commit with a marked page title applied over it, watching what the new Backup
+  # serves while the Master restarts. Nightly and on a manual run, as it answers a question about the
+  # gateway rather than about a change (cluster/README.md, Upgrading Ignition on a running environment)
+  e2e-convergence:
+    name: e2e (convergence)
+    if: >-
+      ${{ (github.event_name == 'schedule' && github.event.schedule == '43 1 * * *') ||
+      github.event_name == 'workflow_dispatch' }}
+    uses: ./.github/workflows/e2e.yml
+    permissions:
+      contents: read
+    with:
+      ignition_version: "8.3.10"
+      upgrade_from: ${{ github.sha }}
+      convergence: true
+
   # The release's files: a published release is immutable, so release-please leaves it a draft, and this
   # attaches the project exports, the images by digest and their checksums, then publishes it. A release
   # whose checks or images failed stays a draft; re-running the failed jobs finishes it.

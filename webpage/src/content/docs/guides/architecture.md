@@ -37,7 +37,7 @@ Projects are deliberately **not** managed through the REST API. The image is the
 ## Why the projects live in the image
 
 - **One source of truth.** The tag a gateway runs fully describes its projects; there is nothing to drift.
-- **Redundancy.** Master and Backup run the same image, so once both run it they have the same projects. Redundancy sync can still copy the Master's projects to the Backup, so while a rolling upgrade has replaced only one of them, the two may differ: don't fail over mid-rollout.
+- **Redundancy.** Master and Backup run the same image, so once both run it they have the same projects. Redundancy sync can still copy the Master's projects to the Backup, so while a rolling upgrade has replaced only one of them, the two may differ: don't fail over mid-rollout. The nightly `e2e (convergence)` check watches a rollout for exactly this.
 - **Rollback.** Rolling back is deploying the previous tag.
 
 The flip side is that a deployed gateway's projects are read-only in practice: Designer edits there are lost on the next restart. Make changes against the [develop stack](../../components/develop/), where the project folders are mounted live, and commit them.

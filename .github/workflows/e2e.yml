@@ -39,6 +39,11 @@ on:
         required: false
         type: string
         default: ''
+      convergence:
+        description: "With upgrade_from: mark this commit's projects (the / page's title) and watch the rolling upgrade, to check the new Backup serves the new image's projects while the Master restarts (scripts/convergence-watch.sh)"
+        required: false
+        type: boolean
+        default: false
 
 env:
   TOFU_VERSION: 1.13.1
@@ -86,6 +91,19 @@ jobs:
           ref: ${{ inputs.upgrade_from }}
           path: .e2e/previous
           persist-credentials: false
+      # the new image's projects differ from the old one's only by this title, which the watch looks for
+      - name: Mark this version's projects
+        if: inputs.convergence
+        env:
+          MARKER: convergence-${{ github.run_id }}
+        run: |
+          python3 - <<'MARK'
+          import json, os, pathlib
+          path = pathlib.Path("projects/project/src/com.inductiveautomation.perspective/page-config/config.json")
+          config = json.loads(path.read_text())
+          config["pages"]["/"]["title"] = os.environ["MARKER"]
+          path.write_text(json.dumps(config, indent=2, sort_keys=True) + "\n")
+          MARK
       - name: Set up Buildx
         uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
       # from the docker pipeline's cache when it has this release's layers, into the runner's Docker
@@ -245,10 +263,36 @@ jobs:
           echo "::add-mask::$GATEWAY_API_TOKEN"
           export GATEWAY_API_TOKEN
           (cd "$PREVIOUS" && scripts/e2e-check.sh)
+      - name: Set up uv
+        uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+      - name: Set up a browser for the convergence watch
+        if: inputs.convergence
+        run: uv run --no-project --with playwright==1.65.2 playwright install --with-deps chromium
       - name: Apply the infra stage
+        env:
+          CONVERGENCE: ${{ inputs.convergence }}
+          MARKER: convergence-${{ github.run_id }}
         run: |
           tofu -chdir="$INFRA" init -input=false -backend-config=backend.hcl
+          if [ "$CONVERGENCE" = true ]; then
+            # outlives this step; the next one waits for its status file
+            (
+              status=0
+              scripts/convergence-watch.sh "$MARKER" || status=$?
+              echo "$status" >"$RUNNER_TEMP/convergence.status"
+            ) >"$RUNNER_TEMP/convergence.log" 2>&1 &
+          fi
           tofu -chdir="$INFRA" apply -input=false -auto-approve
+      # what the active gateway served while the pair ran two images: the new image's projects, or the old
+      # Master's copied over by redundancy sync
+      - name: Check the projects converged
+        if: inputs.convergence
+        run: |
+          timeout 900 sh -c 'until [ -s "$1" ]; do sleep 5; done' _ "$RUNNER_TEMP/convergence.status" || true
+          cat "$RUNNER_TEMP/convergence.log"
+          status=$(cat "$RUNNER_TEMP/convergence.status" 2>/dev/null || echo 2)
+          # 2 is inconclusive (no reading while the Backup was active), which the log warns about
+          if [ "$status" = 1 ]; then exit 1; fi
       - name: Apply the config stage
         env:
           SSL_CERT_FILE: ${{ runner.temp }}/ca-bundle.pem
@@ -263,8 +307,6 @@ jobs:
           scripts/e2e-check.sh
       # Every page of the Perspective project in a browser, through the ingress: connected, rendered, and no
       # binding showing a quality overlay. The ingress's TLS is checked above against the CA.
-      - name: Set up uv
-        uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
       - name: Check the Perspective pages
         run: |
           uv run --no-project --with playwright==1.65.2 playwright install --with-deps chromium
