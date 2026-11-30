@@ -1,10 +1,28 @@
 {
-  "custom": {},
+  "custom": {
+    "home": {}
+  },
   "params": {},
+  "propConfig": {
+    "custom.home": {
+      "binding": {
+        "config": {
+          "expression": "now(5000)"
+        },
+        "transforms": [
+          {
+            "code": "\treturn project.home.getHome()",
+            "type": "script"
+          }
+        ],
+        "type": "expr"
+      }
+    }
+  },
   "props": {
     "defaultSize": {
-      "height": 400,
-      "width": 800
+      "height": 700,
+      "width": 1200
     }
   },
   "root": {
@@ -18,61 +36,311 @@
         },
         "props": {
           "style": {
-            "classes": "Section/Title"
+            "classes": "Hmi/PageTitle"
           },
-          "text": "Your Ignition application"
+          "text": "Overview"
         },
         "type": "ia.display.label"
       },
       {
-        "meta": {
-          "name": "Intro"
-        },
-        "position": {
-          "shrink": 0
-        },
-        "props": {
-          "style": {
-            "classes": "Text/Body"
-          },
-          "text": "Built from the Ignition template with ignite. Add views under Page/, list them in the page configuration, and put their logic in the project's scripts."
-        },
-        "type": "ia.display.label"
-      },
-      {
-        "meta": {
-          "name": "Clock"
-        },
-        "position": {
-          "shrink": 0
-        },
-        "propConfig": {
-          "props.text": {
-            "binding": {
-              "config": {
-                "expression": "concat(\"Gateway time: \", dateFormat(now(1000), \"yyyy-MM-dd HH:mm:ss\"))"
+        "children": [
+          {
+            "children": [
+              {
+                "meta": {
+                  "name": "Title"
+                },
+                "position": {
+                  "shrink": 0
+                },
+                "props": {
+                  "style": {
+                    "classes": "Hmi/PanelTitle"
+                  },
+                  "text": "Gateway"
+                },
+                "type": "ia.display.label"
               },
-              "type": "expr"
-            }
+              {
+                "meta": {
+                  "name": "Indicators"
+                },
+                "position": {
+                  "shrink": 0
+                },
+                "propConfig": {
+                  "props.instances": {
+                    "binding": {
+                      "config": {
+                        "path": "view.custom.home.indicators"
+                      },
+                      "type": "property"
+                    }
+                  }
+                },
+                "props": {
+                  "direction": "column",
+                  "elementPosition": {
+                    "basis": "28px",
+                    "grow": 0,
+                    "shrink": 0
+                  },
+                  "instances": [],
+                  "path": "Hmi/AnalogIndicator",
+                  "style": {
+                    "classes": ""
+                  },
+                  "useDefaultViewHeight": false,
+                  "useDefaultViewWidth": false
+                },
+                "type": "ia.display.flex-repeater"
+              },
+              {
+                "children": [
+                  {
+                    "meta": {
+                      "name": "Role"
+                    },
+                    "position": {
+                      "shrink": 0
+                    },
+                    "propConfig": {
+                      "props.text": {
+                        "binding": {
+                          "config": {
+                            "path": "view.custom.home.role"
+                          },
+                          "type": "property"
+                        }
+                      }
+                    },
+                    "props": {
+                      "style": {
+                        "classes": "Hmi/State/Off"
+                      },
+                      "text": ""
+                    },
+                    "type": "ia.display.label"
+                  },
+                  {
+                    "meta": {
+                      "name": "Uptime"
+                    },
+                    "position": {
+                      "shrink": 0
+                    },
+                    "propConfig": {
+                      "props.text": {
+                        "binding": {
+                          "config": {
+                            "path": "view.custom.home.uptime"
+                          },
+                          "type": "property"
+                        }
+                      }
+                    },
+                    "props": {
+                      "style": {
+                        "classes": "Hmi/Muted"
+                      },
+                      "text": ""
+                    },
+                    "type": "ia.display.label"
+                  }
+                ],
+                "meta": {
+                  "name": "Status"
+                },
+                "position": {
+                  "shrink": 0
+                },
+                "props": {
+                  "alignItems": "center",
+                  "direction": "row",
+                  "style": {
+                    "classes": "",
+                    "gap": "10px"
+                  }
+                },
+                "type": "ia.container.flex"
+              },
+              {
+                "meta": {
+                  "name": "Legend"
+                },
+                "position": {
+                  "shrink": 0
+                },
+                "props": {
+                  "style": {
+                    "classes": "Hmi/Muted"
+                  },
+                  "text": "Shaded: the normal range. A value outside it takes its alarm colour."
+                },
+                "type": "ia.display.label"
+              }
+            ],
+            "meta": {
+              "name": "Gateway"
+            },
+            "position": {
+              "basis": "420px",
+              "grow": 1,
+              "shrink": 1
+            },
+            "props": {
+              "direction": "column",
+              "style": {
+                "classes": "Hmi/Panel"
+              }
+            },
+            "type": "ia.container.flex"
+          },
+          {
+            "children": [
+              {
+                "meta": {
+                  "name": "Title"
+                },
+                "position": {
+                  "shrink": 0
+                },
+                "props": {
+                  "style": {
+                    "classes": "Hmi/PanelTitle"
+                  },
+                  "text": "Alarms"
+                },
+                "type": "ia.display.label"
+              },
+              {
+                "meta": {
+                  "name": "Counts"
+                },
+                "position": {
+                  "shrink": 0
+                },
+                "propConfig": {
+                  "props.params.critical": {
+                    "binding": {
+                      "config": {
+                        "path": "view.custom.home.alarms.critical"
+                      },
+                      "type": "property"
+                    }
+                  },
+                  "props.params.high": {
+                    "binding": {
+                      "config": {
+                        "path": "view.custom.home.alarms.high"
+                      },
+                      "type": "property"
+                    }
+                  },
+                  "props.params.low": {
+                    "binding": {
+                      "config": {
+                        "path": "view.custom.home.alarms.low"
+                      },
+                      "type": "property"
+                    }
+                  },
+                  "props.params.medium": {
+                    "binding": {
+                      "config": {
+                        "path": "view.custom.home.alarms.medium"
+                      },
+                      "type": "property"
+                    }
+                  }
+                },
+                "props": {
+                  "params": {
+                    "critical": 0,
+                    "high": 0,
+                    "low": 0,
+                    "medium": 0
+                  },
+                  "path": "Hmi/AlarmCounts",
+                  "style": {
+                    "classes": ""
+                  },
+                  "useDefaultViewHeight": true,
+                  "useDefaultViewWidth": false
+                },
+                "type": "ia.display.view"
+              },
+              {
+                "meta": {
+                  "name": "Summary"
+                },
+                "position": {
+                  "shrink": 0
+                },
+                "propConfig": {
+                  "props.text": {
+                    "binding": {
+                      "config": {
+                        "path": "view.custom.home.alarms.text"
+                      },
+                      "type": "property"
+                    }
+                  }
+                },
+                "props": {
+                  "style": {
+                    "classes": "Hmi/Label"
+                  },
+                  "text": ""
+                },
+                "type": "ia.display.label"
+              }
+            ],
+            "meta": {
+              "name": "Alarms"
+            },
+            "position": {
+              "basis": "300px",
+              "grow": 1,
+              "shrink": 1
+            },
+            "props": {
+              "direction": "column",
+              "style": {
+                "classes": "Hmi/Panel"
+              }
+            },
+            "type": "ia.container.flex"
           }
+        ],
+        "meta": {
+          "name": "Panels"
+        },
+        "position": {
+          "shrink": 0
         },
         "props": {
+          "alignItems": "flex-start",
+          "direction": "row",
           "style": {
-            "classes": "Text/Muted"
+            "classes": "",
+            "gap": "16px"
           },
-          "text": ""
+          "wrap": "wrap"
         },
-        "type": "ia.display.label"
+        "type": "ia.container.flex"
       }
     ],
     "meta": {
       "name": "root"
     },
+    "position": {
+      "shrink": 0
+    },
     "props": {
       "direction": "column",
       "style": {
-        "gap": "12px",
-        "padding": "32px"
+        "classes": "Hmi/Page"
       }
     },
     "type": "ia.container.flex"

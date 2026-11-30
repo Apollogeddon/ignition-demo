@@ -1,0 +1,9 @@
+{
+  "base": {
+    "style": {
+      "backgroundColor": "#EF6C00",
+      "borderColor": "#8A3D00",
+      "color": "#000000"
+    }
+  }
+}

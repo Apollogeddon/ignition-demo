@@ -1,8 +1,26 @@
 {
   "pages": {
     "/": {
-      "title": "Home",
+      "title": "Overview",
       "viewPath": "Page/Home"
     }
+  },
+  "sharedDocks": {
+    "top": [
+      {
+        "anchor": "fixed",
+        "autoBreakpoint": 480,
+        "content": "push",
+        "handle": "hide",
+        "iconUrl": "",
+        "id": "Header",
+        "modal": false,
+        "resizable": false,
+        "show": "visible",
+        "size": 48,
+        "viewParams": {},
+        "viewPath": "Shell/Header"
+      }
+    ]
   }
 }

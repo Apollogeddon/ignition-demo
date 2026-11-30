@@ -1,0 +1,10 @@
+{
+  "base": {
+    "style": {
+      "backgroundColor": "#3D3D3D",
+      "color": "#FFFFFF",
+      "fontFamily": "Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif",
+      "padding": "0 16px"
+    }
+  }
+}

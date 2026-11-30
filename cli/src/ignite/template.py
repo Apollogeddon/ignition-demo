@@ -186,6 +186,11 @@ SECTION = re.compile(
 )
 PROJECT = re.compile(r"(?m)^[ \t]*<!-- ignite: project[ \t]*\n(?P<body>.*?)^[ \t]*-->[ \t]*\n", re.S)
 RENDERED = (".md",)
+# CSS has no line comments: its sections are /* ignite: template */ or /* ignite: example */ ... /* ignite: end */
+CSS_SECTION = re.compile(
+    r"(?m)^[ \t]*/\* ignite: (?P<kind>template|example) \*/[ \t]*\n(?P<body>.*?)^[ \t]*/\* ignite: end \*/[ \t]*\n",
+    re.S,
+)
 # Any other text file can mark lines only an Ignition line needs, with its own comment syntax:
 #   # ignite: 8.1 only  ...  # ignite: end 8.1      dropped from a project without 8.1
 # (worded so ruff doesn't take the markers for commented-out code)
@@ -193,6 +198,12 @@ LINE = re.compile(
     r"(?m)^[ \t]*# ignite: (?P<line>\d+\.\d+) only[^\n]*\n(?P<body>.*?)^[ \t]*# ignite: end[^\n]*\n", re.S
 )
 ALL_LINES = ("8.1", "8.3")
+# and Markdown, the same with HTML comments: <!-- ignite: 8.1 only --> ... <!-- ignite: end 8.1 -->
+MD_LINE = re.compile(
+    r"(?m)^[ \t]*<!-- ignite: (?P<line>\d+\.\d+) only -->[ \t]*\n(?P<body>.*?)"
+    r"^[ \t]*<!-- ignite: end [^\n]*-->[ \t]*\n",
+    re.S,
+)
 
 
 def _drop_lines(text: str, lines: tuple[str, ...]) -> str:
@@ -213,9 +224,13 @@ def render(path: str, data: bytes, *, example: bool, lines: tuple[str, ...] = AL
         if path.endswith(".py"):  # a dropped block can leave more blank lines than ruff's two
             text = re.sub(r"\n{4,}", "\n\n\n", text)
         data = text.encode()
+    if path.endswith(".css") and b"/* ignite: " in data:
+        text = CSS_SECTION.sub(lambda m: m["body"] if m["kind"] == "example" and example else "", data.decode())
+        return re.sub(r"\n{3,}", "\n\n", text).encode()
     if not path.endswith(RENDERED) or b"<!-- ignite: " not in data:
         return data
     text = data.decode()
+    text = MD_LINE.sub(lambda m: m["body"] if m["line"] in lines else "", text)
     text = SECTION.sub(lambda m: m["body"] if m["kind"] == "example" and example else "", text)
     text = PROJECT.sub(lambda m: m["body"], text)
     # a dropped section can leave two blank lines behind

@@ -1,0 +1,213 @@
+{
+  "custom": {
+    "alarms": {}
+  },
+  "params": {},
+  "propConfig": {
+    "custom.alarms": {
+      "binding": {
+        "config": {
+          "expression": "now(10000)"
+        },
+        "transforms": [
+          {
+            "code": "\treturn project.home.getAlarmSummary()",
+            "type": "script"
+          }
+        ],
+        "type": "expr"
+      }
+    }
+  },
+  "props": {
+    "defaultSize": {
+      "height": 48,
+      "width": 1200
+    }
+  },
+  "root": {
+    "children": [
+      {
+        "meta": {
+          "name": "System"
+        },
+        "position": {
+          "shrink": 0
+        },
+        "propConfig": {
+          "props.text": {
+            "binding": {
+              "config": {
+                "tagPath": "[System]Gateway/SystemName"
+              },
+              "type": "tag"
+            }
+          }
+        },
+        "props": {
+          "style": {
+            "classes": "Hmi/HeaderTitle"
+          },
+          "text": ""
+        },
+        "type": "ia.display.label"
+      },
+      {
+        "children": [
+          {
+            "meta": {
+              "name": "Overview"
+            },
+            "position": {
+              "shrink": 0
+            },
+            "propConfig": {
+              "props.style.classes": {
+                "binding": {
+                  "config": {
+                    "expression": "if({page.props.path} = '/', 'Hmi/Nav Hmi/NavActive', 'Hmi/Nav')"
+                  },
+                  "type": "expr"
+                }
+              }
+            },
+            "props": {
+              "style": {
+                "classes": "Hmi/Nav"
+              },
+              "text": "Overview",
+              "url": "/"
+            },
+            "type": "ia.navigation.link"
+          }
+        ],
+        "meta": {
+          "name": "Nav"
+        },
+        "position": {
+          "shrink": 0
+        },
+        "props": {
+          "alignItems": "center",
+          "direction": "row",
+          "style": {
+            "classes": "",
+            "gap": "4px"
+          }
+        },
+        "type": "ia.container.flex"
+      },
+      {
+        "meta": {
+          "name": "Spacer"
+        },
+        "position": {
+          "basis": "0px",
+          "grow": 1
+        },
+        "props": {
+          "style": {
+            "classes": ""
+          }
+        },
+        "type": "ia.container.flex"
+      },
+      {
+        "meta": {
+          "name": "Alarms"
+        },
+        "position": {
+          "shrink": 0
+        },
+        "propConfig": {
+          "props.params.critical": {
+            "binding": {
+              "config": {
+                "path": "view.custom.alarms.critical"
+              },
+              "type": "property"
+            }
+          },
+          "props.params.high": {
+            "binding": {
+              "config": {
+                "path": "view.custom.alarms.high"
+              },
+              "type": "property"
+            }
+          },
+          "props.params.low": {
+            "binding": {
+              "config": {
+                "path": "view.custom.alarms.low"
+              },
+              "type": "property"
+            }
+          },
+          "props.params.medium": {
+            "binding": {
+              "config": {
+                "path": "view.custom.alarms.medium"
+              },
+              "type": "property"
+            }
+          }
+        },
+        "props": {
+          "params": {
+            "critical": 0,
+            "high": 0,
+            "low": 0,
+            "medium": 0
+          },
+          "path": "Hmi/AlarmCounts",
+          "style": {
+            "classes": ""
+          },
+          "useDefaultViewHeight": true,
+          "useDefaultViewWidth": true
+        },
+        "type": "ia.display.view"
+      },
+      {
+        "meta": {
+          "name": "Clock"
+        },
+        "position": {
+          "shrink": 0
+        },
+        "propConfig": {
+          "props.text": {
+            "binding": {
+              "config": {
+                "expression": "dateFormat(now(1000), 'yyyy-MM-dd HH:mm:ss')"
+              },
+              "type": "expr"
+            }
+          }
+        },
+        "props": {
+          "style": {
+            "classes": "Hmi/HeaderMeta"
+          },
+          "text": ""
+        },
+        "type": "ia.display.label"
+      }
+    ],
+    "meta": {
+      "name": "root"
+    },
+    "position": {
+      "shrink": 0
+    },
+    "props": {
+      "alignItems": "center",
+      "direction": "row",
+      "style": {
+        "classes": "Hmi/Header"
+      }
+    },
+    "type": "ia.container.flex"
+  }
+}

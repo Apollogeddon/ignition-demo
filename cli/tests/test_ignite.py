@@ -297,3 +297,15 @@ def test_the_example_needs_81(tmp_path: Path, template: Path) -> None:
             git=False,
             lines=("8.3",),
         )
+
+
+def test_render_drops_a_line_from_markdown() -> None:
+    text = b"| a | b |\n<!-- ignite: 8.1 only -->\n| seed | 8.1 |\n<!-- ignite: end 8.1 -->\nafter\n"
+    assert b"seed" in render("x.md", text, example=False)
+    assert render("x.md", text, example=False, lines=("8.3",)) == b"| a | b |\nafter\n"
+
+
+def test_render_resolves_css_sections() -> None:
+    text = b"a {}\n/* ignite: example */\n.x {}\n/* ignite: end */\nb {}\n"
+    assert render("s.css", text, example=False) == b"a {}\nb {}\n"
+    assert b".x {}" in render("s.css", text, example=True)

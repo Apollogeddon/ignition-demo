@@ -1,0 +1,12 @@
+{
+  "base": {
+    "style": {
+      "backgroundColor": "transparent",
+      "borderRadius": "2px",
+      "color": "#1F1F1F",
+      "fontSize": "12px",
+      "fontWeight": "600",
+      "padding": "2px 8px"
+    }
+  }
+}

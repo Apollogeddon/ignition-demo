@@ -1,0 +1,9 @@
+{
+  "base": {
+    "style": {
+      "color": "#FFFFFF",
+      "fontSize": "16px",
+      "fontWeight": "600"
+    }
+  }
+}

@@ -56,9 +56,9 @@ The assets are UDT instances, `[default]Assets/<area>/<asset>`, which the startu
 - **Alarms.** The UDTs carry them: a motor fault, and a tank's high (above 90%) and low (below 15%) level, each acknowledged by hand. The Alarms page shows them, and the `demo` alarm journal stores them in PostgreSQL. On 8.1 a new gateway's seeded journal starts at its second start (see [develop](../develop/README.md)).
 - **History.** The `value` and `motor/running` members are stored by the `demo` SQL historian: 8.1 creates one for each database connection, and on 8.3 the [cluster's resources module](../cluster/README.md) configures it. `library.history.averages` queries it on either line.
 
-## How the views are built
+## How the Waterworks views are built
 
-Every page follows the same pattern, so a new one starts from a copy of another:
+The example applies the pattern below ([How views are built](#how-views-are-built)) at full size:
 
 - **Pages and docks.** `com.inductiveautomation.perspective/page-config/config.json` maps each URL to a page view and declares one shared top dock, `Shell/Header`, which every page shows. Its `ia.navigation.link`s take the `Shell/NavActive` class from an expression on `{page.props.path}`.
 - **Custom properties fetch.** A page view's root is an `ia.container.flex` with the `Layout/Page` class, its sections nested flex containers with the `Card` class. The page's data sits in view custom properties, such as `view.custom.plant`, each bound to an expression that ticks (`now(15000)`) with a script transform that makes one call: `return project.plant.getPlant()`. Components only bind to parts of them, with property and expression bindings such as `{view.custom.plant.slots.intake1.state}`.
@@ -94,6 +94,42 @@ The components each page uses, beyond flex containers, labels and icons:
 | `Page/Events` | Table |
 
 <!-- ignite: end -->
+## Design principles
+
+The screens follow the high-performance HMI practice of [ISA-101](https://www.isa.org/standards-and-publications/isa-standards/isa-101-standards): an operator should see what is abnormal before anything else. The `library` project's `Hmi/*` style classes and components ([library/README.md](library/README.md)) build it in.
+
+- **Grey for normal, colour for abnormal.** Backgrounds, panels, equipment and text are neutral greys. Colour is kept for alarms and abnormal values, so it always means something. Running and stopped equipment differ by fill (`Hmi/State/On` is solid, `Hmi/State/Off` an outline), not by green and red.
+- **Alarm priority, coded twice.** The four priorities have one colour each everywhere (`Hmi/Alarm/Critical`, `High`, `Medium`, `Low`), always shown with the priority's name or a count. Colour is never the only cue, for colour-blind operators and for print.
+- **Values with context.** An analog value comes with its units and its normal range (`Hmi/AnalogIndicator`): the operator sees where it sits, not only the number. A trend beats a single reading where the direction matters.
+- **A hierarchy of displays.** Level 1 is an overview of the whole system (`Page/Home`), level 2 an area or unit, level 3 a piece of equipment (often a popup), level 4 diagnostics. Navigation is in the same place on every page (`Shell/Header`), with the active alarm counts beside it.
+- **Calm by default.** No gradients, shadows, animation or decorative icons; flat panels and a consistent grid. Text stays readable at a distance (13px and up), with at least 4.5:1 contrast.
+- **Works on a phone, too.** Panels wrap rather than shrink, and the header keeps its links and active alarms (the stylesheet's `Hmi` media queries).
+
+Perspective, so screens stay fast:
+
+- **One fetch per view.** A view's data comes from one call into a script module, into a view custom property, on a sensible rate (`now(5000)` for live values, `now(30000)` or slower for lists). Components bind to parts of it.
+- **Tag bindings for what changes by the second.** A live value or state binds straight to its tag; anything computed comes from the module.
+- **No queries in components, no logic in bindings.** A transform is one `return <project>.<module>.<function>(...)` (`uv run poe views` warns otherwise).
+
+Scripts:
+
+- **Shape data, don't render it.** A module returns plain dicts and lists, down to the text and the style class each value takes, so the view decides nothing and a test covers it.
+- **Thin events.** Gateway events, timers and message handlers call one function in a module.
+- **Fail at the edge.** Catch `(Exception, Throwable)` where the gateway calls in, log it, and show an unknown value (`—`) rather than a stale or made-up one.
+
+## How views are built
+
+Every page follows one pattern, which `uv run poe scaffold view` lays out:
+
+- **Pages and docks.** `com.inductiveautomation.perspective/page-config/config.json` maps each URL to a page view, and declares the shared top dock, `Shell/Header`, that every page shows. Add a page's link there.
+- **A page.** The root is an `ia.container.flex` with the `Hmi/Page` class, holding a title (`Hmi/PageTitle`) and panels (`Hmi/Panel` with an `Hmi/PanelTitle`). Panels sit in a row that wraps, so they stack on a narrow screen.
+- **Data.** The page's data sits in a view custom property bound to an expression that ticks (`now(5000)`) with a script transform that makes one call, `return project.<module>.get<Name>()`. Components bind to parts of it, such as `{view.custom.home.alarms.text}`.
+- **Components.** Reusable pieces are views with parameters in the `library` project, embedded with an Embedded View or repeated with a Flex Repeater: `Hmi/AnalogIndicator` for a value with its range, `Hmi/AlarmCounts` for alarm counts by priority. A new one goes there too, so every project can use it.
+- **Style.** Components name `Hmi/*` classes rather than carry styles. Inline styles are kept to layout gaps and colours that come from data. The gateway drops what a class can't hold (`gap`, `height`, the `border` shorthand, CSS variables), so the stylesheet (`library`'s `stylesheet.css`) holds those, keyed on the same class names.
+- **Messages and writes.** A page-scoped message (`system.perspective.sendMessage`) links a selection to a detail panel on the same page; a session-scoped one refreshes other tabs. Writes go through the gateway, with `system.util.sendRequest` and a gateway message handler that validates them.
+- **Popups.** Equipment detail (level 3) opens as a popup view, with the equipment's id and tag path as parameters.
+- **8.1 and 8.3.** Views, style classes and scripts are the same files on both lines. Only the gateway events differ: 8.1 keeps them in `ignition/event-scripts/data.bin`, built from the 8.3 files by `scripts/generate-event-scripts.sh`.
+
 <!-- ignite: project
 ## The application
 
@@ -162,7 +198,8 @@ The same checks are available as [poe](https://poethepoet.natn.io/) tasks (`uv r
 | `sync-check` | `forgepy sync --check`: fails if the configs in `.forgepy/` are out of date |
 | `security` | `osv-scanner scan -r .` (needs OSV-Scanner installed) |
 | `views` | `scripts/view_scripts.py`: the scripts inside the views (transforms, events, message handlers, custom methods) as Perspective runs them, through pyflakes and the Jython 2.7 checks; warns about a transform that isn't one call into a script module (`--strict` fails on it) |
-| `scaffold` | `scripts/scaffold.py`: starts a script module (with its test), a named query or a page view, laid out to pass every check (`module`, `query`, `view`; see its `--help`) |
+| `scaffold` | `scripts/scaffold.py`: starts an Ignition project, a script module (with its test), a named query or a page view, laid out to pass every check (`project`, `module`, `query`, `view`; see its `--help`) |
+| `styles` | `scripts/styles.py`: checks that `library/README.md` lists every style class in `library`, and no others |
 | `adopt` | `scripts/adopt.py`: brings Designer-written scripts into the checks ([Adopting an existing project](#adopting-an-existing-project)) |
 
 ## Adopting an existing project

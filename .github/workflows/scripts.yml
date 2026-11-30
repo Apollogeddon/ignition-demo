@@ -68,9 +68,9 @@ jobs:
       - name: Test the scripts
         run: uv run --frozen --project projects pytest -q -p no:cacheprovider scripts/tests
       # transforms, events, message handlers and custom methods inside the views
-      - name: Check the scripts in the views
+      - name: Check the scripts in the views, and the library's style class catalog
         working-directory: projects
-        run: uv run --frozen poe views
+        run: uv run --frozen poe views && uv run --frozen poe styles
       # database/init as PostgreSQL's entrypoint runs it, then each named query in a rolled-back transaction
       - name: Test the named queries against the schema
         env:

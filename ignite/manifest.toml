@@ -43,6 +43,7 @@ paths = [
   "projects/library/src/ignition",
   "projects/library/src/com.inductiveautomation.perspective",
   "projects/library/tests",
+  "projects/library/README.md",
 ]
 
 [seeded]
@@ -60,6 +61,19 @@ paths = [
 [example]
 name = "waterworks"
 paths = [
+  # the example's own style classes; a project builds on Hmi/*
+  "projects/library/src/com.inductiveautomation.perspective/style-classes/Alarm",
+  "projects/library/src/com.inductiveautomation.perspective/style-classes/Banner",
+  "projects/library/src/com.inductiveautomation.perspective/style-classes/Card",
+  "projects/library/src/com.inductiveautomation.perspective/style-classes/Heat",
+  "projects/library/src/com.inductiveautomation.perspective/style-classes/Kpi",
+  "projects/library/src/com.inductiveautomation.perspective/style-classes/Layout",
+  "projects/library/src/com.inductiveautomation.perspective/style-classes/Pill",
+  "projects/library/src/com.inductiveautomation.perspective/style-classes/Plant",
+  "projects/library/src/com.inductiveautomation.perspective/style-classes/Progress",
+  "projects/library/src/com.inductiveautomation.perspective/style-classes/Section",
+  "projects/library/src/com.inductiveautomation.perspective/style-classes/Shell",
+  "projects/library/src/com.inductiveautomation.perspective/style-classes/Text",
   "projects/library/src/udts/equipment",
   "projects/library/src/udts/subTypes",
   "projects/project/src/ignition/script-python/project/alarms",

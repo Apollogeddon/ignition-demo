@@ -29,6 +29,16 @@ A `PostToolUse` hook (`.claude/hooks/read_counter.py`) reminds you past 10 Read/
   - **commits:** `npx commitlint --from origin/main --to HEAD` (CI's `commits / lint` also checks the PR title).
 - Run `/code-review` (medium+) on non-trivial diffs before considering them done; use `/simplify` as a cleanup pass afterward.
 
+## Principles
+
+1. **Everything covered is code:** a gateway is rebuilt from the repository, not configured by hand (Practices, Not covered yet, lists the gaps).
+2. **One owner per setting:** the image, the chart or OpenTofu, never two.
+3. **Immutable releases:** changing a gateway means shipping an image; rolling back means the previous tag.
+4. **Checks before review:** formatted, linted, typed and tested before a person reads it.
+5. **Safe by default:** no default passwords, no secrets in git, no infrastructure change without the user.
+
+Before UI or script work in `projects/`, read `projects/README.md` (Design principles: ISA-101 high-performance HMI, Perspective and script rules; How views are built; Script conventions) and `projects/library/README.md` (the shared modules, components and `Hmi/*` style classes).
+
 ## Architecture
 
 Ignition 8.1 or 8.3 as code: one repository builds the gateway image, its configuration and its projects.
@@ -61,7 +71,8 @@ Ignition 8.1 or 8.3 as code: one repository builds the gateway image, its config
 - **An Ignition version:** follow `/bump-ignition`; `scripts/check-ignition-versions.sh` lists every place still on the old release.
 - **A `resource.json`:** keep it sanitised (`scripts/sanitise.py --fix`), and regenerate the 8.1 event scripts with `scripts/generate-event-scripts.sh` when a gateway event, timer or message handler changes.
 - **A UDT** (`projects/library/src/udts`): on a running develop gateway, import the edited file (8.3: `POST /data/api/v1/tags/import`) before the project is scanned, as the update event exports the gateway's definitions back over the files.
-- **A project script, named query, view or UDT:** start with `/new-script`, `/new-query`, `/new-view` or `/edit-udt` (`uv run poe scaffold` lays the files out); a script from the Designer or another project goes through `/adopt-script`.
+- **A project script, named query, view, UDT or project:** start with `/new-script`, `/new-query`, `/new-view`, `/edit-udt` or `/new-project` (`uv run poe scaffold` lays the files out); a script from the Designer or another project goes through `/adopt-script`.
+- **A style class or a library component:** add it to `projects/library/README.md`'s catalog (`uv run poe styles` checks it).
 - **A project script:** Jython 2.7 rules (type comments, `.format()`, `from .code import *` in `__init__.py`, listed in `resource.json`), plus a test in `projects/<project>/tests`. A script inside a view (a transform, event or handler) is checked by `uv run poe views`; keep a transform to one call into a script module.
 - **A workflow:** actionlint, the job table in `.github/WORKFLOWS.md`, and the `changes` filter in `.index.yml` if it adds paths.
 - **A significant decision** (a pattern others will follow, something hard to reverse, or an alternative ruled out): a record in `.claude/decisions/`, from the template in its `README.md`.

@@ -1,0 +1,12 @@
+{
+  "base": {
+    "style": {
+      "borderRadius": "2px",
+      "fontSize": "12px",
+      "fontVariantNumeric": "tabular-nums",
+      "fontWeight": "600",
+      "padding": "2px 8px",
+      "whiteSpace": "nowrap"
+    }
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "base": {
+    "style": {
+      "borderRadius": "2px",
+      "color": "#F2F2F2",
+      "fontSize": "14px",
+      "padding": "6px 10px",
+      "textDecoration": "none"
+    }
+  }
+}
