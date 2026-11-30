@@ -360,13 +360,25 @@ resource "kubernetes_cron_job_v1" "backup" {
               # written under a temporary name and renamed once complete, so a
               # failed run never leaves a truncated backup to restore. curl retries
               # a refused connection (a network policy can hold a new pod for a few
-              # seconds) and a transient answer such as a 503 during a failover.
+              # seconds). In a pair the gateway refuses a backup with a 5xx while its
+              # redundant peer is away, as after a restart or a failover, until the
+              # two reconnect: the job waits for that, up to 10 minutes, and gives up
+              # at once on any other answer, such as a 401 for a wrong API key.
               command = ["sh", "-ec", <<-EOT
                 rm -f /backups/*.partial
                 f="/backups/gateway-$(date -u +%Y%m%dT%H%M%SZ).gwbk"
-                set -- -sSf --max-time 900 --retry 6 --retry-delay 10 --retry-connrefused -o "$f.partial" -H "X-Ignition-API-Token: $GATEWAY_API_TOKEN"
+                set -- -sS --max-time 900 --retry 6 --retry-delay 10 --retry-connrefused -o "$f.partial" -w '%%{http_code}' -H "X-Ignition-API-Token: $GATEWAY_API_TOKEN"
                 if [ -s /ca/ca.crt ]; then set -- "$@" --cacert /ca/ca.crt; fi
-                curl "$@" "$GATEWAY_URL/data/api/v1/backup"
+                deadline=$(($(date +%s) + 600))
+                while :; do
+                  code=$(curl "$@" "$GATEWAY_URL/data/api/v1/backup") || code=000
+                  [ "$code" = 200 ] && break
+                  echo "the gateway answered $code: $(head -c 300 "$f.partial" 2>/dev/null)"
+                  rm -f "$f.partial"
+                  case "$code" in 5*|000) ;; *) exit 1 ;; esac
+                  [ "$(date +%s)" -lt "$deadline" ] || exit 1
+                  sleep 15
+                done
                 mv "$f.partial" "$f"
                 find /backups -name '*.gwbk' -mmin +${var.backup.retention_days * 1440} -print -delete
                 ls -l /backups

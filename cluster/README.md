@@ -236,6 +236,8 @@ After the apply:
 | `database-backup` | `pg_dump -Fc` | 02:23 | `pg_restore` |
 | `ignition-backup` (8.3) | a `.gwbk` from `GET /data/api/v1/backup` through the ingress, checked against its TLS Secret's `ca.crt` | 02:47 | the gateway's web UI, or the chart's `ignition.restore` on an empty data volume |
 
+A pair's gateway refuses a backup while its redundant peer is away, as after a restart or a failover, so `ignition-backup` waits up to 10 minutes for the two to reconnect. It fails at once on any other refusal, such as a wrong API key, and logs the gateway's answer.
+
 Copy the claims off the cluster too (Velero, or `kubectl cp`).
 
 `scripts/restore-drill.sh` proves a gateway backup restores: it copies the newest `.gwbk` off `ignition-backup`, restores it into a fresh gateway from the same image with Ignition's `-r`, and checks every resource in the running gateway's `core` configuration came back. The e2e pipeline runs it on every deploy. To run it against your own environment, from somewhere `kubectl` and Docker both reach:

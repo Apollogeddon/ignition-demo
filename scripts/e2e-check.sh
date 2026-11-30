@@ -35,6 +35,7 @@
 #   EXPECT_HSTS        whether HTTPS must send Strict-Transport-Security (true); false where hsts_max_age is 0
 #   METRICS            whether the gateway module's metrics exporter must read each gateway (true)
 #   WAIT_SECONDS       how long each check retries (300); INTERVAL seconds between tries (10)
+#   BACKUP_WAIT_SECONDS how long a backup job may take (900): a gateway's waits up to 10 minutes for its redundant peer
 set -euo pipefail
 
 root="$(cd "$(dirname "$0")/.." && pwd)"
@@ -50,6 +51,7 @@ EXPECT_HSTS=${EXPECT_HSTS:-true}
 METRICS=${METRICS:-true}
 WAIT_SECONDS=${WAIT_SECONDS:-300}
 INTERVAL=${INTERVAL:-10}
+BACKUP_WAIT_SECONDS=${BACKUP_WAIT_SECONDS:-900}
 
 https=(-sS --max-time 20)
 if [ -n "${CA_FILE:-}" ]; then https+=(--cacert "${CA_FILE}"); fi
@@ -213,7 +215,7 @@ if [ "${METRICS}" = true ]; then check "the metrics exporter reads each gateway"
 for cronjob in ${BACKUP_CRONJOBS}; do
   job="${cronjob}-e2e-$(date +%s)"
   if kubectl -n "${NAMESPACE}" create job "${job}" --from="cronjob/${cronjob}" >/dev/null; then
-    check "the ${cronjob} CronJob's job completes" backup_job
+    WAIT_SECONDS=${BACKUP_WAIT_SECONDS} check "the ${cronjob} CronJob's job completes" backup_job
   else
     echo "FAIL the ${cronjob} CronJob's job could not be created"
     failures=$((failures + 1))

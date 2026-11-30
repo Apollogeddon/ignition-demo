@@ -239,6 +239,8 @@ After the apply:
 | `database-backup` | `pg_dump -Fc` | 02:23 | `pg_restore` |
 | `ignition-backup` (8.3) | a `.gwbk` from `GET /data/api/v1/backup` through the ingress, checked against its TLS Secret's `ca.crt` | 02:47 | the gateway's web UI, or the chart's `ignition.restore` on an empty data volume |
 
+A pair's gateway refuses a backup while its redundant peer is away, as after a restart or a failover, so `ignition-backup` waits up to 10 minutes for the two to reconnect. It fails at once on any other refusal, such as a wrong API key, and logs the gateway's answer.
+
 Copy the claims off the cluster too (Velero, or `kubectl cp`).
 
 ### Proving a backup restores
