@@ -1,4 +1,4 @@
-# Only the gateway's inputs go into the build context
+# Only the images' inputs go into the build context
 *
 !gateway/modules/
 !gateway/assets/
@@ -8,6 +8,9 @@
 !gateway/api-token.sh
 !gateway/api_token_grant.py
 !gateway/trial-keepalive.sh
+# the develop stack's config service (develop/config/Dockerfile)
+!develop/config/tofurc
+!develop/config/apply.sh
 # each project's src (`ignite sync` writes one line per project between these markers)
 # ignite: projects
 !projects/library/src/

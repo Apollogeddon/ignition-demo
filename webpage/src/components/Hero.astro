@@ -40,8 +40,8 @@ docker compose -f develop/docker-compose.yml up -d --build
       </button>
     </div>
     <p class="quick-note">
-      On Ignition 8.3 (the default), then apply <code>develop/config</code> to create the database connection:
-      see <a href={`${base}/docs/guides/getting-started/#3-create-the-gateway-resources-83`}>Getting started, step 3</a>.
+      Set the passwords and <code>GATEWAY_API_TOKEN</code> in <code>develop/.env</code> first; the stack then
+      configures its own gateway. See <a href={`${base}/docs/guides/getting-started/#2-start-the-develop-stack`}>Getting started</a>.
     </p>
   </div>
 </section>

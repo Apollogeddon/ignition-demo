@@ -22,24 +22,20 @@ Every command runs from the repository root. Compose is `docker compose -f devel
    until [ "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8088/data/perspective/client/project)" = 200 ]; do sleep 5; done
    ```
 
-4. **8.3 config stage.** It needs the Ignition provider mirror (see `cluster/README.md`, or `/validate`). Then **stop and ask** before the apply:
+4. **8.3 config stage.** `up` also starts the one-shot `config` service, which applies `develop/config` to this local gateway once its API answers (its state is on the `config-state` volume). Tell the user that before the first `up`. Check it finished:
 
    ```sh
-   set -a; . develop/.env; set +a
-   export IGNITION_TOKEN="$GATEWAY_API_TOKEN" TF_VAR_db_password="$DB_PASSWORD"
-   tofu -chdir=develop/config init
-   tofu -chdir=develop/config plan     # show the user the plan
-   tofu -chdir=develop/config apply    # only once the user says so
+   docker compose -f develop/docker-compose.yml logs config | tail -5   # ends "The develop gateway is configured"
    ```
 
-   On 8.1 there is no config stage: the gateway seeds itself from `gateway/seed/seed.json`.
+   After a change to `develop/config` or the `resources` module, re-run it only once the user says so: `docker compose -f develop/docker-compose.yml run --rm config`. On 8.1 it exits at once: the gateway seeds itself from `gateway/seed/seed.json`.
 
 5. Report the gateway URL (<http://localhost:8088>, user `admin`) and the database (`localhost:5432`, `demo`). Don't print the passwords.
 
 ## Down
 
 - `docker compose -f develop/docker-compose.yml down` keeps the data volumes.
-- `down -v` deletes the gateway's and the database's data, and `develop/config`'s state then no longer matches the gateway. Run it only when the user asks for a reset. Afterwards, remove `develop/config/terraform.tfstate*` only with their go-ahead.
+- `down -v` deletes the gateway's and the database's data, and the `config` service's state with them, so the next `up` configures the new gateway from scratch. Run it only when the user asks for a reset.
 
 ## Troubleshooting
 

@@ -5,6 +5,8 @@
 #   cp develop/.env.example develop/.env      # then set the passwords
 #   docker compose -f develop/docker-compose.yml up -d --build
 #
+# On 8.3 the `config` service then configures the gateway (develop/config), with no OpenTofu needed here.
+#
 # Gateway: http://localhost:${GATEWAY_HTTP_PORT:-8088} (admin / IGNITION_ADMIN_PASSWORD)
 # The Designer writes straight into projects/*/src; test and commit from there.
 name: ignition
@@ -68,6 +70,27 @@ services:
       retries: 30
       start_period: 60s
 
+  # 8.3: applies develop/config (the cluster's resources module) once the gateway's API answers,
+  # then exits; 8.1 seeds itself, so it exits at once. Re-run it after changing develop/config:
+  #   docker compose -f develop/docker-compose.yml run --rm config
+  config:
+    build:
+      context: ..
+      dockerfile: develop/config/Dockerfile
+    image: ignition-config:develop
+    environment:
+      IGNITION_VERSION: ${IGNITION_VERSION:-8.3.10}
+      TF_VAR_gateway_url: http://gateway:8088
+      TF_VAR_ignition_token: ${GATEWAY_API_TOKEN:-}
+      TF_VAR_db_password: ${DB_PASSWORD:?set it in develop/.env}
+    volumes:
+      - ..:/repo:ro
+      - config-state:/state
+    depends_on:
+      gateway:
+        condition: service_started
+    restart: "no"
+
   database:
     image: docker.io/library/postgres:17
     hostname: database
@@ -89,3 +112,4 @@ services:
 volumes:
   gateway-data:
   database-data:
+  config-state:
