@@ -70,3 +70,20 @@ run "historian_pruning_in_whole_months" {
   }
   expect_failures = [var.historian]
 }
+
+run "connection_options_for_a_managed_database" {
+  command = plan
+  variables {
+    database = {
+      host     = "db.example.com"
+      name     = "scada"
+      user     = "ignition"
+      password = "secret"
+      options  = "sslmode=require"
+    }
+  }
+  assert {
+    condition     = ignition_database_connection.demo.connect_url == "jdbc:postgresql://db.example.com:5432/scada?sslmode=require"
+    error_message = "The connection URL doesn't carry the JDBC options."
+  }
+}

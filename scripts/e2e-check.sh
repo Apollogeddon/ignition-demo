@@ -31,6 +31,7 @@
 #   GATEWAYS           how many gateway pods must be Ready (2: a redundant pair)
 #   CONNECTION         the gateway's database connection (demo)
 #   DATABASE_POD       the database pod, whose postgres container runs the query (database-0)
+#   DATABASE_URL       an external database's postgresql:// URL: count queries it with psql from here instead
 #   BACKUP_CRONJOBS    CronJobs to run once and wait for ("ignition-backup database-backup"); empty for none
 #   EXPECT_HSTS        whether HTTPS must send Strict-Transport-Security (true); false where hsts_max_age is 0
 #   METRICS            whether the gateway module's metrics exporter must read each gateway (true)
@@ -173,8 +174,12 @@ count() {
   # psql over the container's socket, as the database's own user, from the
   # container's environment
   # shellcheck disable=SC2016
-  rows=$(kubectl -n "${NAMESPACE}" exec -i "${DATABASE_POD}" -c postgres -- \
-    sh -c 'psql -X -v ON_ERROR_STOP=1 -tA -U "$POSTGRES_USER" -d "$POSTGRES_DB"' <<<"$1")
+  if [ -n "${DATABASE_URL:-}" ]; then
+    rows=$(psql -X -v ON_ERROR_STOP=1 -tA "${DATABASE_URL}" <<<"$1")
+  else
+    rows=$(kubectl -n "${NAMESPACE}" exec -i "${DATABASE_POD}" -c postgres -- \
+      sh -c 'psql -X -v ON_ERROR_STOP=1 -tA -U "$POSTGRES_USER" -d "$POSTGRES_DB"' <<<"$1")
+  fi
   rows=$(tr -d '[:space:]' <<<"${rows}")
   echo "${rows} row(s)"
   [[ "${rows}" =~ ^[0-9]+$ ]] && [ "${rows}" -gt 0 ]

@@ -151,3 +151,39 @@ run "passphrase_of_16_characters" {
   }
   expect_failures = [var.state_passphrase]
 }
+
+run "the_platform_database_by_default" {
+  command = plan
+  assert {
+    condition     = module.platform.db_host == "database.ignition.svc"
+    error_message = "Without external_database the platform module must run the database."
+  }
+  assert {
+    condition     = nonsensitive(local.database_url) == "jdbc:postgresql://database.ignition.svc:5432/demo"
+    error_message = "The gateway must reach the platform's database by its Service."
+  }
+}
+
+run "an_external_database" {
+  command = plan
+  variables {
+    external_database = {
+      host     = "db.example.com"
+      name     = "scada"
+      user     = "ignition"
+      password = "a password for tests only"
+    }
+  }
+  assert {
+    condition     = module.platform.db_host == null && module.platform.db_backup_claim == null
+    error_message = "With external_database the platform module must run no database, and back none up."
+  }
+  assert {
+    condition     = nonsensitive(local.database_url) == "jdbc:postgresql://db.example.com:5432/scada?sslmode=require"
+    error_message = "The gateway must reach the external database over TLS by default."
+  }
+  assert {
+    condition     = nonsensitive(output.database.host) == "db.example.com"
+    error_message = "The config stage must get the external database."
+  }
+}

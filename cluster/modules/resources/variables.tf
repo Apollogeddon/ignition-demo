@@ -6,6 +6,8 @@ variable "database" {
     name     = string
     user     = string
     password = string
+    # JDBC connection options, such as sslmode=require for a managed database
+    options = optional(string, "")
   })
   sensitive = true
 }

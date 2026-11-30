@@ -1,6 +1,6 @@
 """The ignite command line.
 
-ignite init my-plant [--example | --no-81] [--deploy kubernetes|none] [--single-gateway]
+ignite init my-plant [--example | --no-81] [--deploy kubernetes|none] [--single-gateway] [--external-database]
             [--owner USER] [--repository OWNER/NAME] [--ref REF]
 ignite sync [--ref REF] [--check] [--force]
 ignite doctor
@@ -86,6 +86,12 @@ def _parser() -> argparse.ArgumentParser:
         default=2,
         help="one gateway instead of a redundant Master/Backup pair",
     )
+    p.add_argument(
+        "--external-database",
+        action="store_true",
+        help="production uses a PostgreSQL server you run (a managed one, say) instead of one the stack "
+        "runs: external_database in the example tfvars, and scripts/db-init.sh applies its schema",
+    )
     p.add_argument("--owner", help="the GitHub user or @org/team that reviews everything, for CODEOWNERS")
     p.add_argument("--repository", help="the GitHub repository it will live in, as owner/name, for SECURITY.md")
     p.add_argument("--ref", default=DEFAULT_REF, help=f"the template's branch, tag or commit (default: {DEFAULT_REF})")
@@ -143,7 +149,14 @@ def _init(args: argparse.Namespace) -> int:
         repository=args.repository,
         force=args.force,
         git=args.git,
-        choices=(choices := Choices(lines=args.lines, deploy=args.deploy, gateways=args.gateways)),
+        choices=(
+            choices := Choices(
+                lines=args.lines,
+                deploy=args.deploy,
+                gateways=args.gateways,
+                external_database=args.external_database,
+            )
+        ),
     )
     what = f"the {EXAMPLE.title()} example" if args.example else "the starter project"
     print(f"Made {name} in {target} with {what}: {len(written)} files.")

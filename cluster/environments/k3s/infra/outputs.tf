@@ -20,15 +20,9 @@ output "admin_password" {
 }
 
 output "database" {
-  description = "Database connection details, as the gateways reach it"
-  value = {
-    host     = module.platform.db_host
-    port     = module.platform.db_port
-    name     = module.platform.db_name
-    user     = module.platform.db_user
-    password = module.platform.db_password
-  }
-  sensitive = true
+  description = "Database connection details, as the gateways reach it: the platform module's, or external_database"
+  value       = local.database
+  sensitive   = true
 }
 
 output "api_token" {

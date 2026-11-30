@@ -173,3 +173,18 @@ variable "gateway_atomic" {
   type        = bool
   default     = true
 }
+
+variable "external_database" {
+  description = "A PostgreSQL database the gateway uses instead of one the platform module runs (null: the module runs its own). Apply its schema first (scripts/db-init.sh); its backups are its owner's."
+  type = object({
+    host     = string
+    port     = optional(number, 5432)
+    name     = string
+    user     = string
+    password = string
+    # JDBC connection options; a managed database usually needs TLS
+    options = optional(string, "sslmode=require")
+  })
+  default   = null
+  sensitive = true
+}

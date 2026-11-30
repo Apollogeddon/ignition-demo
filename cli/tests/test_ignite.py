@@ -448,3 +448,16 @@ def test_every_marker_tag_is_one_ignite_knows(template: Path) -> None:
                 continue
             for tag in marker.findall(text):
                 assert set(tag.split("+")) <= known, (path, tag)
+
+
+def test_an_external_database_project(tmp_path: Path, template: Path) -> None:
+    target = made(tmp_path, template, Choices(external_database=True))
+    tfvars = (target / "cluster/environments/k3s/infra/k3s.example.tfvars").read_text()
+    assert '\nexternal_database = {\n  host     = "db.example.com"' in tfvars and "ignite: external-db" not in tfvars
+    assert (
+        "external_database = {"
+        not in (
+            made(tmp_path, template, Choices(), "bundled") / "cluster/environments/k3s/infra/k3s.example.tfvars"
+        ).read_text()
+    )
+    assert sync(target, ref=None, source=None, check=True, force=False).changes is False

@@ -9,7 +9,7 @@ resource "ignition_database_connection" "demo" {
   description = "Demo application database (managed by OpenTofu)"
   type        = "PostgreSQL"
   translator  = "POSTGRES"
-  connect_url = "jdbc:postgresql://${var.database.host}:${var.database.port}/${var.database.name}"
+  connect_url = "jdbc:postgresql://${var.database.host}:${var.database.port}/${var.database.name}${var.database.options == "" ? "" : "?${var.database.options}"}"
   username    = var.database.user
   password    = var.database.password
 }

@@ -20,6 +20,12 @@ variable "create_namespace" {
   default     = true
 }
 
+variable "database" {
+  description = "Run the PostgreSQL database in the namespace; false when the gateway uses an external one (its schema is then the database owner's to apply, with scripts/db-init.sh, and so are its backups)"
+  type        = bool
+  default     = true
+}
+
 variable "db_init_dir" {
   description = "Folder of *.sql files run, in name order, when the database is first created"
   type        = string

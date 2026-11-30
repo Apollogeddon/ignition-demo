@@ -12,11 +12,11 @@ variables {
 run "unprefixed_names_by_default" {
   command = plan
   assert {
-    condition     = kubernetes_stateful_set_v1.db.metadata[0].name == "database" && output.db_host == "database.ignition.svc"
+    condition     = kubernetes_stateful_set_v1.db[0].metadata[0].name == "database" && output.db_host == "database.ignition.svc"
     error_message = "Without name, the database keeps its unprefixed name."
   }
   assert {
-    condition     = kubernetes_stateful_set_v1.db.spec[0].template[0].spec[0].container[0].image == "docker.io/library/postgres:17.12"
+    condition     = kubernetes_stateful_set_v1.db[0].spec[0].template[0].spec[0].container[0].image == "docker.io/library/postgres:17.12"
     error_message = "The database image is not pinned to a minor release."
   }
 }
@@ -29,9 +29,9 @@ run "prefixes_names" {
   }
   assert {
     condition = alltrue([
-      kubernetes_stateful_set_v1.db.metadata[0].name == "site-a-database",
-      kubernetes_secret_v1.db.metadata[0].name == "site-a-database",
-      kubernetes_config_map_v1.db_init.metadata[0].name == "site-a-database-init",
+      kubernetes_stateful_set_v1.db[0].metadata[0].name == "site-a-database",
+      kubernetes_secret_v1.db[0].metadata[0].name == "site-a-database",
+      kubernetes_config_map_v1.db_init[0].metadata[0].name == "site-a-database-init",
       kubernetes_secret_v1.registry[0].metadata[0].name == "site-a-registry",
       kubernetes_cron_job_v1.db_backup[0].metadata[0].name == "site-a-database-backup",
       output.db_host == "site-a-database.ignition.svc",
@@ -39,7 +39,7 @@ run "prefixes_names" {
     error_message = "name does not prefix every resource."
   }
   assert {
-    condition     = kubernetes_stateful_set_v1.db.spec[0].selector[0].match_labels["app.kubernetes.io/name"] == "site-a-database"
+    condition     = kubernetes_stateful_set_v1.db[0].spec[0].selector[0].match_labels["app.kubernetes.io/name"] == "site-a-database"
     error_message = "Two deployments' databases would select each other's pods."
   }
 }
@@ -75,7 +75,7 @@ run "backs_up_the_database" {
     error_message = "The backup volume does not fall back to storage_class."
   }
   assert {
-    condition     = length(kubernetes_network_policy_v1.db.spec[0].ingress[0].from) == 2
+    condition     = length(kubernetes_network_policy_v1.db[0].spec[0].ingress[0].from) == 2
     error_message = "The database's NetworkPolicy does not let the backup job in."
   }
 }
@@ -86,7 +86,7 @@ run "no_backup_when_null" {
     db_backup = null
   }
   assert {
-    condition     = length(kubernetes_cron_job_v1.db_backup) == 0 && length(kubernetes_network_policy_v1.db.spec[0].ingress[0].from) == 1
+    condition     = length(kubernetes_cron_job_v1.db_backup) == 0 && length(kubernetes_network_policy_v1.db[0].spec[0].ingress[0].from) == 1
     error_message = "db_backup = null still creates the backup job or lets it in."
   }
 }
@@ -97,4 +97,26 @@ run "retention_of_at_least_a_day" {
     db_backup = { retention_days = 0 }
   }
   expect_failures = [var.db_backup]
+}
+
+run "no_database_for_an_external_one" {
+  command = plan
+
+  variables {
+    database = false
+  }
+
+  assert {
+    condition = (
+      length(kubernetes_stateful_set_v1.db) == 0 && length(kubernetes_secret_v1.db) == 0 &&
+      length(kubernetes_service_v1.db) == 0 && length(kubernetes_network_policy_v1.db) == 0 &&
+      length(kubernetes_cron_job_v1.db_backup) == 0 && length(kubernetes_persistent_volume_claim_v1.db_backup) == 0
+    )
+    error_message = "With database = false the module must create no database, and no backup of one."
+  }
+
+  assert {
+    condition     = output.db_host == null && output.db_password == null && output.db_backup_claim == null
+    error_message = "With database = false the db_ outputs must be null."
+  }
 }
