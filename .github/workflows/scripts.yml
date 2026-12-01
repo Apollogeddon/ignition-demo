@@ -47,6 +47,7 @@ jobs:
     timeout-minutes: 10
     permissions:
       contents: read
+    # ignite: postgres only
     # the named query tests run against the real schema: the version the platform module deploys
     services:
       postgres:
@@ -57,6 +58,7 @@ jobs:
           - 5432:5432
         options: >-
           --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+    # ignite: end postgres
     steps:
       - name: Check out
         uses: actions/checkout@v7
@@ -71,16 +73,22 @@ jobs:
       - name: Check the scripts in the views, and the library's style class catalog
         working-directory: projects
         run: uv run --frozen poe views && uv run --frozen poe styles
-      # database/init as PostgreSQL's entrypoint runs it, then each named query in a rolled-back transaction
+      # database/init as PostgreSQL's entrypoint runs it, then each named query in a rolled-back transaction;
+      # on SQL Server or MySQL, each query's parameters against its resource.json only
       - name: Test the named queries against the schema
         env:
+          PYTHONDONTWRITEBYTECODE: "1"
+          # ignite: postgres only
           PGPASSWORD: postgres
           DATABASE_URL: postgresql://postgres:postgres@localhost:5432/postgres
           REQUIRE_DATABASE: "1"
+          # ignite: end postgres
         run: |
+          # ignite: postgres only
           for file in database/init/*.sql; do
             psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -q -f "$file"
           done
+          # ignite: end postgres
           uv run --no-project --with pytest --with 'psycopg[binary]==3.3.3' pytest -q database/tests
       - name: Test the Ignition version check
         run: bash scripts/tests/check-ignition-versions_test.sh

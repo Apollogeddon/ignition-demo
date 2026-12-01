@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Tests for db-init.sh, with psql stubbed: every init file is applied in name order, each in a single
 # transaction; a database that already has tables is refused unless FORCE=1; and DATABASE_URL is required.
+# mysql:// and sqlserver:// URLs go to mysql and sqlcmd, stubbed the same way, with the URL taken apart.
 set -euo pipefail
 script="$(cd "$(dirname "$0")/.." && pwd)/db-init.sh"
 work=$(mktemp -d)
@@ -21,7 +22,26 @@ case "$*" in
   *) echo "unexpected psql $*" >&2; exit 2 ;;
 esac
 STUB
-chmod +x "${work}/bin/psql"
+# mysql: the same, reading the file from stdin, and recording its connection arguments
+cat > "${work}/bin/mysql" <<'STUB'
+#!/usr/bin/env bash
+echo "$*" >"${STUB_DIR}/args"
+case "$*" in
+  *information_schema.tables*) echo "${STUB_TABLES}" ;;
+  *) cat >/dev/null; echo applied >>"${STUB_DIR}/applied" ;;
+esac
+STUB
+# sqlcmd: the same, with the file in -i
+cat > "${work}/bin/sqlcmd" <<'STUB'
+#!/usr/bin/env bash
+echo "$*" >"${STUB_DIR}/args"
+case "$*" in
+  *information_schema.tables*) echo "${STUB_TABLES}" ;;
+  *" -i "*) echo "${@: -1}" >>"${STUB_DIR}/applied" ;;
+  *) echo "unexpected sqlcmd $*" >&2; exit 2 ;;
+esac
+STUB
+chmod +x "${work}/bin/psql" "${work}/bin/mysql" "${work}/bin/sqlcmd"
 
 # run <tables> [env...]: the script's exit status against a database with that many tables
 run() {
@@ -40,5 +60,13 @@ check "and nothing is applied" "$([ -e "${work}/applied" ] && echo applied || ec
 check "FORCE=1 applies anyway" "$(run 3 FORCE=1)" 0
 rc=0; env -u DATABASE_URL PATH="${work}/bin:${PATH}" "${script}" >/dev/null 2>&1 || rc=$?
 check "DATABASE_URL is required" "$([ "${rc}" -ne 0 ] && echo refused || echo ran)" refused
+
+check "MySQL gets every file" "$(run 0 DATABASE_URL=mysql://u:p@db.test:3307/x)" 0
+check "with the URL's parts" "$(cat "${work}/args")" "-h db.test -P 3307 -u u x"
+check "MySQL with tables is refused" "$(run 2 DATABASE_URL=mysql://u:p@db.test/x)" 1
+check "SQL Server gets every file" "$(run 0 'DATABASE_URL=sqlserver://u:p@db.test/x?encrypt=true&trustServerCertificate=true')" 0
+check "in name order" "$(xargs -n1 basename <"${work}/applied" | paste -sd ' ')" "01-schema.sql 02-seed.sql"
+check "on its default port, trusting the certificate" "$(cut -d' ' -f1-8 "${work}/args")" "-S db.test,1433 -U u -d x -b -C"
+check "another scheme is refused" "$(run 0 DATABASE_URL=oracle://u:p@db.test/x)" 2
 
 exit "${failures}"

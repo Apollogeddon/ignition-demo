@@ -87,3 +87,58 @@ run "connection_options_for_a_managed_database" {
     error_message = "The connection URL doesn't carry the JDBC options."
   }
 }
+
+run "sql_server" {
+  command = plan
+  variables {
+    database = {
+      engine   = "sqlserver"
+      host     = "db.example.com"
+      name     = "scada"
+      user     = "ignition"
+      password = "secret"
+      options  = "encrypt=true"
+    }
+  }
+  assert {
+    condition = (
+      ignition_database_connection.demo.type == "Microsoft SQLServer" && ignition_database_connection.demo.translator == "MSSQL" &&
+      ignition_database_connection.demo.connect_url == "jdbc:sqlserver://db.example.com:1433;databaseName=scada;encrypt=true"
+    )
+    error_message = "A SQL Server connection takes the Microsoft SQLServer driver, the MSSQL translator and its own URL form."
+  }
+}
+
+run "mysql_through_the_mariadb_driver" {
+  command = plan
+  variables {
+    database = {
+      engine   = "mysql"
+      host     = "db.example.com"
+      name     = "scada"
+      user     = "ignition"
+      password = "secret"
+    }
+  }
+  assert {
+    condition = (
+      ignition_database_connection.demo.type == "MariaDB" && ignition_database_connection.demo.translator == "MYSQL" &&
+      ignition_database_connection.demo.connect_url == "jdbc:mariadb://db.example.com:3306/scada"
+    )
+    error_message = "A MySQL connection takes the bundled MariaDB driver and the MYSQL translator."
+  }
+}
+
+run "an_unknown_engine" {
+  command = plan
+  variables {
+    database = {
+      engine   = "oracle"
+      host     = "db.example.com"
+      name     = "scada"
+      user     = "ignition"
+      password = "secret"
+    }
+  }
+  expect_failures = [var.database]
+}

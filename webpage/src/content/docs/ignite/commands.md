@@ -27,6 +27,7 @@ ignite init my-plant --owner my-org/ignition-team --repository my-org/my-plant
 | `--deploy` | Where production runs: `kubernetes` (the default: `cluster/`, the e2e and deploy pipelines), `compose` for one Docker host (`compose/`, with `--single-gateway`), or `none` for the develop stack only, for now ([What a project is made for](../choices/)) |
 | `--single-gateway` | One gateway instead of a redundant Master/Backup pair: `redundancy = false` in the example tfvars, a one-gateway e2e check, and no convergence test |
 | `--external-database` | Production uses a PostgreSQL server you run instead of the stack's own: `external_database` in the example tfvars; apply its schema with `scripts/db-init.sh` |
+| `--database postgres\|sqlserver\|mysql` | The database engine (default `postgres`). SQL Server and MySQL run in the develop stack, and are external in production; not with `--example` ([SQL Server or MySQL](../choices/#sql-server-or-mysql)) |
 | `--owner` | The GitHub user or `org/team` that reviews every change, for `.github/CODEOWNERS` (default: a placeholder) |
 | `--repository` | The GitHub repository it will live in, as `owner/name`, for `.github/SECURITY.md` |
 | `--ref` | The template's branch, tag or commit (default: `main`). `ignite.toml` records it, and `sync` follows it |
