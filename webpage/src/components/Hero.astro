@@ -29,6 +29,11 @@ docker compose -f develop/docker-compose.yml up -d --build
         View on GitHub
       </a>
     </div>
+    <p class="built-on">
+      Built on <a href="https://apollogeddon.github.io/ignition-helm/">ignition-helm</a>, the gateway's Helm charts,
+      and <a href="https://apollogeddon.github.io/ignition-tofu/">ignition-tofu</a>, the OpenTofu provider that
+      configures it.
+    </p>
 
     <div class="quick-install glass">
       <div class="install-header">
@@ -145,7 +150,30 @@ docker compose -f develop/docker-compose.yml up -d --build
     gap: 0.75rem;
     justify-content: center;
     flex-wrap: wrap;
-    margin-bottom: 3.5rem;
+    margin-bottom: 1.25rem;
+  }
+
+  /* the companion projects, one quiet line under the buttons */
+  .built-on {
+    max-width: 36rem;
+    margin: 0 auto 3.5rem;
+    font-size: 0.875rem;
+    line-height: 1.6;
+    color: var(--sl-color-text-muted);
+    text-wrap: balance;
+  }
+
+  .built-on a {
+    color: var(--sl-color-text);
+    font-weight: 500;
+    text-decoration: underline;
+    text-decoration-color: var(--sl-color-hairline);
+    text-underline-offset: 3px;
+    transition: text-decoration-color 0.15s;
+  }
+
+  .built-on a:hover {
+    text-decoration-color: currentColor;
   }
 
   /* the quick start reads as a terminal window: a title row, then the commands */
