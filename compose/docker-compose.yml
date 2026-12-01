@@ -119,7 +119,7 @@ services:
   # PostgreSQL, initialised from database/init on first start. Leave the `database` profile out of
   # COMPOSE_PROFILES, and set DB_HOST, for an external database instead (compose/README.md).
   database:
-    image: docker.io/library/postgres:19.0
+    image: docker.io/library/postgres:17.12
     profiles: [database]
     hostname: database
     restart: unless-stopped
@@ -156,7 +156,7 @@ services:
         condition: service_started
 
   database-backup:
-    image: docker.io/library/postgres:19.0-alpine
+    image: docker.io/library/postgres:17.12-alpine
     profiles: [database]
     restart: unless-stopped
     entrypoint: ["crond", "-f", "-d", "8", "-c", "/backup/crontabs-database"]

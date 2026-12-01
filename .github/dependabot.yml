@@ -88,6 +88,11 @@ updates:
     groups:
       compose:
         patterns: ["*"]
+    # PostgreSQL's majors are moved by hand: a new major can't open the old one's data volume
+    # without pg_upgrade, and from 18 its image keeps the data under a different path
+    ignore:
+      - dependency-name: "*postgres"
+        update-types: ["version-update:semver-major"]
     commit-message:
       prefix: "fix(deps)"
     cooldown:
