@@ -1,6 +1,6 @@
 ---
 title: Keeping current in CI
-order: 4
+order: 5
 description: A scheduled job that checks a project's framework against the template, and one that proposes the update as a pull request.
 ---
 

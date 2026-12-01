@@ -20,10 +20,10 @@ uv tool install "git+https://github.com/apollogeddon/ignition-demo#subdirectory=
 
 | Command | Does |
 | --- | --- |
-| `ignite init <folder>` | Makes a new project from the template: the framework (gateway image, cluster modules, workflows, scripts, agent harness) and a starter project. `--example` brings the Waterworks example instead of the starter, and `--no-81` makes an 8.3-only project; `--owner` and `--repository` fill in `CODEOWNERS` and `SECURITY.md`; `--ref` picks the template's branch, tag or commit. |
+| `ignite init <folder>` | Makes a new project from the template: the framework (gateway image, cluster modules, workflows, scripts, agent harness) and a starter project. `--example` brings the Waterworks example instead of the starter; `--no-81` makes an 8.3-only project, `--deploy none` one with no production deployment yet, and `--single-gateway` one gateway instead of a pair ([what each choice covers](https://apollogeddon.github.io/ignition-demo/docs/ignite/choices/)); `--owner` and `--repository` fill in `CODEOWNERS` and `SECURITY.md`; `--ref` picks the template's branch, tag or commit. |
 | `ignite sync` | Updates the framework files to the template at `--ref` (default: the ref `ignite.toml` records). A framework file you haven't changed is updated; one you have changed is reported and left alone, unless `--force`. Your own files (your projects, schema, environments) are never touched. A project folder you add joins the Dockerfile, `.dockerignore` and develop stack. |
 | `ignite sync --check` | Changes nothing, and exits 1 if the framework files are behind: for CI. |
-| `ignite doctor` | Checks the tools a project needs (git, Docker, uv; Node, OpenTofu and kubectl when you use them), and the project's own setup. |
+| `ignite doctor` | Checks the tools a project needs for its choices (git, Docker, uv; OpenTofu and kubectl for Kubernetes; Node for the commit hooks), and the project's own setup, and prints what it was made for. |
 
 ## How it decides what's whose
 

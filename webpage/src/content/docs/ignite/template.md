@@ -1,6 +1,6 @@
 ---
 title: Changing the template
-order: 5
+order: 6
 description: "For contributors to the template itself: placing a new file, the starter project, Markdown sections, and ignite's own checks."
 ---
 
@@ -51,7 +51,7 @@ uvx --from ./cli ignite init "$TMPDIR/example" --source . --no-git --example
 
 ## Ignition 8.1's parts
 
-A file only 8.1 needs goes under `[line."8.1"]` in `ignite/manifest.toml`, as well as in its class. Lines only 8.1 needs inside a shared file go between `# ignite: 8.1 only` and `# ignite: end 8.1`, indented with them. The wording keeps ruff from taking them for commented-out code. `ignite / starter (8.3 only)` makes a project with `--no-81` and runs its checks.
+A file only one choice needs goes under its tag in `ignite/manifest.toml` (`[line."8.1"]`, `[only.kubernetes]`), as well as in its class. An alternative to the template's own, like `--single-gateway`'s `redundancy = false`, goes in a commented-out `# ignite: <tag> instead` block, which a project with the tag gets uncommented ([How sync works](../sync/#choices)); the template stays the default project, so its CI keeps testing what most projects get. A test in `cli/tests` fails on a marker whose tag ignite doesn't know. A file only 8.1 needs goes under `[line."8.1"]` in `ignite/manifest.toml`, as well as in its class. Lines only 8.1 needs inside a shared file go between `# ignite: 8.1 only` and `# ignite: end 8.1`, indented with them. The wording keeps ruff from taking them for commented-out code. `ignite / starter (8.3 only)` makes a project with `--no-81` and runs its checks.
 
 ## A project folder line
 

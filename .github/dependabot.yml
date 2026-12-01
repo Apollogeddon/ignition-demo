@@ -79,6 +79,7 @@ updates:
     cooldown:
       default-days: 3
 
+  # ignite: kubernetes only
   # The Kubernetes, Helm and random providers. The config stages use only the Ignition
   # provider, which is on no registry, so they aren't listed.
   - package-ecosystem: "opentofu"
@@ -97,6 +98,7 @@ updates:
       prefix: "fix(deps)"
     cooldown:
       default-days: 3
+  # ignite: end kubernetes
 
   - package-ecosystem: "github-actions"
     directory: "/"

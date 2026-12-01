@@ -49,7 +49,12 @@ Ignition 8.1 or 8.3 as code: one repository builds the gateway image, its config
 - **The Waterworks example** is live data: the `process` gateway timer (`project.process`) runs a plant model on the UDT instances `[default]Assets/<area>/<asset>` every 5 seconds, and their history goes to the `demo` SQL historian (8.1 makes it per connection; 8.3 gets it from the `resources` module). Its own e2e checks are `scripts/e2e-check.d/waterworks.sh`.
 <!-- ignite: end -->
 - **`develop/`** is the compose stack: the gateway built from `gateway/Dockerfile` with the project folders mounted live, and Postgres. `develop/config` applies the cluster's `resources` module to it on 8.3.
+<!-- ignite: kubernetes only -->
 - **`cluster/`** is three modules, `platform` (namespace, Postgres, backups), `gateway` (the `ignition-failover` chart, its Secret, backups) and `resources` (gateway resources through the Ignition provider, 8.3), and the k3s environment's two stages: `infra` (platform + gateway) and then `config` (resources, reading `infra`'s state). Both use the kubernetes backend (a Secret plus Lease in `tofu-state`) with state and plans encrypted by `TF_VAR_state_passphrase`. `chart_path` installs a local, unreleased chart; a chart from 5.0, or a local one, takes the module's own Secret through `existingSecret`.
+<!-- ignite: end kubernetes -->
+<!-- ignite: no-deploy instead
+- **`cluster/modules/resources`** is the gateway's resources (database connection, historian, alarm journal, user source) through the Ignition provider, which `develop/config` applies to the develop gateway on 8.3. There's no production deployment yet: `ignite init --deploy kubernetes` in a new folder shows what one adds.
+-->
 <!-- ignite: template -->
 - **`cli/` and `ignite/`** are `ignite`, the CLI that makes a new project from this template (`ignite init`) and keeps its framework current (`ignite sync`), run with `uvx --from git+...#subdirectory=cli`. `ignite/manifest.toml` places every template file as managed (the framework, synced), seeded (the project's own after init), example (Waterworks) or excluded; `ignite/starter` is what a project gets instead of the example; `ignite/templates` the files it writes per project. The `# ignite: projects` blocks in the Dockerfile, `.dockerignore` and the develop compose file list `projects/*/src`, and ignite rewrites them. An application's own e2e checks go in `scripts/e2e-check.d/`.
 - **`webpage/`** is the Astro docs site. `webpage/src/content/docs/components/*.md` mirror the component READMEs.
@@ -62,12 +67,14 @@ Ignition 8.1 or 8.3 as code: one repository builds the gateway image, its config
 
 ## Change checklist
 
+<!-- ignite: kubernetes only -->
 - **A module or stage input:**
   1. `variables.tf` (with a `validation` where it has rules);
   2. the inputs table in `cluster/README.md`;
   3. a `run` in the module's `tests/*.tftest.hcl`;
   4. the k3s `infra`/`config` wiring, `k3s.example.tfvars`, and `develop/config` if it applies there.
 - **A chart value:** the key must exist in the chart's `values.schema.json` for the pinned `chart_version` (and any `chart_path` chart). Every container needs `run_as_non_root`: kubernetes provider 3.5 sends an unset one as false, and restricted Pod Security rejects it.
+<!-- ignite: end kubernetes -->
 - **An Ignition version:** follow `/bump-ignition`; `scripts/check-ignition-versions.sh` lists every place still on the old release.
 - **A `resource.json`:** keep it sanitised (`scripts/sanitise.py --fix`), and regenerate the 8.1 event scripts with `scripts/generate-event-scripts.sh` when a gateway event, timer or message handler changes.
 - **A UDT** (`projects/library/src/udts`): on a running develop gateway, import the edited file (8.3: `POST /data/api/v1/tags/import`) before the project is scanned, as the update event exports the gateway's definitions back over the files.

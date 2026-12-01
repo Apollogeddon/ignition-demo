@@ -227,6 +227,7 @@ jobs:
       push: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
       release_version: ${{ needs.version.outputs.new_release_published == 'true' && needs.version.outputs.version || '' }}
 
+  # ignite: kubernetes only
   # The k3s environment deployed for real on a throwaway k3d cluster, and checked as a user would (the e2e
   # pipeline): on a pull request that changes the cluster code, the image, the projects or the database,
   # against the gateway module's pinned chart; nightly and on a manual run, also against an ignition-helm
@@ -266,6 +267,9 @@ jobs:
       ignition_version: "8.3.10"
       upgrade_from: ${{ github.event.pull_request.base.sha }}
 
+  # ignite: end kubernetes
+
+  # ignite: kubernetes+pair only
   # Whether a redundant pair converges on the image's projects during a rolling upgrade: this commit
   # deployed, then the same commit with a marked page title applied over it, watching what the new Backup
   # serves while the Master restarts. Nightly and on a manual run, as it answers a question about the
@@ -282,6 +286,8 @@ jobs:
       ignition_version: "8.3.10"
       upgrade_from: ${{ github.sha }}
       convergence: true
+
+  # ignite: end kubernetes+pair
 
   # The release's files: a published release is immutable, so release-please leaves it a draft, and this
   # attaches the project exports, the images by digest and their checksums, then publishes it. A release
@@ -319,6 +325,7 @@ jobs:
           gh release upload "$TAG" "$RUNNER_TEMP"/release/* --repo "$GITHUB_REPOSITORY" --clobber
           gh release edit "$TAG" --draft=false --repo "$GITHUB_REPOSITORY"
 
+  # ignite: kubernetes only
   # OpenTofu's deploy of the k3s environment: on a manual run, and on a push to main only when the
   # repository variable DEPLOY_ON_PUSH is true. plan reads its secrets from the k3s-plan environment,
   # apply from k3s, whose required reviewers approve the plan; without the secrets it skips cleanly
@@ -335,6 +342,8 @@ jobs:
       environment: ${{ inputs.environment || vars.DEPLOY_ENVIRONMENT || 'k3s' }}
       stages: ${{ inputs.stages || vars.DEPLOY_STAGES || '' }}
       runs_on: ${{ vars.DEPLOY_RUNNER || 'ubuntu-latest' }}
+
+  # ignite: end kubernetes
 
   # forgejs's website pipeline for the documentation site: Gitleaks over the whole repository (so it
   # isn't path filtered), OSV-Scanner, Biome, the type check and the build, then its internal links with

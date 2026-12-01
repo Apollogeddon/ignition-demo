@@ -1,6 +1,6 @@
 ---
 title: How sync works
-order: 3
+order: 4
 description: What's the framework's and what's yours, how ignite tells a file you've changed from one you haven't, and how it adapts shared files to your project.
 ---
 
@@ -67,20 +67,40 @@ A project's own version: uncommented there.
 
 So the template's `.claude/CLAUDE.md` tells an agent about `cli/` and the documentation site, and a project's tells it about `ignite.toml` and how to change a framework file. Sync hashes a file as it renders for your project, so the sections never read as a change.
 
-## Ignition 8.1
+## Choices
 
-A project made with `ignite init --no-81` is 8.3 only. The template lists the files only 8.1 needs under `[line."8.1"]` in its manifest, and marks the lines only 8.1 needs in shared files (the CI matrices, the Dockerfile, the develop stack, `projects/pyproject.toml`):
+A project is made for its `ignite init` choices ([What a project is made for](../choices/)), and `ignite.toml` records them:
 
-```yaml
-        include:
-          # ignite: 8.1 only
-          - ignition: "8.1"
-            group: ignition81
-          # ignite: end 8.1
-          - ignition: "8.3"
+```toml
+[project]
+lines = ["8.3"]
+deploy = "kubernetes"
+gateways = 1
 ```
 
-`ignite.toml` records the project's lines (`lines = ["8.3"]`), and sync renders every framework file the same way, so the 8.1 parts never come back. To add 8.1 later, set `lines = ["8.1", "8.3"]` and run `ignite sync`: the framework's 8.1 files and lines return. Your own files that differ (the starter's gateway events, `projects/pyproject.toml`) don't change; compare them with the template's.
+Each choice gives the project tags: its Ignition lines (`8.1`, `8.3`), where production runs (`kubernetes`, or `no-deploy`), and `pair` or `single`. The template marks what a tag needs in three ways, and sync renders every framework file for the project's tags, so what a choice left out never comes back:
+
+- **Paths:** the manifest lists the files only a tag needs, under `[line."8.1"]` and `[only.kubernetes]`. A project without the tag doesn't get them.
+- **Blocks only a tag needs,** in a shared file, in its own comment syntax (HTML comments in Markdown). `kubernetes+pair` needs both:
+
+  ```yaml
+          include:
+            # ignite: 8.1 only
+            - ignition: "8.1"
+              group: ignition81
+            # ignite: end 8.1
+            - ignition: "8.3"
+  ```
+
+- **Alternatives** to the template's own, commented out in the template, which runs the defaults. A project with the tag gets them uncommented:
+
+  ```hcl
+  # ignite: single instead
+  # redundancy = false
+  # ignite: end single
+  ```
+
+To change a choice later, edit it in `ignite.toml` and run `ignite sync`: the framework's files and blocks for it come back or go. Your own files that differ (the starter's gateway events, `projects/pyproject.toml`) don't change; compare them with the template's.
 
 ## Your own end-to-end checks
 

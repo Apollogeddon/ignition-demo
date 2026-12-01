@@ -10,7 +10,18 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from ignite.state import FILE, State
-from ignite.template import ALL_LINES, IgniteError, Template, copy, digest, fetch, projects, render, render_blocks
+from ignite.template import (
+    DEFAULT_CHOICES,
+    Choices,
+    IgniteError,
+    Template,
+    copy,
+    digest,
+    fetch,
+    projects,
+    render,
+    render_blocks,
+)
 
 NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9 ._-]*$")
 REPOSITORY = re.compile(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$")
@@ -30,15 +41,14 @@ def init(
     repository: str | None,
     force: bool,
     git: bool,
-    lines: tuple[str, ...] = ALL_LINES,
+    choices: Choices = DEFAULT_CHOICES,
 ) -> list[str]:
     """Make a new project in target from the template; returns what it wrote, for the summary."""
     if not NAME.match(name):
         raise IgniteError(f"{name!r} isn't a usable name: use letters, digits, spaces, dots, dashes or underscores")
     if repository and not REPOSITORY.match(repository):
         raise IgniteError(f"{repository!r} isn't a GitHub repository: give it as owner/name")
-    if example and "8.1" not in lines:
-        raise IgniteError("the Waterworks example needs 8.1's event scripts: make it without --no-81")
+    check_choices(choices, example=example)
     if target.exists() and any(target.iterdir()) and not force:
         raise IgniteError(f"{target} isn't empty: choose a new folder, or pass --force to write into it")
 
@@ -51,15 +61,15 @@ def init(
         written: list[str] = []
         for path in template.files():
             kind = manifest.classify(path)
-            if kind == "excluded" or (kind == "example" and not example) or manifest.line_only(path, lines):
+            if kind == "excluded" or (kind == "example" and not example) or manifest.left_out(path, choices):
                 continue
-            copy(template.root / path, target / path, path=path, example=example, lines=lines)
+            copy(template.root / path, target / path, path=path, example=example, choices=choices)
             written.append(path)
         if not example:
             for path, file in template.starter().items():
-                if manifest.line_only(path, lines):
+                if manifest.left_out(path, choices):
                     continue
-                copy(file, target / path, path=path, lines=lines)
+                copy(file, target / path, path=path, choices=choices)
                 written.append(path)
         owner_line = f"@{owner.lstrip('@')}" if owner else "@your-github-user"
         for rendered in manifest.templates:
@@ -77,8 +87,8 @@ def init(
             commit=template.commit,
             name=name,
             example=manifest.example if example else "none",
-            managed=_managed_digests(target, template, lines),
-            lines=tuple(lines),
+            managed=_managed_digests(target, template, choices),
+            choices=choices,
         )
         state.save(target)
 
@@ -95,16 +105,36 @@ def _write_blocks(target: Path, template: Template) -> None:
             path.write_text(render_blocks(path.read_text(), block, names))
 
 
-def _managed_files(template: Template, lines: tuple[str, ...] = ALL_LINES) -> list[str]:
+def check_choices(choices: Choices, *, example: bool) -> None:
+    """Refuse a combination the template can't make."""
+    if not choices.lines or any(line not in ("8.1", "8.3") for line in choices.lines):
+        raise IgniteError(f"{choices.lines} aren't Ignition lines the template supports: 8.1 and 8.3")
+    if choices.gateways not in (1, 2):
+        raise IgniteError("a project has one gateway or a redundant pair")
+    if choices.deploy == "compose" and choices.gateways > 1:
+        raise IgniteError("Docker Compose runs one gateway: add --single-gateway, or deploy to Kubernetes")
+    if choices.database != "postgres" and not choices.external_database:
+        raise IgniteError(f"production runs only PostgreSQL itself: a {choices.database} database is external")
+    if example:
+        needs = {
+            "8.1's event scripts (leave out --no-81)": "8.1" in choices.lines,
+            "PostgreSQL (its schema, seed data and named queries are PostgreSQL's)": choices.database == "postgres",
+        }
+        missing = [need for need, met in needs.items() if not met]
+        if missing:
+            raise IgniteError("the Waterworks example needs " + " and ".join(missing))
+
+
+def _managed_files(template: Template, choices: Choices = DEFAULT_CHOICES) -> list[str]:
     manifest = template.manifest
-    return [f for f in template.files() if manifest.classify(f) == "managed" and not manifest.line_only(f, lines)]
+    return [f for f in template.files() if manifest.classify(f) == "managed" and not manifest.left_out(f, choices)]
 
 
-def _managed_digests(target: Path, template: Template, lines: tuple[str, ...] = ALL_LINES) -> dict[str, str]:
+def _managed_digests(target: Path, template: Template, choices: Choices = DEFAULT_CHOICES) -> dict[str, str]:
     blocks = template.manifest.blocks
     return {
         path: digest(path, (target / path).read_bytes(), blocks)
-        for path in _managed_files(template, lines)
+        for path in _managed_files(template, choices)
         if (target / path).is_file()
     }
 
@@ -153,13 +183,15 @@ def sync(target: Path, *, ref: str | None, source: str | None, check: bool, forc
         blocks = template.manifest.blocks
         report.commit = template.commit
         names = projects(target)
-        new_files = set(_managed_files(template, state.lines))
+        new_files = set(_managed_files(template, state.choices))
         managed: dict[str, str] = {}
 
         for path in sorted(new_files | set(state.managed)):
             local = target / path
             content = (
-                render(path, (template.root / path).read_bytes(), example=state.example != "none", lines=state.lines)
+                render(
+                    path, (template.root / path).read_bytes(), example=state.example != "none", choices=state.choices
+                )
                 if path in new_files
                 else None
             )
@@ -217,15 +249,36 @@ TOOLS = (
     Tool("docker", "the develop stack and the gateway image", True),
     Tool("uv", "the projects' checks and the scripts", True),
     Tool("node", "the commit hooks (npm ci)", False),
-    Tool("tofu", "deploying to Kubernetes, and develop/config on 8.3", False, ("version",)),
+    Tool("tofu", "deploying to Kubernetes", False, ("version",)),
     Tool("kubectl", "working with a cluster", False, ("version", "--client")),
 )
+# the tools a choice makes required
+REQUIRED_BY = {"kubernetes": ("tofu", "kubectl")}
+
+DOCS = "https://apollogeddon.github.io/ignition-demo/docs"
+# where each choice is documented, for doctor's notes
+CHOICE_DOCS = {
+    "kubernetes": f"{DOCS}/components/cluster/",
+    "compose": f"{DOCS}/components/compose/",
+    "none": f"{DOCS}/ignite/choices/#no-production-yet",
+    "single": f"{DOCS}/components/cluster/#one-gateway",
+    "external-db": f"{DOCS}/components/cluster/#an-external-database",
+    "sqlserver": f"{DOCS}/ignite/choices/#the-database",
+    "mysql": f"{DOCS}/ignite/choices/#the-database",
+}
+
+
+def tools_for(choices: Choices | None) -> tuple[Tool, ...]:
+    """The tools, with the ones the project's choices need marked required."""
+    needed = {name for tag in (choices.tags() if choices else ()) for name in REQUIRED_BY.get(tag, ())}
+    return tuple(Tool(t.command, t.purpose, t.required or t.command in needed, t.version) for t in TOOLS)
 
 
 def doctor(target: Path) -> tuple[list[tuple[Tool, str | None]], list[str]]:
     """Each tool and its version (None when missing), and notes on the project itself."""
+    state = State.load(target) if (target / FILE).is_file() else None
     found: list[tuple[Tool, str | None]] = []
-    for tool in TOOLS:
+    for tool in tools_for(state.choices if state else None):
         path = shutil.which(tool.command)
         version = None
         if path:
@@ -240,9 +293,12 @@ def doctor(target: Path) -> tuple[list[tuple[Tool, str | None]], list[str]]:
     too_old = node_too_old(node, _engines_node(target))
     if too_old:
         notes.append(too_old)
-    if (target / FILE).is_file():
-        state = State.load(target)
+    if state:
         notes.append(f"made from {state.source} at {state.ref} ({state.commit[:12]}), example: {state.example}")
+        notes.append(f"made for {state.choices.describe()}")
+        for tag in sorted(state.choices.tags() | {state.choices.deploy}):
+            if tag in CHOICE_DOCS:
+                notes.append(f"{tag}: {CHOICE_DOCS[tag]}")
         if not (target / ".git" / "hooks" / "commit-msg").exists():
             notes.append("the git hooks aren't installed: run `npm ci`")
         if (target / ".git").exists() and not _git_filter_set(target):

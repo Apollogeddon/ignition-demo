@@ -238,6 +238,9 @@ jobs:
           image_tag         = "$tag"
           image_pull_policy = "Never"
           hostname          = "$host"
+          # ignite: single instead
+          # redundancy        = false
+          # ignite: end single
           TFVARS
             if [ -n "$CHART_REPOSITORY" ]; then
               echo "chart_path = \"$GITHUB_WORKSPACE/.e2e/chart/charts/failover\"" >>"$root/$INFRA/terraform.tfvars"
@@ -301,6 +304,9 @@ jobs:
           tofu -chdir="$CONFIG" apply -input=false -auto-approve
       - name: Check the deployment
         run: |
+          # ignite: single instead
+          # export GATEWAYS=1
+          # ignite: end single
           GATEWAY_API_TOKEN=$(tofu -chdir="$INFRA" output -raw api_token)
           echo "::add-mask::$GATEWAY_API_TOKEN"
           export GATEWAY_API_TOKEN

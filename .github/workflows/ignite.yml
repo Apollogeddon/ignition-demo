@@ -110,3 +110,41 @@ jobs:
         run: |
           uv run --no-project --with pytest pytest -q database/tests
           for test in scripts/tests/*_test.sh gateway/tests/*_test.sh; do bash "$test"; done
+
+  # The other choices `ignite init` offers: a project with no production yet, and a single-gateway one.
+  # Each must be made, sync-clean, with no blocks of a choice it didn't make and valid workflows.
+  starter-choices:
+    name: starter (choices)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    env:
+      ACTIONLINT: "1.7.7"
+    steps:
+      - name: Check out
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v7
+      - name: Install actionlint
+        run: |
+          curl -sSfL "https://github.com/rhysd/actionlint/releases/download/v${ACTIONLINT}/actionlint_${ACTIONLINT}_linux_amd64.tar.gz" \
+            | tar -xz -C "$RUNNER_TEMP" actionlint
+      - name: Make and check each
+        run: |
+          for choice in "--deploy none" "--single-gateway --no-81"; do
+            project="$RUNNER_TEMP/project-${choice// /}"
+            # shellcheck disable=SC2086 # the choice is init's flags
+            uvx --from ./cli ignite init "$project" --source . --name Starter --no-git $choice
+            uvx --from ./cli ignite sync --check --path "$project"
+            "$RUNNER_TEMP/actionlint" -shellcheck= "$project"/.github/workflows/*.yml
+          done
+          dropped="$RUNNER_TEMP/project---deploynone"
+          if [ -d "$dropped/cluster/environments" ] || grep -q "e2e.yml" "$dropped/.github/workflows/.index.yml"; then
+            echo "::error::a --deploy none project still has its Kubernetes stages or e2e jobs"; exit 1
+          fi
+          if grep -rl --exclude-dir=.git 'ignite: single [i]nstead' "$RUNNER_TEMP/project---single-gateway--no-81"; then
+            echo "::error::a single-gateway project kept an alternative commented out"; exit 1
+          fi

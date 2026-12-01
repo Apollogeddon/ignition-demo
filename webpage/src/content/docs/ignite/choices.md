@@ -1,0 +1,65 @@
+---
+title: What a project is made for
+order: 2
+description: What a new project gets out of the box, the choices ignite init offers, what you change by editing afterwards, and what the template doesn't support.
+---
+
+A project made with `ignite init` is the template's framework and your Ignition projects. Out of the box it's one opinionated stack. This page says which parts of it you choose at `init`, which you change by editing a file afterwards, and which the template doesn't cover, so you can tell whether it fits before you start.
+
+## Out of the box
+
+`ignite init my-plant` makes a project for:
+
+- **Ignition 8.1 and 8.3:** one gateway image built for each line, with checks against both lines' scripting API.
+- **Production on Kubernetes:** OpenTofu stages in `cluster/` deploy a redundant Master/Backup pair with the [ignition-failover](https://github.com/apollogeddon/ignition-helm) chart, PostgreSQL, nightly backups and gateway metrics. A GitHub Actions pipeline plans the deployment, and a reviewer approves it.
+- **A develop stack:** Docker Compose runs a gateway with your projects mounted live, and PostgreSQL.
+- **Perspective projects:** a `library` project that the application project inherits from, with tested scripts, named queries, a design system in two looks (HMI and web), and agent guidance.
+- **GitHub:** Actions for CI and releases, Dependabot, CODEOWNERS.
+
+## Choices at init
+
+| Choice | Flag | Default | What changes |
+| --- | --- | --- | --- |
+| Ignition lines | `--no-81` | 8.1 and 8.3 | 8.3 only: no 8.1 seed, event scripts, adapter, API stubs or CI jobs |
+| Where production runs | `--deploy kubernetes\|none` | `kubernetes` | `none`: no production deployment yet (see below) |
+| Gateways | `--single-gateway` | a redundant pair | One gateway: `redundancy = false` in the example tfvars, a one-gateway e2e check, and no convergence test |
+| Example | `--example` | the starter | The Waterworks example instead of the starter (not with `--no-81`) |
+
+`ignite.toml` records the choices, and `ignite sync` keeps every framework file to them. `ignite doctor` prints them, with a link to the docs for each. The CLI's own help says the same: `ignite init --help`.
+
+### No production yet
+
+`--deploy none` is for a project that runs on the develop stack until you decide where production goes. It leaves out the Kubernetes stages (`cluster/environments`), the `platform` and `gateway` modules, the e2e and deploy workflows and the `/deploy-k3s` skill. It keeps the `resources` module, which `develop/config` applies to the develop gateway on 8.3. CI's `infra` job checks whichever modules are there. To add Kubernetes later, set `deploy = "kubernetes"` in `ignite.toml` and run `ignite sync`: the framework's files come back.
+
+### One gateway
+
+`--single-gateway` sets `redundancy = false` in `k3s.example.tfvars`, and the e2e pipeline deploys and checks one gateway. The convergence test, which only a pair needs, isn't included. The [cluster docs](../../components/cluster/#one-gateway) cover what changes in the deployment.
+
+## Changed by editing, after init
+
+These are settings in files you own or copy, rather than choices `init` makes:
+
+| To | Edit |
+| --- | --- |
+| Pin an Ignition patch release | `gateway/base/<line>/Dockerfile`, with `/bump-ignition` |
+| Use another Kubernetes distribution (EKS, AKS, GKE) | The infra stage's storage class, ingress class and TLS issuer: see [the cluster docs](../../components/cluster/) |
+| Keep OpenTofu's state elsewhere | `backend.hcl`: the stages use the kubernetes backend, and any other backend works |
+| Add more environments | Staging and prod on the same stages ([cluster docs](../../components/cluster/), Several environments) |
+| Add Ignition projects | `uv run poe scaffold project <name>`, or `/new-project` |
+| Change the look | `custom.skin` in the project's session properties: `hmi` or `web` |
+| Import projects from a gateway | `/adopt-script` and `uv run poe adopt --baseline` |
+
+## Not supported
+
+The template doesn't cover these. Each would need its own version of several framework files.
+
+| Not supported | Why, and what to do instead |
+| --- | --- |
+| Docker Compose in production | `develop/` is for development: it accepts the EULA, mounts your projects live and has no TLS. Use Kubernetes, even a single-node k3s. |
+| Databases other than PostgreSQL | The schema, named queries, backups, e2e checks and the resources module are PostgreSQL's |
+| An external or managed PostgreSQL | The platform module always runs its own. You can point the gateway at another server by editing the infra stage. |
+| Vision projects | The checks, scaffolds and docs are Perspective's. A Vision project kept in `projects/` still builds into the image. |
+| Scale-out (frontend and backend gateways) | One gateway, or one pair, per environment. [Scaling out](../../guides/scaling-out/) shows how to change the template for it. |
+| CI other than GitHub Actions | The workflows call forgepy's and forgejs's reusable pipelines on GitHub |
+| Air-gapped sites | `--source` takes a local checkout of the template, but the images, packages and the OpenTofu provider mirror would need mirroring too |
+| Windows as the developer machine | Untested: the scripts are bash, and `scripts/setup-git.ps1` is the only PowerShell |
