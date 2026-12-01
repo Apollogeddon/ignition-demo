@@ -292,7 +292,7 @@ run "no_backup_on_8_1" {
   command = plan
   variables {
     ignition_version = "8.1"
-    image_tag        = "8.1.55-2.0.1"
+    image_tag        = "8.1.56-2.0.1"
   }
   assert {
     condition     = length(kubernetes_cron_job_v1.backup) == 0 && output.api_token == null

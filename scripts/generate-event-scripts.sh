@@ -10,7 +10,7 @@
 #                                                        with event scripts)
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
-image="docker.io/inductiveautomation/ignition:${IGNITION_81_VERSION:-8.1.55}"
+image="docker.io/inductiveautomation/ignition:${IGNITION_81_VERSION:-8.1.56}"
 engine=${CONTAINER_ENGINE:-$(command -v docker >/dev/null && echo docker || echo podman)}
 export MSYS_NO_PATHCONV=1
 

@@ -2,7 +2,7 @@
 # in. Works for Ignition 8.1 and 8.3:
 #
 #   docker build -f gateway/Dockerfile -t ignition-gateway .
-#   docker build -f gateway/Dockerfile --build-arg IGNITION_VERSION=8.1.55 -t ignition-gateway:8.1 .
+#   docker build -f gateway/Dockerfile --build-arg IGNITION_VERSION=8.1.56 -t ignition-gateway:8.1 .
 #
 # Build from the repository root so the projects are in the context.
 #

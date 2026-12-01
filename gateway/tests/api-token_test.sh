@@ -66,9 +66,9 @@ h="${work}/keepalive-nokey"; home "$h" 8.3.10; run "$h" "" GATEWAY_TRIAL_KEEPALI
 check "an 8.3 keepalive without an API key fails the start" '[ "$(cat "$h/rc")" != 0 ] && grep -q "GATEWAY_API_TOKEN isn.t set" "$h/out.txt"'
 h="${work}/keepalive-badkey"; home "$h" 8.3.10; run "$h" "no-colon" GATEWAY_TRIAL_KEEPALIVE=true GATEWAY_API_TOKEN_REQUIRE_TLS=false
 check "an 8.3 keepalive with a malformed key fails the start" '[ "$(cat "$h/rc")" != 0 ] && grep -q "ERROR: .*<name>:<secret>" "$h/out.txt"'
-h="${work}/keepalive-81"; home "$h" 8.1.55; run "$h" "" GATEWAY_TRIAL_KEEPALIVE=true
+h="${work}/keepalive-81"; home "$h" 8.1.56; run "$h" "" GATEWAY_TRIAL_KEEPALIVE=true
 check "an 8.1 keepalive without the admin login fails the start" '[ "$(cat "$h/rc")" != 0 ] && grep -q "GATEWAY_ADMIN_USERNAME and GATEWAY_ADMIN_PASSWORD" "$h/out.txt"'
-h="${work}/keepalive-81-admin"; home "$h" 8.1.55; run "$h" "" GATEWAY_TRIAL_KEEPALIVE=true GATEWAY_ADMIN_USERNAME=admin GATEWAY_ADMIN_PASSWORD=pw
+h="${work}/keepalive-81-admin"; home "$h" 8.1.56; run "$h" "" GATEWAY_TRIAL_KEEPALIVE=true GATEWAY_ADMIN_USERNAME=admin GATEWAY_ADMIN_PASSWORD=pw
 check "an 8.1 keepalive with the admin login starts" '[ "$(cat "$h/rc")" = 0 ]'
 h="${work}/no-keepalive"; home "$h" 8.3.10; run "$h" "iac:${secret}"
 check "without the keepalive the default starts" '[ "$(cat "$h/rc")" = 0 ]'
@@ -92,7 +92,7 @@ printf '{"securityLevels": [{"children": [{"children": [], "name": "Api"}], "nam
 run "$h" "iac:${secret}"
 check "a level named only as a child is still added at the top level" 'grep -q -- "--define ${levels}/config.json Api" "$h/java-args"'
 
-h="${work}/81"; home "$h" 8.1.55; run "$h" "iac:${secret}"
+h="${work}/81"; home "$h" 8.1.56; run "$h" "iac:${secret}"
 check "8.1 does nothing" '[ ! -e "$h/data/config/resources/external/ignition" ]'
 h="${work}/unset"; home "$h" 8.3.10; run "$h" ""
 check "no variable, nothing written" '[ ! -e "$h/data/config/resources/external/ignition" ]'

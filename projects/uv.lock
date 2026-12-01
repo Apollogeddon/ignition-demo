@@ -1,5 +1,5 @@
 version = 1
-revision = 5
+revision = 3
 requires-python = ">=3.12"
 conflicts = [[
     { package = "ignition-projects", group = "ignition81" },
@@ -378,15 +378,15 @@ wheels = [
 
 [[package]]
 name = "ignition-api-stubs"
-version = "8.1.55"
+version = "8.1.56"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "java-api-stubs" },
     { name = "types-enum34" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/c0/8f/737051faa8944bdda0db0f7cde92f64d0a3c68a3b2109dee66b2f7c65587/ignition_api_stubs-8.1.55.tar.gz", hash = "sha256:f94c9e11f5cb4cb72a383a9f2914c1b89c293bfb056caf44b0aa070feb58be1f", size = 82340, upload-time = "2026-09-17T20:11:55.507Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/bc/b1/b0d15caa58d9da5e06d5817561b4212e3a69626ac18845f82e28536a1f08/ignition_api_stubs-8.1.56.tar.gz", hash = "sha256:6e0766eb9d31fca5d740ca450c8d928a35a79814f301c28eafdb90171c080d15", size = 82241, upload-time = "2026-11-27T05:50:43.931Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/c0/cd/e85bac99ae9e42557819478644b50477e092f7cc8aca5d8e42d4d507be8c/ignition_api_stubs-8.1.55-py3-none-any.whl", hash = "sha256:f830f80d27a760437708b480b2f3ce9ac26f69b59bdef931a9bf8a27d3816f5b", size = 126076, upload-time = "2026-09-17T20:11:54.377Z" },
+    { url = "https://files.pythonhosted.org/packages/a4/c0/0f363c26cbc3d9b0b03178e1ab41ad8ccef7c5910a6a6ccff365a32e24da/ignition_api_stubs-8.1.56-py3-none-any.whl", hash = "sha256:b15a2fcbff1d42713041a3cb8fe2e72ed075603bb9e968d0a672168f4fb3749e", size = 126075, upload-time = "2026-11-27T05:50:42.758Z" },
 ]
 
 [[package]]
@@ -406,7 +406,6 @@ wheels = [
 name = "ignition-projects"
 version = "0.1.0"
 source = { virtual = "." }
-default-groups = ["dev", "ignition83"]
 
 [package.dev-dependencies]
 dev = [
@@ -414,7 +413,7 @@ dev = [
     { name = "vermin" },
 ]
 ignition81 = [
-    { name = "ignition-api-stubs", version = "8.1.55", source = { registry = "https://pypi.org/simple" } },
+    { name = "ignition-api-stubs", version = "8.1.56", source = { registry = "https://pypi.org/simple" } },
 ]
 ignition83 = [
     { name = "ignition-api-stubs", version = "8.3.9.post1", source = { registry = "https://pypi.org/simple" } },
@@ -427,7 +426,7 @@ dev = [
     { name = "forgepy", extras = ["toolchain"], git = "https://github.com/apollogeddon/forgepy?tag=v1.1.2" },
     { name = "vermin", specifier = ">=1.8" },
 ]
-ignition81 = [{ name = "ignition-api-stubs", specifier = "==8.1.55" }]
+ignition81 = [{ name = "ignition-api-stubs", specifier = "==8.1.56" }]
 ignition83 = [{ name = "ignition-api-stubs", specifier = "==8.3.9.post1" }]
 
 [[package]]
@@ -689,7 +688,7 @@ name = "pytest"
 version = "9.1.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "colorama", marker = "sys_platform == 'win32'" },
+    { name = "colorama", marker = "sys_platform == 'win32' or (extra == 'group-17-ignition-projects-ignition81' and extra == 'group-17-ignition-projects-ignition83')" },
     { name = "iniconfig" },
     { name = "packaging" },
     { name = "pluggy" },
