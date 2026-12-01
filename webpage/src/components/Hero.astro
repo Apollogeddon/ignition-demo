@@ -29,10 +29,17 @@ docker compose -f develop/docker-compose.yml up -d --build
         View on GitHub
       </a>
     </div>
+    <!-- the companion projects, as pills in the eyebrow's style -->
     <p class="built-on">
-      Built on <a href="https://apollogeddon.github.io/ignition-helm/">ignition-helm</a>, the gateway's Helm charts,
-      and <a href="https://apollogeddon.github.io/ignition-tofu/">ignition-tofu</a>, the OpenTofu provider that
-      configures it.
+      <span class="built-on-label">Built on</span>
+      <a class="companion" href="https://apollogeddon.github.io/ignition-helm/">
+        ignition-helm <span class="companion-role">the gateway's Helm charts</span>
+        <svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
+      </a>
+      <a class="companion" href="https://apollogeddon.github.io/ignition-tofu/">
+        ignition-tofu <span class="companion-role">the OpenTofu provider</span>
+        <svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
+      </a>
     </p>
 
     <div class="quick-install glass">
@@ -153,27 +160,55 @@ docker compose -f develop/docker-compose.yml up -d --build
     margin-bottom: 1.25rem;
   }
 
-  /* the companion projects, one quiet line under the buttons */
+  /* the companion projects: a label and two pills, quieter than the buttons above */
   .built-on {
-    max-width: 36rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
     margin: 0 auto 3.5rem;
-    font-size: 0.875rem;
-    line-height: 1.6;
-    color: var(--sl-color-text-muted);
-    text-wrap: balance;
+    font-size: 0.8125rem;
   }
 
-  .built-on a {
+  .built-on-label {
+    color: var(--sl-color-text-muted);
+  }
+
+  .companion {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    min-height: 32px;
+    padding: 0 0.75rem;
+    border: 1px solid var(--sl-color-hairline-strong);
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--sl-color-surface) 70%, transparent);
     color: var(--sl-color-text);
     font-weight: 500;
-    text-decoration: underline;
-    text-decoration-color: var(--sl-color-hairline);
-    text-underline-offset: 3px;
-    transition: text-decoration-color 0.15s;
+    text-decoration: none;
+    white-space: nowrap;
+    transition:
+      border-color 0.15s,
+      color 0.15s;
   }
 
-  .built-on a:hover {
-    text-decoration-color: currentColor;
+  .companion-role {
+    color: var(--sl-color-text-muted);
+    font-weight: 400;
+  }
+
+  .companion svg {
+    color: var(--sl-color-text-muted);
+    transition: color 0.15s;
+  }
+
+  .companion:hover {
+    border-color: var(--sl-color-accent);
+  }
+
+  .companion:hover svg {
+    color: var(--sl-color-accent);
   }
 
   /* the quick start reads as a terminal window: a title row, then the commands */
