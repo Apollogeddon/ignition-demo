@@ -187,16 +187,23 @@ variable "gateway_atomic" {
 }
 
 variable "external_database" {
-  description = "A PostgreSQL database the gateway uses instead of one the platform module runs (null: the module runs its own). Apply its schema first (scripts/db-init.sh); its backups are its owner's."
+  description = "A database the gateway uses instead of the PostgreSQL the platform module runs (null: the module runs its own): PostgreSQL, SQL Server or MySQL. Apply its schema first (scripts/db-init.sh); its backups are its owner's."
   type = object({
-    host     = string
-    port     = optional(number, 5432)
+    # postgres, sqlserver or mysql
+    engine = optional(string, "postgres")
+    host   = string
+    # null: the engine's default (5432, 1433, 3306)
+    port     = optional(number)
     name     = string
     user     = string
     password = string
-    # JDBC connection options; a managed database usually needs TLS
-    options = optional(string, "sslmode=require")
+    # JDBC connection options; null: encrypted (sslmode=require, encrypt=true, sslMode=trust)
+    options = optional(string)
   })
   default   = null
   sensitive = true
+  validation {
+    condition     = var.external_database == null || contains(["postgres", "sqlserver", "mysql"], try(var.external_database.engine, ""))
+    error_message = "external_database.engine must be postgres, sqlserver or mysql."
+  }
 }

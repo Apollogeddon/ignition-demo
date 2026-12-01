@@ -59,7 +59,7 @@ On the host, with Docker and a checkout of the repository at a release tag:
 
 ## An external database
 
-Leave the `database` profile out of `COMPOSE_PROFILES`, and set `DB_HOST` (and `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_OPTIONS=sslmode=require` for a managed one). Apply its schema once, before the first start, with `scripts/db-init.sh` ([Database](../database/#an-external-database)). The stack then runs no PostgreSQL and no `pg_dump`: the database's backups are its owner's.
+Leave the `database` profile out of `COMPOSE_PROFILES`, and set `DB_HOST` (and `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_OPTIONS=sslmode=require` for a managed one). Apply its schema once, before the first start, with `scripts/db-init.sh` ([Database](../database/#an-external-database)). The stack then runs no PostgreSQL and no `pg_dump`: the database's backups are its owner's. For SQL Server or MySQL, also set `DB_ENGINE=sqlserver` or `mysql` (`ignite init --database` writes it): the config service connects with that engine's driver, and on 8.1 the gateway's `GATEWAY_DB_DEMO_` settings in `docker-compose.yml` are that engine's.
 
 ## Upgrading
 

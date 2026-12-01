@@ -1,6 +1,7 @@
 """The ignite command line.
 
-ignite init my-plant [--example | --no-81] [--deploy kubernetes|compose|none] [--single-gateway] [--external-database]
+ignite init my-plant [--example | --no-81] [--deploy kubernetes|compose|none] [--single-gateway]
+            [--external-database] [--database postgres|sqlserver|mysql]
             [--owner USER] [--repository OWNER/NAME] [--ref REF]
 ignite sync [--ref REF] [--check] [--force]
 ignite doctor
@@ -33,6 +34,7 @@ examples:
   ignite init my-plant --no-81 --single-gateway       8.3 only, one gateway
   ignite init my-plant --deploy compose --single-gateway   one Docker host
   ignite init my-plant --deploy none                  develop stack only, no production yet
+  ignite init my-plant --database sqlserver           an external SQL Server in production
   ignite init demo --example                          the Waterworks example, to explore
 
 {DOCS}/commands/#ignite-init
@@ -93,6 +95,14 @@ def _parser() -> argparse.ArgumentParser:
         action="store_true",
         help="production uses a PostgreSQL server you run (a managed one, say) instead of one the stack "
         "runs: external_database in the example tfvars, and scripts/db-init.sh applies its schema",
+    )
+    p.add_argument(
+        "--database",
+        choices=("postgres", "sqlserver", "mysql"),
+        default="postgres",
+        help="the database engine (default: postgres). SQL Server and MySQL are external in production, "
+        "and the develop stack runs the same engine; the schema and named queries are yours to write in "
+        "its SQL, and the named-query tests check only their parameters. Not with --example",
     )
     p.add_argument("--owner", help="the GitHub user or @org/team that reviews everything, for CODEOWNERS")
     p.add_argument("--repository", help="the GitHub repository it will live in, as owner/name, for SECURITY.md")
@@ -156,7 +166,9 @@ def _init(args: argparse.Namespace) -> int:
                 lines=args.lines,
                 deploy=args.deploy,
                 gateways=args.gateways,
-                external_database=args.external_database,
+                database=args.database,
+                # production runs only PostgreSQL itself
+                external_database=args.external_database or args.database != "postgres",
             )
         ),
     )

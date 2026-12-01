@@ -1,15 +1,21 @@
 variable "database" {
-  description = "The demo database the gateway connects to"
+  description = "The demo database the gateway connects to: its engine (postgres, sqlserver or mysql), host, port (the engine's default), name, user and password, and JDBC options"
   type = object({
+    engine   = optional(string, "postgres")
     host     = string
-    port     = optional(number, 5432)
+    port     = optional(number)
     name     = string
     user     = string
     password = string
-    # JDBC connection options, such as sslmode=require for a managed database
+    # JDBC connection options: sslmode=require for a managed PostgreSQL, encrypt=true for SQL Server
     options = optional(string, "")
   })
   sensitive = true
+
+  validation {
+    condition     = contains(["postgres", "sqlserver", "mysql"], nonsensitive(var.database.engine))
+    error_message = "database.engine must be postgres, sqlserver or mysql."
+  }
 }
 
 variable "connection_name" {

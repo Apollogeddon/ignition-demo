@@ -66,7 +66,7 @@ There's nothing to build, so the `build` stage is off, and Gitleaks is turned of
 `scripts / test`:
 
 - **Sanitiser tests**: unit tests for the resource sanitiser.
-- **Named queries**: `database/tests` checks each named query's SQL uses exactly the parameters its `resource.json` declares, then runs it, with sample values, in a PostgreSQL service built from `database/init`, inside a transaction it rolls back. A query the schema or the seed rejects fails here, not in a gateway.
+- **Named queries**: `database/tests` checks each named query's SQL uses exactly the parameters its `resource.json` declares, then runs it, with sample values, in a PostgreSQL service built from `database/init`, inside a transaction it rolls back. A query the schema or the seed rejects fails here, not in a gateway. A project on SQL Server or MySQL (`ignite init --database`) runs the parameter checks only, without the service.
 - **Ignition version check tests**: tests `scripts/check-ignition-versions.sh` itself.
 - **E2E check tests**: tests `scripts/e2e-check.sh`, the e2e pipeline's checks, against stubbed `kubectl` and `curl`.
 - **Restore drill tests**: tests `scripts/restore-drill.sh` against stubbed `kubectl` and `docker`: a complete restore passes, and a missing resource, no backup, a short copy or a gateway that doesn't restore each fail.

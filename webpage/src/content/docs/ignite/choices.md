@@ -36,6 +36,7 @@ A project made with `ignite init` is the template's framework and your Ignition 
 | Where production runs | `--deploy kubernetes\|compose\|none` | `kubernetes` | `compose`: one Docker host (see below); `none`: no production deployment yet |
 | Gateways | `--single-gateway` | a redundant pair | One gateway: `redundancy = false` in the example tfvars, a one-gateway e2e check, and no convergence test |
 | The database | `--external-database` | PostgreSQL run by the stack | A PostgreSQL server you run, such as a managed one: `external_database` in the example tfvars (see below) |
+| The database engine | `--database postgres\|sqlserver\|mysql` | `postgres` | SQL Server or MySQL: external in production, run by the develop stack (see below); not with `--example` |
 | Example | `--example` | the starter | The Waterworks example instead of the starter (not with `--no-81`) |
 
 `ignite.toml` records the choices, and `ignite sync` keeps every framework file to them. `ignite doctor` prints them, with a link to the docs for each. The CLI's own help says the same: `ignite init --help`.
@@ -45,7 +46,7 @@ A project made with `ignite init` is the template's framework and your Ignition 
 `--deploy compose` (with `--single-gateway`) is for a site that runs one gateway on one Docker host, without a Kubernetes cluster. `compose/` runs:
 
 - the released gateway image behind Caddy, which terminates TLS with a Let's Encrypt certificate or its own CA, redirects HTTP and sends HSTS;
-- PostgreSQL, or an external database with `--external-database`;
+- PostgreSQL, or an external database with `--external-database` (or `--database`);
 - a `config` service that applies the same `resources` module as Kubernetes;
 - nightly gateway and database backups.
 
@@ -62,6 +63,17 @@ Everything comes from `compose/.env`, which you write on the host. CI's `e2e (co
 ### An external database
 
 `--external-database` is for a production database you already run or buy as a service. The infra stage's `external_database` points the gateway at it, and the platform module then runs no database or `pg_dump` backup of its own. Apply the schema to it once, with `scripts/db-init.sh`. The develop stack still runs its own PostgreSQL. The [cluster docs](../../components/cluster/#an-external-database) have the details. A project made without the flag can set `external_database` later all the same: the flag only writes the example.
+
+### SQL Server or MySQL
+
+`--database sqlserver` or `--database mysql` makes a project on that engine, and makes production's database external, as production runs only PostgreSQL itself:
+
+- **Develop** runs the engine: MySQL 8.4, or SQL Server 2022's Developer edition. Read its licence terms, and accept them yourself with `MSSQL_ACCEPT_EULA=Y` in `develop/.env`.
+- **The gateway** connects with Ignition's own drivers: SQL Server's, and MySQL's through the MariaDB driver Ignition bundles. On 8.3 the `resources` module's `engine` picks it; on 8.1 the seed's `GATEWAY_DB_DEMO_DRIVER`.
+- **Production** uses `external_database` with `engine` in the example tfvars, or `DB_ENGINE` in `compose/.env`. `scripts/db-init.sh` applies the schema to it, from a `sqlserver://` or `mysql://` URL.
+- **The schema and named queries are yours** to write in that engine's SQL: the starter's `database/init` is empty. CI's named-query tests check each query's parameters against its `resource.json`, without a database, and the e2e checks have no database queries of their own.
+
+The Waterworks example's schema, seed data and named queries are PostgreSQL's, so `--example` needs PostgreSQL.
 
 ## Changed by editing, after init
 
@@ -83,7 +95,8 @@ The template doesn't cover these. Each would need its own version of several fra
 
 | Not supported | Why, and what to do instead |
 | --- | --- |
-| Databases other than PostgreSQL | The schema, named queries, backups, e2e checks and the resources module are PostgreSQL's |
+| A database other than PostgreSQL, SQL Server or MySQL | The `resources` module, `scripts/db-init.sh` and the develop stack know those three; Oracle or MariaDB would need each of them extended |
+| SQL Server or MySQL run by the production stack | Production runs only PostgreSQL itself: on those engines it's external, and its backups are its owner's |
 | Vision projects | The checks, scaffolds and docs are Perspective's. A Vision project kept in `projects/` still builds into the image. |
 | Scale-out (frontend and backend gateways) | One gateway, or one pair, per environment. [Scaling out](../../guides/scaling-out/) shows how to change the template for it. |
 | CI other than GitHub Actions | The workflows call forgepy's and forgejs's reusable pipelines on GitHub |

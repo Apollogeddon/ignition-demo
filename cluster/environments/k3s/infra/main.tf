@@ -32,7 +32,23 @@ resource "random_password" "demo_users" {
 locals {
   # the database the gateway uses: an external one, or the platform module's
   external = nonsensitive(var.external_database != null)
-  database = local.external ? var.external_database : {
+  engine   = local.external ? nonsensitive(var.external_database.engine) : "postgres"
+  database = local.external ? {
+    engine   = local.engine
+    host     = var.external_database.host
+    port     = coalesce(var.external_database.port, { postgres = 5432, sqlserver = 1433, mysql = 3306 }[local.engine])
+    name     = var.external_database.name
+    user     = var.external_database.user
+    password = var.external_database.password
+    # a managed database usually needs TLS: encrypted by default, as PostgreSQL's sslmode=require
+    # ("" for none: coalesce would skip it)
+    options = var.external_database.options != null ? var.external_database.options : {
+      postgres  = "sslmode=require"
+      sqlserver = "encrypt=true"
+      mysql     = "sslMode=trust"
+    }[local.engine]
+    } : {
+    engine   = "postgres"
     host     = module.platform.db_host
     port     = module.platform.db_port
     name     = module.platform.db_name
@@ -40,7 +56,14 @@ locals {
     password = module.platform.db_password
     options  = ""
   }
-  database_url = "jdbc:postgresql://${local.database.host}:${local.database.port}/${local.database.name}${local.database.options == "" ? "" : "?${local.database.options}"}"
+  # 8.1's seed takes the driver and URL; the resources module builds the same for 8.3. MySQL goes
+  # through the MariaDB driver, which Ignition bundles.
+  database_driver = { postgres = "PostgreSQL", sqlserver = "Microsoft SQLServer", mysql = "MariaDB" }[local.engine]
+  database_url = {
+    postgres  = "jdbc:postgresql://${local.database.host}:${local.database.port}/${local.database.name}${local.database.options == "" ? "" : "?${local.database.options}"}"
+    sqlserver = "jdbc:sqlserver://${local.database.host}:${local.database.port};databaseName=${local.database.name}${local.database.options == "" ? "" : ";${local.database.options}"}"
+    mysql     = "jdbc:mariadb://${local.database.host}:${local.database.port}/${local.database.name}${local.database.options == "" ? "" : "?${local.database.options}"}"
+  }[local.engine]
 }
 
 module "platform" {
@@ -81,6 +104,7 @@ module "gateway" {
   # 8.1: variables of the seed spec (gateway/seed/seed.json); 8.3 is
   # configured by ../config through the REST API instead
   seed_environment = {
+    GATEWAY_DB_DEMO_DRIVER   = local.database_driver
     GATEWAY_DB_DEMO_URL      = local.database_url
     GATEWAY_DB_DEMO_USER     = local.database.user
     GATEWAY_DB_DEMO_PASSWORD = local.database.password

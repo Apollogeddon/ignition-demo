@@ -80,7 +80,7 @@ On 8.3 the gateway takes its API key over HTTPS or the ingress's TLS only. The k
 | `namespace` | required | Namespace to install into |
 | `name` | `ignition` | The chart's `applicationName` |
 | `accept_eula` | required | Accept the [Ignition EULA](https://inductiveautomation.com/ignition/license); must be `true` |
-| `chart_version` | `5.1.1` | Chart version to install |
+| `chart_version` | `5.1.4` | Chart version to install |
 | `chart_path` | none | Local chart to install instead ([A local chart](#a-local-chart-chart_path)) |
 | `timeout` | `900` | Seconds an install or upgrade may take, at least 300 |
 | `atomic` | `true` | Uninstall a failed first install, roll back a failed upgrade ([A failed install](#a-failed-install)) |
@@ -105,11 +105,11 @@ On 8.3 the gateway takes its API key over HTTPS or the ingress's TLS only. The k
 
 ### `resources`
 
-Each optional block is off unless set; `{}` takes its defaults. The k3s `config` stage and `develop/config` set all five to `{}`. The module needs provider 1.3.0 or later, for `ignition_historian_provider`.
+Each optional block is off unless set; `{}` takes its defaults. The k3s `config` stage and `develop/config` set all five to `{}`. The module needs provider 1.3.1 or later: 1.3.0 for `ignition_historian_provider`, 1.3.1 for the gateway's SQL Server driver name.
 
 | Input | Default | Purpose |
 | --- | --- | --- |
-| `database` | required | The demo database to connect to (sensitive): `host`, `port`, `name`, `user`, `password`, and JDBC `options` such as `sslmode=require` |
+| `database` | required | The demo database to connect to (sensitive): `engine` (`postgres`, the default, `sqlserver` or `mysql`), `host`, `port` (the engine's default when null), `name`, `user`, `password`, and JDBC `options` such as `sslmode=require` |
 | `connection_name` | `demo` | Name of the connection the named queries use |
 | `alarm_journal` | none | Alarm events in the demo database |
 | `historian` | none | The `demo` SQL historian that stores the UDTs' tag history (`pruning_months`, 12) |
@@ -136,7 +136,7 @@ Each optional block is off unless set; `{}` takes its defaults. The k3s `config`
 | `infra` | `metrics` | `{}` (on) | The gateway module's `metrics`; `null` for none. The `metrics` output has a Prometheus `scrape_config` |
 | `infra` | `issuer_name` | `cluster-issuer` | cert-manager ClusterIssuer |
 | `infra` | `redundancy` | `true` | Master/Backup pair ([One gateway](#one-gateway)) |
-| `infra` | `external_database` | none | A PostgreSQL server the gateway uses instead of the platform's (sensitive) ([An external database](#an-external-database)) |
+| `infra` | `external_database` | none | A database the gateway uses instead of the platform's PostgreSQL: PostgreSQL, SQL Server or MySQL (sensitive) ([An external database](#an-external-database)) |
 | `infra` | `admin_password`, `license_key`, `activation_token` | generated, none, none | Admin password and licensing (sensitive) |
 | `infra` | `storage_class` | cluster default | StorageClass for every volume |
 | `infra` | `chart_path` | none | Local chart to install ([A local chart](#a-local-chart-chart_path)) |
@@ -240,6 +240,8 @@ After the apply:
 | `database-backup` | `pg_dump -Fc` | 02:23 | `pg_restore` |
 | `ignition-backup` (8.3) | a `.gwbk` from `GET /data/api/v1/backup` through the ingress, checked against its TLS Secret's `ca.crt` | 02:47 | the gateway's web UI, or the chart's `ignition.restore` on an empty data volume |
 
+A pair's gateway refuses a backup while its redundant peer is away, as after a restart or a failover, so `ignition-backup` waits up to 10 minutes for the two to reconnect. It fails at once on any other refusal, such as a wrong API key, and logs the gateway's answer.
+
 Copy the claims off the cluster too (Velero, or `kubectl cp`).
 
 `scripts/restore-drill.sh` proves a gateway backup restores: it copies the newest `.gwbk` off `ignition-backup`, restores it into a fresh gateway from the same image with Ignition's `-r`, and checks every resource in the running gateway's `core` configuration came back. The e2e pipeline runs it on every deploy. To run it against your own environment, from somewhere `kubectl` and Docker both reach:
@@ -310,7 +312,7 @@ A manual run of `index` plans both stages and applies them once reviewers approv
 
 ### An external database
 
-`external_database` in the infra stage's `terraform.tfvars` points the gateway at a PostgreSQL server you run, such as a managed one (RDS, Azure Database, Cloud SQL), instead of the one the `platform` module runs (`ignite init --external-database` writes an example into `k3s.example.tfvars`):
+`external_database` in the infra stage's `terraform.tfvars` points the gateway at a database you run, such as a managed one (RDS, Azure Database, Cloud SQL), instead of the one the `platform` module runs (`ignite init --external-database` writes an example into `k3s.example.tfvars`):
 
 ```hcl
 external_database = {
@@ -322,11 +324,26 @@ external_database = {
 }
 ```
 
+It can be SQL Server or MySQL too, with `engine` (`ignite init --database sqlserver` or `mysql` writes the example):
+
+```hcl
+external_database = {
+  engine   = "sqlserver" # or "mysql"
+  host     = "db.example.com"
+  name     = "scada"
+  user     = "ignition"
+  password = "<password>"
+  # port: 1433 or 3306 by default; options: encrypt=true or sslMode=trust by default
+}
+```
+
+The gateway connects with its own drivers: SQL Server's (`jdbc:sqlserver://`), and MySQL through the MariaDB driver Ignition bundles (`jdbc:mariadb://`). The schema in `database/init` and the named queries are yours to write in that engine's SQL (the Waterworks example's are PostgreSQL's), and CI's named-query tests check their parameters only, without a database.
+
 - **The platform module runs no database:** no StatefulSet, Secret, Service, network policy or `pg_dump` backup. The gateway's 8.1 seed and the config stage's connection use the external one, over TLS unless `options` says otherwise.
-- **Its schema is yours to apply,** once, before the first deploy: `DATABASE_URL='postgresql://ignition:<password>@db.example.com:5432/scada?sslmode=require' scripts/db-init.sh` runs `database/init`'s files in name order, each in one transaction. It refuses a database that already has tables, unless `FORCE=1`.
+- **Its schema is yours to apply,** once, before the first deploy: `DATABASE_URL='postgresql://ignition:<password>@db.example.com:5432/scada?sslmode=require' scripts/db-init.sh` runs `database/init`'s files in name order, each in one transaction (`mysql://` and `sqlserver://` URLs work too, through each engine's client). It refuses a database that already has tables, unless `FORCE=1`.
 - **Its backups are its owner's,** such as the managed service's snapshots. The gateway backup (`ignition-backup`) still runs.
 - **The cluster must reach it:** the gateway pods connect out to `host:port`, so a firewall or security group must allow the nodes.
-- **The e2e checks** query the database through its pod. For an external one, set `DATABASE_URL` and `scripts/e2e-check.sh` runs those queries with `psql` from where it runs. Leave `database-backup` out of `BACKUP_CRONJOBS`.
+- **The e2e checks** query the database through its pod. For an external PostgreSQL, set `DATABASE_URL` and `scripts/e2e-check.sh` runs those queries with `psql` from where it runs; on SQL Server or MySQL, leave the database checks out (`scripts/e2e-check.d/` holds the example's). Leave `database-backup` out of `BACKUP_CRONJOBS`.
 
 ### One gateway
 

@@ -10,6 +10,13 @@ module "resources" {
     name     = "demo"
     user     = "demo"
     password = var.db_password
+    # ignite: mysql instead
+    # engine   = "mysql"
+    # ignite: end mysql
+    # ignite: sqlserver instead
+    # engine   = "sqlserver"
+    # options  = "encrypt=true;trustServerCertificate=true"
+    # ignite: end sqlserver
   }
 
   # the demo configures all of these, as the 8.1 seed does; the module's

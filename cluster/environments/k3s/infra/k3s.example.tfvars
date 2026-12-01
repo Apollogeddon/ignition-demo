@@ -16,7 +16,7 @@ hostname = "ignition.192.0.2.10.nip.io"
 # # one gateway rather than a redundant Master/Backup pair
 # redundancy = false
 # ignite: end single
-# ignite: external-db instead
+# ignite: external-db+postgres instead
 # # The PostgreSQL server production uses, instead of one the platform module runs. Apply its schema
 # # first: DATABASE_URL='postgresql://user:password@host:5432/name?sslmode=require' scripts/db-init.sh
 # # Keep the password out of this file with TF_VAR_external_database if you can.
@@ -26,7 +26,31 @@ hostname = "ignition.192.0.2.10.nip.io"
 #   user     = "ignition"
 #   password = "<password>"
 # }
-# ignite: end external-db
+# ignite: end external-db+postgres
+# ignite: sqlserver instead
+# # The SQL Server database production uses. Apply its schema first:
+# # DATABASE_URL='sqlserver://user:password@host:1433/name' scripts/db-init.sh
+# # Keep the password out of this file with TF_VAR_external_database if you can.
+# external_database = {
+#   engine   = "sqlserver"
+#   host     = "db.example.com"
+#   name     = "scada"
+#   user     = "ignition"
+#   password = "<password>"
+# }
+# ignite: end sqlserver
+# ignite: mysql instead
+# # The MySQL database production uses, through Ignition's MariaDB driver. Apply its schema first:
+# # DATABASE_URL='mysql://user:password@host:3306/name' scripts/db-init.sh
+# # Keep the password out of this file with TF_VAR_external_database if you can.
+# external_database = {
+#   engine   = "mysql"
+#   host     = "db.example.com"
+#   name     = "scada"
+#   user     = "ignition"
+#   password = "<password>"
+# }
+# ignite: end mysql
 # Seconds a browser keeps to HTTPS for the hostname after a visit (default a year); 0 for none
 # hsts_max_age = 31536000
 

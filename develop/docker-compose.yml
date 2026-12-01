@@ -33,11 +33,21 @@ services:
       # 8.1 only: variables for the seed spec (gateway/seed/seed.json), which
       # the startup event applies; 8.3 gets its configuration from
       # develop/config through the REST API
-      GATEWAY_DB_DEMO_URL: jdbc:postgresql://database:5432/demo
       GATEWAY_DB_DEMO_USER: demo
       GATEWAY_DB_DEMO_PASSWORD: ${DB_PASSWORD:?set it in develop/.env}
       DEMO_USERS_PASSWORD: ${DEMO_USERS_PASSWORD:?set it in develop/.env}
       # ignite: end 8.1
+      # ignite: 8.1+postgres only
+      GATEWAY_DB_DEMO_URL: jdbc:postgresql://database:5432/demo
+      # ignite: end 8.1+postgres
+      # ignite: 8.1+mysql instead
+      # GATEWAY_DB_DEMO_DRIVER: MariaDB
+      # GATEWAY_DB_DEMO_URL: jdbc:mariadb://database:3306/demo
+      # ignite: end 8.1+mysql
+      # ignite: 8.1+sqlserver instead
+      # GATEWAY_DB_DEMO_DRIVER: Microsoft SQLServer
+      # GATEWAY_DB_DEMO_URL: jdbc:sqlserver://database:1433;databaseName=demo;encrypt=true;trustServerCertificate=true
+      # ignite: end 8.1+sqlserver
       # 8.3 only: the API key develop/config authenticates with (installed by
       # gateway/api-token.sh; empty installs none)
       GATEWAY_API_TOKEN: ${GATEWAY_API_TOKEN:-}
@@ -95,6 +105,7 @@ services:
         condition: service_started
     restart: "no"
 
+  # ignite: postgres only
   database:
     image: docker.io/library/postgres:17
     hostname: database
@@ -112,6 +123,62 @@ services:
       interval: 5s
       timeout: 3s
       retries: 20
+  # ignite: end postgres
+  # ignite: mysql instead
+  # database:
+  #   image: docker.io/library/mysql:8.4
+  #   hostname: database
+  #   ports:
+  #     - "127.0.0.1:${DB_PORT:-3306}:3306"
+  #   environment:
+  #     MYSQL_DATABASE: demo
+  #     MYSQL_USER: demo
+  #     MYSQL_PASSWORD: ${DB_PASSWORD:?set it in develop/.env}
+  #     MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+  #   volumes:
+  #     - database-data:/var/lib/mysql
+  #     - ../database/init:/docker-entrypoint-initdb.d:ro
+  #   healthcheck:
+  #     test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u demo -p\"$$MYSQL_PASSWORD\" --silent"]
+  #     interval: 5s
+  #     timeout: 3s
+  #     retries: 30
+  # ignite: end mysql
+  # ignite: sqlserver instead
+  # # SQL Server Developer edition, for development only. Read its licence terms before you set
+  # # MSSQL_ACCEPT_EULA=Y in develop/.env: only you can accept them.
+  # database:
+  #   image: mcr.microsoft.com/mssql/server:2022-latest
+  #   hostname: database
+  #   ports:
+  #     - "127.0.0.1:${DB_PORT:-1433}:1433"
+  #   environment:
+  #     ACCEPT_EULA: ${MSSQL_ACCEPT_EULA:?read SQL Server's licence terms, then set MSSQL_ACCEPT_EULA=Y in develop/.env}
+  #     MSSQL_PID: Developer
+  #     MSSQL_SA_PASSWORD: ${DB_PASSWORD:?set it in develop/.env}
+  #   volumes:
+  #     - database-data:/var/opt/mssql
+  #   healthcheck:
+  #     test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P \"$$MSSQL_SA_PASSWORD\" -b -Q 'SELECT 1' -o /dev/null"]
+  #     interval: 5s
+  #     timeout: 5s
+  #     retries: 40
+  #     start_period: 20s
+  #
+  # # SQL Server runs no init scripts of its own: this creates the demo database and its login, and runs
+  # # database/init's files, once (develop/database-init/sqlserver.sh)
+  # database-init:
+  #   image: mcr.microsoft.com/mssql/server:2022-latest
+  #   entrypoint: ["/bin/bash", "/repo/develop/database-init/sqlserver.sh"]
+  #   environment:
+  #     MSSQL_SA_PASSWORD: ${DB_PASSWORD:?set it in develop/.env}
+  #   volumes:
+  #     - ..:/repo:ro
+  #   depends_on:
+  #     database:
+  #       condition: service_healthy
+  #   restart: "no"
+  # ignite: end sqlserver
 
 volumes:
   gateway-data:
