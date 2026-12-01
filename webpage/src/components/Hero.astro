@@ -29,6 +29,22 @@ docker compose -f develop/docker-compose.yml up -d --build
         View on GitHub
       </a>
     </div>
+    <!-- the companion projects, as pills in the eyebrow's style -->
+    <p class="built-on">
+      <span class="built-on-label">Built on</span>
+      <span class="companions">
+        <a class="companion companion-helm" href="https://apollogeddon.github.io/ignition-helm/">
+          <span class="companion-dot" aria-hidden="true"></span>
+          ignition-helm <span class="companion-role">Helm charts</span>
+          <svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
+        </a>
+        <a class="companion companion-tofu" href="https://apollogeddon.github.io/ignition-tofu/">
+          <span class="companion-dot" aria-hidden="true"></span>
+          ignition-tofu <span class="companion-role">OpenTofu</span>
+          <svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
+        </a>
+      </span>
+    </p>
 
     <div class="quick-install glass">
       <div class="install-header">
@@ -145,7 +161,107 @@ docker compose -f develop/docker-compose.yml up -d --build
     gap: 0.75rem;
     justify-content: center;
     flex-wrap: wrap;
-    margin-bottom: 3.5rem;
+    margin-bottom: 1.25rem;
+  }
+
+  /* the companion projects: a label and two pills, quieter than the buttons above */
+  .built-on {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    margin: 0 auto 3.5rem;
+    font-size: 0.8125rem;
+  }
+
+  .built-on-label {
+    color: var(--sl-color-text-muted);
+  }
+
+  /* the two pills share a grid's equal columns, so they're the same size; stacked on a phone */
+  .companions {
+    display: inline-grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.5rem;
+  }
+
+  @media (max-width: 560px) {
+    .built-on {
+      flex-direction: column;
+    }
+
+    .companions {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  /* each pill in its own site's accent (ignition-helm's cyan, ignition-tofu's magenta), dark by default */
+  .companion-helm {
+    --companion-accent: #06b6d4;
+    --companion-accent-rgb: 6, 182, 212;
+  }
+
+  .companion-tofu {
+    --companion-accent: #d946ef;
+    --companion-accent-rgb: 217, 70, 239;
+  }
+
+  :global(:root[data-theme="light"]) .companion-helm {
+    --companion-accent: #0e7490;
+    --companion-accent-rgb: 14, 116, 144;
+  }
+
+  :global(:root[data-theme="light"]) .companion-tofu {
+    --companion-accent: #c026d3;
+    --companion-accent-rgb: 192, 38, 211;
+  }
+
+  .companion-dot {
+    flex: none;
+    width: 6px;
+    height: 6px;
+    margin-right: 0.125rem;
+    border-radius: 50%;
+    background: var(--companion-accent);
+    box-shadow: 0 0 0 3px rgba(var(--companion-accent-rgb), 0.2);
+  }
+
+  .companion {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    min-height: 32px;
+    padding: 0 0.75rem;
+    border: 1px solid var(--sl-color-hairline-strong);
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--sl-color-surface) 70%, transparent);
+    color: var(--sl-color-text);
+    font-weight: 500;
+    text-decoration: none;
+    white-space: nowrap;
+    transition:
+      border-color 0.15s,
+      color 0.15s;
+  }
+
+  .companion-role {
+    color: var(--sl-color-text-muted);
+    font-weight: 400;
+  }
+
+  .companion svg {
+    color: var(--sl-color-text-muted);
+    transition: color 0.15s;
+  }
+
+  .companion:hover {
+    border-color: var(--companion-accent);
+  }
+
+  .companion:hover svg {
+    color: var(--companion-accent);
   }
 
   /* the quick start reads as a terminal window: a title row, then the commands */
