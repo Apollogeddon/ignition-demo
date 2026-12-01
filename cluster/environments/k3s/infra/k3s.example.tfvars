@@ -16,6 +16,17 @@ hostname = "ignition.192.0.2.10.nip.io"
 # # one gateway rather than a redundant Master/Backup pair
 # redundancy = false
 # ignite: end single
+# ignite: external-db instead
+# # The PostgreSQL server production uses, instead of one the platform module runs. Apply its schema
+# # first: DATABASE_URL='postgresql://user:password@host:5432/name?sslmode=require' scripts/db-init.sh
+# # Keep the password out of this file with TF_VAR_external_database if you can.
+# external_database = {
+#   host     = "db.example.com"
+#   name     = "scada"
+#   user     = "ignition"
+#   password = "<password>"
+# }
+# ignite: end external-db
 # Seconds a browser keeps to HTTPS for the hostname after a visit (default a year); 0 for none
 # hsts_max_age = 31536000
 

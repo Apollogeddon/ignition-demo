@@ -1,5 +1,7 @@
 # The platform the gateway runs on: its namespace and the demo PostgreSQL
-# database, initialised from database/init on first start.
+# database, initialised from database/init on first start. With database =
+# false the gateway uses an external database, and none of the database's
+# resources (its Secret, StatefulSet, Service, policies and backups) exist.
 
 locals {
   prefix    = var.name == null ? "" : "${var.name}-"
@@ -10,6 +12,8 @@ locals {
     "app.kubernetes.io/managed-by" = "opentofu"
   }
   init_files = { for f in fileset(var.db_init_dir, "*.sql") : f => file("${var.db_init_dir}/${f}") }
+  db         = var.database ? 1 : 0
+  db_backup  = var.database && var.db_backup != null ? 1 : 0
 }
 
 resource "kubernetes_namespace_v1" "this" {
@@ -25,12 +29,14 @@ resource "kubernetes_namespace_v1" "this" {
 }
 
 resource "random_password" "db" {
-  count   = var.db_password == null ? 1 : 0
+  count   = var.database && var.db_password == null ? 1 : 0
   length  = 24
   special = false
 }
 
 resource "kubernetes_secret_v1" "db" {
+  count = local.db
+
   metadata {
     name      = "${local.prefix}database"
     namespace = local.namespace
@@ -44,6 +50,8 @@ resource "kubernetes_secret_v1" "db" {
 }
 
 resource "kubernetes_config_map_v1" "db_init" {
+  count = local.db
+
   metadata {
     name      = "${local.prefix}database-init"
     namespace = local.namespace
@@ -53,6 +61,8 @@ resource "kubernetes_config_map_v1" "db_init" {
 }
 
 resource "kubernetes_stateful_set_v1" "db" {
+  count = local.db
+
   metadata {
     name      = "${local.prefix}database"
     namespace = local.namespace
@@ -88,7 +98,7 @@ resource "kubernetes_stateful_set_v1" "db" {
           image = var.db_image
           env_from {
             secret_ref {
-              name = kubernetes_secret_v1.db.metadata[0].name
+              name = kubernetes_secret_v1.db[0].metadata[0].name
             }
           }
           env {
@@ -151,7 +161,7 @@ resource "kubernetes_stateful_set_v1" "db" {
         volume {
           name = "init"
           config_map {
-            name = kubernetes_config_map_v1.db_init.metadata[0].name
+            name = kubernetes_config_map_v1.db_init[0].metadata[0].name
           }
         }
         volume {
@@ -176,6 +186,8 @@ resource "kubernetes_stateful_set_v1" "db" {
 }
 
 resource "kubernetes_service_v1" "db" {
+  count = local.db
+
   metadata {
     name      = "${local.prefix}database"
     namespace = local.namespace
@@ -195,6 +207,8 @@ resource "kubernetes_service_v1" "db" {
 # nothing: it shares the gateways' namespace, whose pods the gateways trust for
 # X-Forwarded-Proto
 resource "kubernetes_network_policy_v1" "db" {
+  count = local.db
+
   metadata {
     name      = "${local.prefix}database"
     namespace = local.namespace
@@ -255,7 +269,7 @@ locals {
 }
 
 resource "kubernetes_persistent_volume_claim_v1" "db_backup" {
-  count = var.db_backup == null ? 0 : 1
+  count = local.db_backup
   metadata {
     name      = "${local.prefix}database-backup"
     namespace = local.namespace
@@ -273,7 +287,7 @@ resource "kubernetes_persistent_volume_claim_v1" "db_backup" {
 }
 
 resource "kubernetes_cron_job_v1" "db_backup" {
-  count = var.db_backup == null ? 0 : 1
+  count = local.db_backup
   metadata {
     name      = "${local.prefix}database-backup"
     namespace = local.namespace
@@ -311,12 +325,12 @@ resource "kubernetes_cron_job_v1" "db_backup" {
               image = var.db_image
               env_from {
                 secret_ref {
-                  name = kubernetes_secret_v1.db.metadata[0].name
+                  name = kubernetes_secret_v1.db[0].metadata[0].name
                 }
               }
               env {
                 name  = "PGHOST"
-                value = kubernetes_service_v1.db.metadata[0].name
+                value = kubernetes_service_v1.db[0].metadata[0].name
               }
               # a dump is written under a temporary name and renamed once complete,
               # so a failed run never leaves a truncated dump to restore. It waits up
@@ -370,7 +384,7 @@ resource "kubernetes_cron_job_v1" "db_backup" {
 
 # The backup job only calls out, to the database
 resource "kubernetes_network_policy_v1" "db_backup" {
-  count = var.db_backup == null ? 0 : 1
+  count = local.db_backup
   metadata {
     name      = "${local.prefix}database-backup"
     namespace = local.namespace

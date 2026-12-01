@@ -25,9 +25,25 @@ resource "random_password" "demo_users" {
   special = false
 }
 
+locals {
+  # the database the gateway uses: an external one, or the platform module's
+  external = nonsensitive(var.external_database != null)
+  database = local.external ? var.external_database : {
+    host     = module.platform.db_host
+    port     = module.platform.db_port
+    name     = module.platform.db_name
+    user     = module.platform.db_user
+    password = module.platform.db_password
+    options  = ""
+  }
+  database_url = "jdbc:postgresql://${local.database.host}:${local.database.port}/${local.database.name}${local.database.options == "" ? "" : "?${local.database.options}"}"
+}
+
 module "platform" {
   source = "../../../modules/platform"
 
+  # no database of its own when the gateway uses an external one
+  database    = !local.external
   namespace   = var.namespace
   db_init_dir = "${path.root}/../../../../database/init"
   # the gateway's pods, by the chart's name label
@@ -61,9 +77,9 @@ module "gateway" {
   # 8.1: variables of the seed spec (gateway/seed/seed.json); 8.3 is
   # configured by ../config through the REST API instead
   seed_environment = {
-    GATEWAY_DB_DEMO_URL      = "jdbc:postgresql://${module.platform.db_host}:${module.platform.db_port}/${module.platform.db_name}"
-    GATEWAY_DB_DEMO_USER     = module.platform.db_user
-    GATEWAY_DB_DEMO_PASSWORD = module.platform.db_password
+    GATEWAY_DB_DEMO_URL      = local.database_url
+    GATEWAY_DB_DEMO_USER     = local.database.user
+    GATEWAY_DB_DEMO_PASSWORD = local.database.password
     DEMO_USERS_PASSWORD      = random_password.demo_users.result
   }
   redundancy  = var.redundancy

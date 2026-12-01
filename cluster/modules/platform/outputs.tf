@@ -4,28 +4,28 @@ output "namespace" {
 }
 
 output "db_host" {
-  description = "Database host, as the gateways reach it"
-  value       = "${kubernetes_service_v1.db.metadata[0].name}.${local.namespace}.svc"
+  description = "Database host, as the gateways reach it; this and the other db_ outputs are null with database = false"
+  value       = var.database ? "${kubernetes_service_v1.db[0].metadata[0].name}.${local.namespace}.svc" : null
 }
 
 output "db_port" {
   description = "Database port"
-  value       = 5432
+  value       = var.database ? 5432 : null
 }
 
 output "db_name" {
   description = "Database name"
-  value       = var.db_name
+  value       = var.database ? var.db_name : null
 }
 
 output "db_user" {
   description = "Database user"
-  value       = var.db_user
+  value       = var.database ? var.db_user : null
 }
 
 output "db_password" {
   description = "Database password"
-  value       = kubernetes_secret_v1.db.data["POSTGRES_PASSWORD"]
+  value       = try(kubernetes_secret_v1.db[0].data["POSTGRES_PASSWORD"], null)
   sensitive   = true
 }
 

@@ -34,6 +34,16 @@ DATABASE_URL=postgresql://postgres:postgres@localhost:5432/postgres \
 
 Without `DATABASE_URL` only the parameter checks run.
 
+## An external database
+
+Production can use a PostgreSQL server the cluster doesn't run ([An external database](../cluster/README.md#an-external-database)). Nothing creates its schema on first start, so apply `init/` to it once, before the first deploy:
+
+```sh
+DATABASE_URL='postgresql://ignition:<password>@db.example.com:5432/scada?sslmode=require' scripts/db-init.sh
+```
+
+`scripts/db-init.sh` runs the files in name order, each in one transaction, with `psql` (or PostgreSQL's image through Docker). It refuses a database that already has tables, as the files create them.
+
 ## Resetting
 
 The init scripts only run when the database volume is first created, so an existing database keeps its old tables and rows. To reload them locally, reset the develop stack with `docker compose -f develop/docker-compose.yml down -v`.
