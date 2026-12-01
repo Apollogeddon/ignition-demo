@@ -1514,6 +1514,14 @@
                       },
                       "type": "property"
                     }
+                  },
+                  "props.sectionOutline.color": {
+                    "binding": {
+                      "config": {
+                        "path": "session.custom.palette.uiSurface"
+                      },
+                      "type": "property"
+                    }
                   }
                 },
                 "props": {
