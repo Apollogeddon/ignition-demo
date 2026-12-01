@@ -35,12 +35,12 @@ docker compose -f develop/docker-compose.yml up -d --build
       <span class="companions">
         <a class="companion companion-helm" href="https://apollogeddon.github.io/ignition-helm/">
           <span class="companion-dot" aria-hidden="true"></span>
-          ignition-helm <span class="companion-role">the gateway's Helm charts</span>
+          ignition-helm <span class="companion-role">Helm charts</span>
           <svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
         </a>
         <a class="companion companion-tofu" href="https://apollogeddon.github.io/ignition-tofu/">
           <span class="companion-dot" aria-hidden="true"></span>
-          ignition-tofu <span class="companion-role">the OpenTofu provider</span>
+          ignition-tofu <span class="companion-role">OpenTofu</span>
           <svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
         </a>
       </span>
@@ -187,6 +187,10 @@ docker compose -f develop/docker-compose.yml up -d --build
   }
 
   @media (max-width: 560px) {
+    .built-on {
+      flex-direction: column;
+    }
+
     .companions {
       grid-template-columns: 1fr;
     }
