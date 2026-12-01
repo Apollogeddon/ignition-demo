@@ -18,5 +18,5 @@ description: Add a named query to an Ignition project (query.sql and resource.js
    uv run --no-project --with pytest --with 'psycopg[binary]' pytest -q database/tests
    ```
 
-   A parameter type the tests have no sample value for needs one in `SAMPLES` in `database/tests/test_named_queries.py`.
+   A parameter type the tests have no sample value for needs one in `SAMPLES` in `database/tests/test_named_queries.py`. The database run also fails a query that returns no rows against the seed data (`database/init/02-seed.sql`), so give it samples that hit the seed: the default `int` is 1, but only some assets have rows in every table (events are on assets 6, 7 and 9, within the last 30 hours).
 5. **Call it** from a script module through `library.db.namedQuery("<group>/<name>", {...})`, and test that module with `namedQuery` patched (`/new-script`).
