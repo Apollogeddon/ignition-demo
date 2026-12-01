@@ -7,13 +7,17 @@ locals {
   # image_tag's validation ensures
   ignition_version = regex("^8\\.[13]", var.image_tag)
 
+  # k3s's Traefik gets HTTPS only, HSTS and the HTTP redirect from Traefik's own resources; another
+  # controller's equivalents go in ingress_annotations
+  traefik = var.ingress_class == "traefik"
   ingress_annotations = merge({
     "cert-manager.io/cluster-issuer" = var.issuer_name
+    }, !local.traefik ? {} : {
     # HTTPS only: Traefik serves an Ingress on every entrypoint unless told
     # otherwise, so plain HTTP would reach the gateway (and its logins) too
     "traefik.ingress.kubernetes.io/router.entrypoints" = "websecure"
     "traefik.ingress.kubernetes.io/router.tls"         = "true"
-    }, var.hsts_max_age == 0 ? {} : {
+    }, !local.traefik || var.hsts_max_age == 0 ? {} : {
     # Strict-Transport-Security, as TLS ends here and the gateway never sends it
     "traefik.ingress.kubernetes.io/router.middlewares" = "${module.platform.namespace}-${kubernetes_manifest.security_headers[0].manifest.metadata.name}@kubernetescrd"
   }, var.ingress_annotations)
@@ -115,8 +119,8 @@ module "gateway" {
   issuer  = { name = var.issuer_name }
   ingress = {
     host        = var.hostname
-    class_name  = "traefik"
-    namespace   = "kube-system"
+    class_name  = var.ingress_class
+    namespace   = var.ingress_namespace
     tls_secret  = "ignition-ingress-tls"
     annotations = local.ingress_annotations
   }
@@ -126,7 +130,7 @@ module "gateway" {
 # that has visited over HTTPS keeps to HTTPS for hsts_max_age seconds, so a later plain-HTTP
 # link can't be intercepted before the redirect
 resource "kubernetes_manifest" "security_headers" {
-  count = var.hsts_max_age == 0 ? 0 : 1
+  count = local.traefik && var.hsts_max_age > 0 ? 1 : 0
   manifest = {
     apiVersion = "traefik.io/v1alpha1"
     kind       = "Middleware"
@@ -146,7 +150,7 @@ resource "kubernetes_manifest" "security_headers" {
 # Plain HTTP only redirects to HTTPS: a Traefik Middleware, and an Ingress on the
 # web entrypoint that applies it (its backend is never reached)
 resource "kubernetes_manifest" "https_redirect" {
-  count = var.http_redirect ? 1 : 0
+  count = local.traefik && var.http_redirect ? 1 : 0
   manifest = {
     apiVersion = "traefik.io/v1alpha1"
     kind       = "Middleware"
@@ -161,7 +165,7 @@ resource "kubernetes_manifest" "https_redirect" {
 }
 
 resource "kubernetes_ingress_v1" "http_redirect" {
-  count = var.http_redirect ? 1 : 0
+  count = local.traefik && var.http_redirect ? 1 : 0
   metadata {
     name      = "${local.gateway_name}-http-redirect"
     namespace = module.platform.namespace
@@ -171,7 +175,7 @@ resource "kubernetes_ingress_v1" "http_redirect" {
     }
   }
   spec {
-    ingress_class_name = "traefik"
+    ingress_class_name = var.ingress_class
     rule {
       host = var.hostname
       http {
