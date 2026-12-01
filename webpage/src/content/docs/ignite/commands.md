@@ -85,11 +85,11 @@ Checks the tools a project needs, and the project's own setup. It changes nothin
 | --- | --- | --- |
 | `git` | Version control, and fetching the template | Yes |
 | `docker` | The develop stack and the gateway image | Yes |
-| `uv` | The projects' checks and the scripts | Yes |
+| `uv` | The projects' checks, the scripts and the git hooks | Yes |
 | `tofu` | Deploying to Kubernetes, and `develop/config` on 8.3 | No |
 | `kubectl` | Working with a cluster | No |
 
-OpenTofu and kubectl become required in a project made for Kubernetes. In a project, it also notes the template it was made from, what it was made for (its choices, each with a link to its docs), and whether the commit hooks and the resource sanitiser are installed and Docker's daemon is running.
+OpenTofu and kubectl become required in a project made for Kubernetes. In a project, it also notes the template it was made from, what it was made for (its choices, each with a link to its docs), and whether the git hooks and the resource sanitiser are installed and Docker's daemon is running.
 
 ## Exit codes
 
