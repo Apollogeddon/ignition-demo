@@ -433,9 +433,26 @@ jobs:
     with:
       working_directory: projects
 
-  # Dependabot's pull requests: a review request, and a squash merge once every check above passed
+  # Dependabot's pull requests: a review request, and a squash merge once every check above passed.
+  # Every check job is listed, so checks_passed sees its result; a choice's jobs only in its projects
   merge:
-    needs: [changes, commits, library, scripts, ignite, infra, docker, e2e, e2e-upgrade, website, website-lint-markdown]
+    needs:
+      - changes
+      - commits
+      - library
+      - scripts
+      - ignite
+      - infra
+      - docker
+      # ignite: kubernetes only
+      - e2e
+      - e2e-upgrade
+      # ignite: end kubernetes
+      # ignite: compose only
+      - e2e-compose
+      # ignite: end compose
+      - website
+      - website-lint-markdown
     if: ${{ !cancelled() && github.event_name == 'pull_request' && github.event.pull_request.user.login == 'dependabot[bot]' }}
     uses: apollogeddon/forgepy/.github/workflows/merge.yml@main
     permissions:
