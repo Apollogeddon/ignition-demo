@@ -24,7 +24,7 @@ The **starter** has the two projects the framework expects: `library`, the share
 ```sh
 cd my-plant
 scripts/setup-git.sh       # the resource sanitiser (setup-git.ps1 on Windows)
-npm ci                     # the commit hooks
+uv run lefthook install    # the git hooks
 cp develop/.env.example develop/.env    # then set its passwords
 docker compose -f develop/docker-compose.yml up -d --build
 ```

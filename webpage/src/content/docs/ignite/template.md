@@ -34,7 +34,7 @@ A file a project needs written per project, such as `CODEOWNERS`, goes in `ignit
 A managed Markdown file is read in the template and in every project. Wrap whatever is only true here in the [ignite sections](../sync/#markdown-for-the-template-and-for-projects): `template` for the site, `cli/` and the template's own checklists, `example` for Waterworks, and `project` for a project's version of the same advice. Each marker stands on a line of its own and wraps whole lines, inside a list as well, indented with it:
 
 ```md
-- **docs:** `npm run lint:md`.
+- **docs:** `uv run pymarkdown scan -r --respect-gitignore -ae .md,.mdx -e "**/CHANGELOG.md" .`.
   <!-- ignite: template -->
   - **website:** in `webpage/`, `npm run build`.
   <!-- ignite: end -->

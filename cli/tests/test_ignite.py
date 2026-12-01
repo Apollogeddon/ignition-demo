@@ -12,7 +12,7 @@ from pathlib import Path
 import pytest
 
 from ignite.cli import main
-from ignite.commands import init, node_too_old, sync
+from ignite.commands import init, sync
 from ignite.state import State
 from ignite.template import Choices, IgniteError, Manifest, fetch, render
 
@@ -239,14 +239,6 @@ def test_project_docs_leave_out_the_template(tmp_path: Path, template: Path) -> 
     assert "Waterworks example** is live data" in (example / ".claude/CLAUDE.md").read_text()
     report = sync(example, ref=None, source=None, check=True, force=False)
     assert not report.changes and not report.edited
-
-
-def test_doctor_notes_a_node_older_than_package_json_asks_for() -> None:
-    assert node_too_old("v22.23.5", ">=24")
-    assert node_too_old("v24.1.0", ">=24") is None
-    assert node_too_old("v24.1.0", ">=24.2") is not None
-    assert node_too_old("v26.0.0", "^24") is None  # other ranges aren't checked
-    assert node_too_old(None, ">=24") is None
 
 
 def test_render_drops_a_line_it_doesnt_have() -> None:

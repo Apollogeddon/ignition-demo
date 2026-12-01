@@ -39,7 +39,6 @@ The [practices](https://apollogeddon.github.io/ignition-demo/docs/guides/best-pr
 
 - Docker or Podman with Compose, for the local develop stack
 - [uv](https://docs.astral.sh/uv/), for the script checks and the resource sanitiser
-- Node.js and npm, for the commit hooks
 - OpenTofu and a Kubernetes cluster, to deploy
 
 ## Setup
@@ -48,10 +47,10 @@ Once per clone, enable the resource sanitiser and install the commit hooks:
 
 ```sh
 scripts/setup-git.sh    # setup-git.ps1 on Windows
-npm ci
+uv run lefthook install
 ```
 
-`npm ci` installs lefthook, which lints staged Python scripts and shell scripts and checks that commit messages follow Conventional Commits. It needs no token.
+`uv run lefthook install` installs the git hooks, from the root `pyproject.toml`: they lint staged Python scripts and shell scripts, and check that commit messages follow Conventional Commits. Node isn't needed.
 
 ## Start your own
 

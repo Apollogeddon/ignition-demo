@@ -29,7 +29,7 @@ gateway/projects/
 # Lock files belong to root modules (environments) only
 cluster/modules/**/.terraform.lock.hcl
 
-# Repository tooling (commitlint, lefthook)
+# The docs site's npm packages
 node_modules/
 
 # npm registry config: CI generates it (setup-node registry-url/scope); locally use your user ~/.npmrc

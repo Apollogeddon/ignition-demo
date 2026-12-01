@@ -9,7 +9,7 @@ The root workflow, [`.index.yml`](./workflows/.index.yml) (`index`), runs on eve
 | Job | Pipeline | Runs |
 | --- | --- | --- |
 | `changes` | (this workflow) | Always: on a pull request, works out which checks the change needs. Each check runs only when its own files, or a workflow, changed |
-| `commits / lint` | (this workflow) | On a pull request: its title and, unless a bot opened it, each commit, against `commitlint.config.js` |
+| `commits / lint` | (this workflow) | On a pull request: its title and, unless a bot opened it, each commit, against Conventional Commits (`scripts/commit_check.py`) |
 | `version / release` | forgepy's `version.yml` | On `main`, except on the weekly schedule ([Releases](#releases)) |
 | `library (8.1)`, `library (8.3)` / `lint`, `scan`, `test` | forgepy's `library.yml` | On a pull request that changes `projects/`, and on `main` when the run creates a release ([Projects](#projects)) |
 | `scripts / lint`, `scripts / test` | `scripts.yml` | On a pull request that changes the scripts, the gateway, the projects or the database, and for a release ([Scripts](#scripts)) |
@@ -215,7 +215,7 @@ If a check or an image fails, the release stays a draft. Re-running the failed j
 Three jobs check an [Astro](https://astro.build/) documentation site in `webpage/` and one deploys it, when there's a site (`changes` looks for `webpage/package.json`). They aren't path filtered, as Gitleaks scans the whole repository here; without a site, the `library` checks run Gitleaks instead:
 
 - **`website`**: calls [forgejs](https://github.com/apollogeddon/forgejs)'s `website.yml`: Gitleaks over the whole repository and OSV-Scanner on the site's dependencies (`scan`), Biome and the type check (`lint`), the build (`build`), then the built site's internal links with lychee and every page against WCAG 2.2 A and AA with axe (`check`), so a broken or inaccessible site fails the pull request.
-- **`website / lint (markdown)`**: a website stage of the repository's own, as no shared pipeline lints Markdown: `markdownlint-cli2` over every Markdown file in the repository.
+- **`website / lint (markdown)`**: a website stage of the repository's own, as no shared pipeline lints Markdown: PyMarkdown, through uv, over every Markdown file in the repository, with the rules in the root `pyproject.toml`.
 - **`pages / deploy`**: on `main`, once both pass, forgejs's `pages.yml` deploys the built site to GitHub Pages. Every push to `main` deploys it, not only a release, as a documentation change makes no release.
 
 ## Patches

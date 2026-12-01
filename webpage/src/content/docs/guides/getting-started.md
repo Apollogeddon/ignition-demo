@@ -9,9 +9,8 @@ This guide is for anyone trying the demo for the first time. It gets a gateway r
 ## Requirements
 
 - Docker or Podman with Compose
-- [uv](https://docs.astral.sh/uv/), for the script checks and the resource sanitiser
+- [uv](https://docs.astral.sh/uv/), for the script checks, the resource sanitiser and the git hooks
 - Git
-- Optional: Node.js 24 or later (`engines` in `package.json`) and npm, for the commit hooks
 
 Nothing else is needed to develop: the develop stack configures its own gateway. To deploy you need [OpenTofu](https://opentofu.org/) and a Kubernetes cluster; see [Cluster](../../components/cluster/).
 
@@ -21,12 +20,12 @@ Nothing else is needed to develop: the develop stack configures its own gateway.
 git clone https://github.com/apollogeddon/ignition-demo.git
 cd ignition-demo
 scripts/setup-git.sh          # once per clone (setup-git.ps1 on Windows)
-npm ci                        # optional: installs the git hooks
+uv run lefthook install       # optional: installs the git hooks
 ```
 
 `setup-git.sh` registers a git filter that strips the Designer's timestamps and signatures from `resource.json` files as they are staged. Without it, every Designer save shows up as a change. See [Projects](../../components/projects/#the-resource-sanitiser).
 
-`npm ci` installs lefthook, which lints staged scripts and checks that commit messages follow [Conventional Commits](https://www.conventionalcommits.org/). Everything comes from npmjs, so it needs no token. Without it, CI still checks every commit.
+`uv run lefthook install` installs the git hooks, with lefthook from the root `pyproject.toml`: they lint staged scripts and check that commit messages follow [Conventional Commits](https://www.conventionalcommits.org/). Node isn't needed. Without them, CI still checks every commit.
 
 ## 2. Start the develop stack
 

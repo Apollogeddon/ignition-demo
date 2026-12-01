@@ -86,7 +86,6 @@ Checks the tools a project needs, and the project's own setup. It changes nothin
 | `git` | Version control, and fetching the template | Yes |
 | `docker` | The develop stack and the gateway image | Yes |
 | `uv` | The projects' checks and the scripts | Yes |
-| `node` | The commit hooks (`npm ci`) | No |
 | `tofu` | Deploying to Kubernetes, and `develop/config` on 8.3 | No |
 | `kubectl` | Working with a cluster | No |
 

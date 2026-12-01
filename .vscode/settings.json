@@ -1,5 +1,5 @@
 {
-  "cSpell.words": ["biomejs", "commitlint", "gitleaks", "inductiveautomation", "lefthook", "opentofu", "osv"],
+  "cSpell.words": ["biomejs", "gitleaks", "inductiveautomation", "lefthook", "opentofu", "osv", "pymarkdown"],
   "editor.codeActionsOnSave": {
     "source.organizeImports.biome": "explicit",
     "source.fixAll.biome": "explicit"

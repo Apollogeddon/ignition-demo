@@ -1,6 +1,6 @@
 ---
 name: validate
-description: Run every check CI runs on this repository (OpenTofu fmt/validate/test, the scripts and their tests, the projects' ruff/basedpyright/compat/pytest for 8.1 and 8.3, actionlint, markdownlint, the website's Biome, type check and build, and commitlint) and report pass/fail per area. Use before calling a change done, or when asked to validate, lint or test.
+description: Run every check CI runs on this repository (OpenTofu fmt/validate/test, the scripts and their tests, the projects' ruff/basedpyright/compat/pytest for 8.1 and 8.3, actionlint, PyMarkdown, the website's Biome, type check and build, and the commit messages) and report pass/fail per area. Use before calling a change done, or when asked to validate, lint or test.
 ---
 
 Run from the repository root. Run every area unless the user named some. Never stop at the first failure. End with one table, `area | check | pass/fail/skipped (why)`. Print only the failing output.
@@ -95,7 +95,7 @@ uv run --no-sync basedpyright && uv run --no-sync pytest -q
 
 ## 5. docs
 
-`npx markdownlint-cli2 "**/*.{md,mdx}"` (check only; `npm run lint:md` adds `--fix`). Without `node_modules`, run `npx markdownlint-cli2@0.24.2`, the version `package.json` pins.
+`uv run pymarkdown scan -r --respect-gitignore -ae .md,.mdx -e "**/CHANGELOG.md" .`, as CI's `website / lint (markdown)` runs it: PyMarkdown, with the rules in the root `pyproject.toml`. `pymarkdown fix` with the same arguments rewrites what it can.
 
 ## 6. website
 
@@ -108,16 +108,16 @@ npm run type
 npm run build
 ```
 
-- `npm ci` needs the GitHub Packages token, as above. Without it: **skipped (no token)**, never passed. Don't check a copy with other dependency versions instead: a different Biome reports differently.
+- Run `npm ci` in `webpage/` first; everything comes from the npm registry. Don't check with other dependency versions than the lockfile's: a different Biome reports differently.
 - `biome ci` checks; `npm run lint` rewrites. Fix what it reports with `npm run lint`, then check again.
 - CI also runs axe on every page of the built site, and lychee on its links. Run axe when a style, colour or component changed: serve `dist/` with `npx astro preview`, then check each page in the sitemap in **both** themes (set `data-theme` on `<html>`). Dark-only and light-only contrast failures both happen.
 
 ## 7. commits
 
-The branch's commits against `commitlint.config.js`, as CI's `commits / lint` checks them:
+The branch's commits against Conventional Commits, as CI's `commits / lint` checks them (`scripts/commit_check.py`, the standard library only):
 
 ```sh
-npx commitlint --from origin/main --to HEAD --verbose
+uv run --no-project scripts/commit_check.py --from origin/main --to HEAD
 ```
 
 A header is at most 100 characters. If one fails, say which: rewording a pushed commit needs the user's go-ahead.
