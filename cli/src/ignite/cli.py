@@ -1,6 +1,6 @@
 """The ignite command line.
 
-ignite init my-plant [--example | --no-81] [--deploy kubernetes|none] [--single-gateway] [--external-database]
+ignite init my-plant [--example | --no-81] [--deploy kubernetes|compose|none] [--single-gateway] [--external-database]
             [--owner USER] [--repository OWNER/NAME] [--ref REF]
 ignite sync [--ref REF] [--check] [--force]
 ignite doctor
@@ -31,6 +31,7 @@ INIT_EXAMPLES = f"""\
 examples:
   ignite init my-plant --owner my-org/scada --repository my-org/my-plant
   ignite init my-plant --no-81 --single-gateway       8.3 only, one gateway
+  ignite init my-plant --deploy compose --single-gateway   one Docker host
   ignite init my-plant --deploy none                  develop stack only, no production yet
   ignite init demo --example                          the Waterworks example, to explore
 
@@ -73,10 +74,11 @@ def _parser() -> argparse.ArgumentParser:
     )
     p.add_argument(
         "--deploy",
-        choices=("kubernetes", "none"),
+        choices=("kubernetes", "compose", "none"),
         default="kubernetes",
         help="where production runs: kubernetes (cluster/: OpenTofu, the ignition-failover chart, a deploy "
-        "pipeline), or none for a project with only the develop stack for now (default: kubernetes)",
+        "pipeline), compose (compose/: one Docker host, one gateway, behind Caddy), or none for a project "
+        "with only the develop stack for now (default: kubernetes)",
     )
     p.add_argument(
         "--single-gateway",

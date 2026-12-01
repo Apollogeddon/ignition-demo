@@ -1,0 +1,171 @@
+# Production on one Docker host: the released gateway image behind Caddy, which terminates TLS, with
+# PostgreSQL (or an external database), the gateway's configuration applied by OpenTofu, and nightly
+# backups. Not the develop stack: nothing is mounted live, nothing is built here, and the EULA, the
+# passwords and the API key all come from compose/.env, which you write (compose/README.md).
+#
+#   cp compose/.env.example compose/.env     # then fill it in
+#   docker compose -f compose/docker-compose.yml up -d
+#
+# Only Caddy publishes ports (80 and 443); the gateway, its API and the database are on the stack's own
+# network. Upgrade by moving GATEWAY_IMAGE to a newer release, then `up -d` again.
+name: ignition-production
+
+services:
+  gateway:
+    image: ${GATEWAY_IMAGE:?set GATEWAY_IMAGE in compose/.env, to a released image}
+    hostname: gateway
+    restart: unless-stopped
+    # the gateway's optional settings, such as IGNITION_LICENSE_KEY and IGNITION_ACTIVATION_TOKEN: an
+    # empty one would be applied as empty, so they live in a file of their own (compose/README.md)
+    env_file:
+      - path: gateway.env
+        required: false
+    environment:
+      # read the Ignition EULA (https://inductiveautomation.com/ignition/license); only you can accept it
+      ACCEPT_IGNITION_EULA: ${ACCEPT_IGNITION_EULA:?read the Ignition EULA, then set ACCEPT_IGNITION_EULA=Y in compose/.env}
+      DISABLE_QUICKSTART: "true"
+      IGNITION_EDITION: standard
+      GATEWAY_ADMIN_USERNAME: admin
+      GATEWAY_ADMIN_PASSWORD: ${IGNITION_ADMIN_PASSWORD:?set it in compose/.env}
+      # ignite: 8.1 only
+      # 8.1: the seed spec's variables (gateway/seed/seed.json); 8.3 gets its configuration from the
+      # config service through the REST API
+      GATEWAY_DB_DEMO_URL: jdbc:postgresql://${DB_HOST:-database}:${DB_PORT:-5432}/${DB_NAME:-ignition}${DB_OPTIONS:+?${DB_OPTIONS}}
+      GATEWAY_DB_DEMO_USER: ${DB_USER:-ignition}
+      GATEWAY_DB_DEMO_PASSWORD: ${DB_PASSWORD:?set it in compose/.env}
+      DEMO_USERS_PASSWORD: ${DEMO_USERS_PASSWORD:-}
+      # ignite: end 8.1
+      # 8.3: the API key the config and backup services use (installed by gateway/api-token.sh)
+      GATEWAY_API_TOKEN: ${GATEWAY_API_TOKEN:?set it in compose/.env}
+      # they reach the API on the stack's own network, which nothing outside it can
+      GATEWAY_API_TOKEN_REQUIRE_TLS: "false"
+    command:
+      - -n
+      - ${GATEWAY_NAME:-ignition}
+      - -m
+      - "${GATEWAY_MEMORY_MB:-2048}"
+      - --
+      # only Caddy and this stack reach the gateway's HTTP port, so it can believe X-Forwarded-Proto
+      - gateway.useProxyForwardedHeader=true
+      # projects come from the image (see gateway/)
+      - -Dignition.projects.dir=/usr/local/bin/ignition/assets/projects
+      - -Dignition.projects.scanFrequency=60
+    volumes:
+      - gateway-data:/usr/local/bin/ignition/data
+    depends_on:
+      database:
+        condition: service_healthy
+        required: false
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8088/StatusPing | grep -q RUNNING"]
+      interval: 15s
+      timeout: 5s
+      retries: 40
+      start_period: 120s
+
+  # TLS for GATEWAY_HOSTNAME: a Let's Encrypt certificate when TLS is an email address and the host is public,
+  # or Caddy's own CA with TLS=internal (trust its root, compose/README.md). HTTP redirects to HTTPS.
+  proxy:
+    image: docker.io/library/caddy:2.10.2
+    restart: unless-stopped
+    ports:
+      - "${HTTP_PORT:-80}:80"
+      - "${HTTPS_PORT:-443}:443"
+    environment:
+      GATEWAY_HOSTNAME: ${GATEWAY_HOSTNAME:?set GATEWAY_HOSTNAME in compose/.env}
+      TLS: ${TLS:-internal}
+      HSTS_MAX_AGE: ${HSTS_MAX_AGE:-31536000}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      gateway:
+        condition: service_started
+
+  # applies compose/config (the cluster's resources module) once the gateway's API answers, then exits;
+  # 8.1 seeds itself. Re-run it after changing compose/config:
+  #   docker compose -f compose/docker-compose.yml run --rm config
+  config:
+    build:
+      context: ..
+      dockerfile: develop/config/Dockerfile
+    image: ignition-config:production
+    environment:
+      IGNITION_VERSION: ${IGNITION_VERSION:-8.3}
+      CONFIG_DIR: compose/config
+      TF_VAR_gateway_url: http://gateway:8088
+      TF_VAR_ignition_token: ${GATEWAY_API_TOKEN:?set it in compose/.env}
+      TF_VAR_database: '{"host":"${DB_HOST:-database}","port":${DB_PORT:-5432},"name":"${DB_NAME:-ignition}","user":"${DB_USER:-ignition}","password":"${DB_PASSWORD:?set it in compose/.env}","options":"${DB_OPTIONS:-}"}'
+    volumes:
+      - ..:/repo:ro
+      - config-state:/state
+    depends_on:
+      gateway:
+        condition: service_started
+    restart: "no"
+
+  # PostgreSQL, initialised from database/init on first start. Leave the `database` profile out of
+  # COMPOSE_PROFILES, and set DB_HOST, for an external database instead (compose/README.md).
+  database:
+    image: docker.io/library/postgres:17.12
+    profiles: [database]
+    hostname: database
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_NAME:-ignition}
+      POSTGRES_USER: ${DB_USER:-ignition}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?set it in compose/.env}
+    volumes:
+      - database-data:/var/lib/postgresql/data
+      - ../database/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+
+  # nightly backups into the backups volume, keeping BACKUP_RETENTION_DAYS: the gateway (8.3, through
+  # its API) at 02:47, and the database (with the `database` profile) at 02:23. Run one now with
+  #   docker compose -f compose/docker-compose.yml exec backup /backup/gateway.sh
+  backup:
+    image: docker.io/library/alpine:3.22
+    restart: unless-stopped
+    entrypoint: ["crond", "-f", "-d", "8", "-c", "/backup/crontabs"]
+    environment:
+      IGNITION_VERSION: ${IGNITION_VERSION:-8.3}
+      GATEWAY_URL: http://gateway:8088
+      GATEWAY_API_TOKEN: ${GATEWAY_API_TOKEN:?set it in compose/.env}
+      RETENTION_DAYS: ${BACKUP_RETENTION_DAYS:-7}
+    volumes:
+      - ./backup:/backup:ro
+      - backups:/backups
+    depends_on:
+      gateway:
+        condition: service_started
+
+  database-backup:
+    image: docker.io/library/postgres:17.12-alpine
+    profiles: [database]
+    restart: unless-stopped
+    entrypoint: ["crond", "-f", "-d", "8", "-c", "/backup/crontabs-database"]
+    environment:
+      PGHOST: database
+      PGDATABASE: ${DB_NAME:-ignition}
+      PGUSER: ${DB_USER:-ignition}
+      PGPASSWORD: ${DB_PASSWORD:?set it in compose/.env}
+      RETENTION_DAYS: ${BACKUP_RETENTION_DAYS:-7}
+    volumes:
+      - ./backup:/backup:ro
+      - backups:/backups
+    depends_on:
+      database:
+        condition: service_healthy
+
+volumes:
+  gateway-data:
+  database-data:
+  caddy-data:
+  caddy-config:
+  config-state:
+  backups:

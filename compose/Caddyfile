@@ -1,0 +1,9 @@
+# The gateway behind TLS (compose/docker-compose.yml's proxy). TLS is an email address for a Let's
+# Encrypt certificate, or "internal" for one from Caddy's own CA. Caddy redirects HTTP to HTTPS, and
+# passes Perspective's WebSocket connections through.
+{$GATEWAY_HOSTNAME} {
+	tls {$TLS}
+	encode zstd gzip
+	header Strict-Transport-Security "max-age={$HSTS_MAX_AGE}"
+	reverse_proxy gateway:8088
+}

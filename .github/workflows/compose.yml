@@ -1,0 +1,83 @@
+name: compose
+
+# The production compose stack (compose/docker-compose.yml) brought up for real on the runner: the
+# gateway image built from this commit, Caddy with its own CA, PostgreSQL, the config service and the
+# backup services, from a compose/.env written for the run. scripts/compose-check.sh then checks what a
+# user would: RUNNING over HTTPS with a certificate that verifies against Caddy's CA, HTTP redirected,
+# HSTS, the API refusing a request without a key, the configuration applied and the database
+# connection valid, and each backup job; scripts/perspective_check.py opens every Perspective page.
+on:
+  workflow_call:
+    inputs:
+      ignition_version:
+        description: "The Ignition 8.3 release the gateway image builds on, e.g. 8.3.10"
+        required: false
+        type: string
+        default: "8.3.10"
+
+jobs:
+  check:
+    name: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      contents: read
+    env:
+      GATEWAY_IMAGE: localhost/ignition-gateway:compose-e2e
+      GATEWAY_HOSTNAME: ignition.localhost
+      # compose/.env is read from the stack's folder
+      COMPOSE: docker compose -f compose/docker-compose.yml
+    steps:
+      - name: Check out
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Set up Buildx
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      # from the docker pipeline's cache when it has this release's layers, into the runner's Docker
+      - name: Build the gateway image
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          file: gateway/Dockerfile
+          build-args: IGNITION_VERSION=${{ inputs.ignition_version }}
+          load: true
+          tags: ${{ env.GATEWAY_IMAGE }}
+          cache-from: type=gha,scope=${{ inputs.ignition_version }}
+      - name: Write the stack's .env
+        env:
+          IGNITION_VERSION: ${{ inputs.ignition_version }}
+        run: |
+          secret() { head -c "$1" /dev/urandom | base64 | tr '+/' '-_' | tr -d '='; }
+          # the EULA is accepted for this throwaway stack only
+          cat >compose/.env <<ENV
+          ACCEPT_IGNITION_EULA=Y
+          GATEWAY_IMAGE=$GATEWAY_IMAGE
+          IGNITION_VERSION=${IGNITION_VERSION%.*}
+          GATEWAY_HOSTNAME=$GATEWAY_HOSTNAME
+          TLS=internal
+          IGNITION_ADMIN_PASSWORD=$(secret 18)
+          DB_PASSWORD=$(secret 18)
+          GATEWAY_API_TOKEN=iac:$(secret 32)
+          COMPOSE_PROFILES=database
+          ENV
+      - name: Start the stack
+        run: docker compose -f compose/docker-compose.yml up -d --build
+      - name: Check it
+        run: |
+          set -a; . compose/.env; set +a
+          scripts/compose-check.sh
+      - name: Set up uv
+        uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+      # Every page of the Perspective project in a browser, through Caddy
+      - name: Check the Perspective pages
+        run: |
+          echo "127.0.0.1 $GATEWAY_HOSTNAME" | sudo tee -a /etc/hosts >/dev/null
+          uv run --no-project --with playwright==1.65.2 playwright install --with-deps chromium
+          uv run --no-project --with playwright==1.65.2 scripts/perspective_check.py "https://$GATEWAY_HOSTNAME" \
+            --ignore-https-errors --screenshots "$RUNNER_TEMP/perspective"
+      - name: Show the stack
+        if: ${{ !cancelled() }}
+        run: |
+          docker compose -f compose/docker-compose.yml ps -a
+          docker compose -f compose/docker-compose.yml logs --no-color --tail 200

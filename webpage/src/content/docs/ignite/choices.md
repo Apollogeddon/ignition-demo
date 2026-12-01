@@ -11,7 +11,7 @@ A project made with `ignite init` is the template's framework and your Ignition 
 `ignite init my-plant` makes a project for:
 
 - **Ignition 8.1 and 8.3:** one gateway image built for each line, with checks against both lines' scripting API.
-- **Production on Kubernetes:** OpenTofu stages in `cluster/` deploy a redundant Master/Backup pair with the [ignition-failover](https://github.com/apollogeddon/ignition-helm) chart, PostgreSQL, nightly backups and gateway metrics. A GitHub Actions pipeline plans the deployment, and a reviewer approves it.
+- **Production on Kubernetes** (or on one Docker host, with `--deploy compose`): OpenTofu stages in `cluster/` deploy a redundant Master/Backup pair with the [ignition-failover](https://github.com/apollogeddon/ignition-helm) chart, PostgreSQL, nightly backups and gateway metrics. A GitHub Actions pipeline plans the deployment, and a reviewer approves it.
 - **A develop stack:** Docker Compose runs a gateway with your projects mounted live, and PostgreSQL.
 - **Perspective projects:** a `library` project that the application project inherits from, with tested scripts, named queries, a design system in two looks (HMI and web), and agent guidance.
 - **GitHub:** Actions for CI and releases, Dependabot, CODEOWNERS.
@@ -21,12 +21,23 @@ A project made with `ignite init` is the template's framework and your Ignition 
 | Choice | Flag | Default | What changes |
 | --- | --- | --- | --- |
 | Ignition lines | `--no-81` | 8.1 and 8.3 | 8.3 only: no 8.1 seed, event scripts, adapter, API stubs or CI jobs |
-| Where production runs | `--deploy kubernetes\|none` | `kubernetes` | `none`: no production deployment yet (see below) |
+| Where production runs | `--deploy kubernetes\|compose\|none` | `kubernetes` | `compose`: one Docker host (see below); `none`: no production deployment yet |
 | Gateways | `--single-gateway` | a redundant pair | One gateway: `redundancy = false` in the example tfvars, a one-gateway e2e check, and no convergence test |
 | The database | `--external-database` | PostgreSQL run by the stack | A PostgreSQL server you run, such as a managed one: `external_database` in the example tfvars (see below) |
 | Example | `--example` | the starter | The Waterworks example instead of the starter (not with `--no-81`) |
 
 `ignite.toml` records the choices, and `ignite sync` keeps every framework file to them. `ignite doctor` prints them, with a link to the docs for each. The CLI's own help says the same: `ignite init --help`.
+
+### One Docker host
+
+`--deploy compose` (with `--single-gateway`) is for a site that runs one gateway on one Docker host, without a Kubernetes cluster. `compose/` runs:
+
+- the released gateway image behind Caddy, which terminates TLS with a Let's Encrypt certificate or its own CA, redirects HTTP and sends HSTS;
+- PostgreSQL, or an external database with `--external-database`;
+- a `config` service that applies the same `resources` module as Kubernetes;
+- nightly gateway and database backups.
+
+Everything comes from `compose/.env`, which you write on the host. CI's `e2e (compose)` brings the stack up and checks it as a user would. The project has no `cluster/environments` or Kubernetes pipelines. The [Compose docs](../../components/compose/) cover starting, upgrading and backups. For a redundant pair, use Kubernetes, even a single-node k3s.
 
 ### No production yet
 
@@ -60,7 +71,6 @@ The template doesn't cover these. Each would need its own version of several fra
 
 | Not supported | Why, and what to do instead |
 | --- | --- |
-| Docker Compose in production | `develop/` is for development: it accepts the EULA, mounts your projects live and has no TLS. Use Kubernetes, even a single-node k3s. |
 | Databases other than PostgreSQL | The schema, named queries, backups, e2e checks and the resources module are PostgreSQL's |
 | Vision projects | The checks, scaffolds and docs are Perspective's. A Vision project kept in `projects/` still builds into the image. |
 | Scale-out (frontend and backend gateways) | One gateway, or one pair, per environment. [Scaling out](../../guides/scaling-out/) shows how to change the template for it. |
