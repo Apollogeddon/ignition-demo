@@ -457,6 +457,14 @@
                   "type": "property"
                 }
               },
+              "props.marker.last.stroke.color": {
+                "binding": {
+                  "config": {
+                    "path": "session.custom.palette.uiSurface"
+                  },
+                  "type": "property"
+                }
+              },
               "props.points": {
                 "binding": {
                   "config": {
