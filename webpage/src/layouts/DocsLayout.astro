@@ -188,21 +188,18 @@ const showToc = toc.length >= 3;
 		padding: 2rem 0;
 	}
 
-	/* the sidebar and the outline rail scroll on their own when taller than the window, but show no second
-	   scrollbar beside the page's: a thin one appears while the pointer is over them, and their scrolling
-	   stops at their ends rather than moving the page */
+	/* the sidebar and the outline rail scroll on their own when taller than the window (wheel, trackpad,
+	   keyboard), but show no scrollbar beside the page's; their scrolling stops at their ends rather than
+	   moving the page */
 	.sidebar-wrapper,
 	.toc-rail {
-		scrollbar-width: thin;
-		scrollbar-color: transparent transparent;
+		scrollbar-width: none;
 		overscroll-behavior: contain;
 	}
 
-	.sidebar-wrapper:hover,
-	.sidebar-wrapper:focus-within,
-	.toc-rail:hover,
-	.toc-rail:focus-within {
-		scrollbar-color: var(--sl-color-gray-4) transparent;
+	.sidebar-wrapper::-webkit-scrollbar,
+	.toc-rail::-webkit-scrollbar {
+		display: none;
 	}
 
 	.content-wrapper {
