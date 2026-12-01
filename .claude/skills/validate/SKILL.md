@@ -95,7 +95,7 @@ uv run --no-sync basedpyright && uv run --no-sync pytest -q
 
 ## 5. docs
 
-`uv run pymarkdown scan -r --respect-gitignore -ae .md,.mdx -e "**/CHANGELOG.md" .`, as CI's `website / lint (markdown)` runs it: PyMarkdown, with the rules in the root `pyproject.toml`. `pymarkdown fix` with the same arguments rewrites what it can.
+`uv run pymarkdown scan -r --respect-gitignore -ae .md,.mdx -e "**/CHANGELOG.md" -e "webpage/**" .`, as CI's `docs / lint` runs it: PyMarkdown, with the rules in the root `pyproject.toml`, over every Markdown file outside the site. `pymarkdown fix` with the same arguments rewrites what it can. The site's pages are linted under website.
 
 ## 6. website
 
@@ -104,6 +104,7 @@ CI's `website` stages, in `webpage/`, when the repository has a documentation si
 ```sh
 cd webpage
 npx @biomejs/biome ci .
+npm run lint:md
 npm run type
 npm run build
 ```

@@ -378,9 +378,39 @@ jobs:
       check_links: true
       check_accessibility: true
 
-  # A website stage of the repository's own: every Markdown file in it, which no forge pipeline lints
+  # A website stage of the repository's own: the site's pages, which no forge pipeline lints, with
+  # markdownlint-cli2 from the site's own packages and the rules in webpage/.markdownlint-cli2.jsonc
   website-lint-markdown:
     name: website / lint (markdown)
+    needs: [changes]
+    if: ${{ github.event_name != 'schedule' && needs.changes.outputs.website == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: webpage
+    steps:
+      - name: Check out
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: webpage/.nvmrc
+          cache: "npm"
+          cache-dependency-path: webpage/package-lock.json
+      - name: Install dependencies
+        run: npm ci --ignore-scripts
+      - name: Lint
+        run: npx markdownlint-cli2
+
+  # A stage of the repository's own: its Markdown outside the site (READMEs, .claude, .github), with
+  # PyMarkdown through uv and the rules in the root pyproject.toml, so a project without a site has it too
+  docs:
+    name: docs / lint
     if: ${{ github.event_name != 'schedule' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -393,9 +423,8 @@ jobs:
           persist-credentials: false
       - name: Set up uv
         uses: astral-sh/setup-uv@v7
-      # PyMarkdown, with the rules in the root pyproject.toml
       - name: Lint
-        run: uv run --frozen pymarkdown scan -r --respect-gitignore -ae .md,.mdx -e "**/CHANGELOG.md" .
+        run: uv run --frozen pymarkdown scan -r --respect-gitignore -ae .md,.mdx -e "**/CHANGELOG.md" -e "webpage/**" .
 
   # Every push to main deploys the site, whether or not it made a release, as a docs change makes none
   pages:
@@ -443,6 +472,7 @@ jobs:
       # ignite: end compose
       - website
       - website-lint-markdown
+      - docs
     if: ${{ !cancelled() && github.event_name == 'pull_request' && github.event.pull_request.user.login == 'dependabot[bot]' }}
     uses: apollogeddon/forgepy/.github/workflows/merge.yml@main
     permissions:

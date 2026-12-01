@@ -21,9 +21,9 @@ A `PostToolUse` hook (`.claude/hooks/read_counter.py`) reminds you past 10 Read/
   - **scripts/gateway:** `scripts/check-ignition-versions.sh`, `uv run --no-project --with pytest pytest -q scripts/tests`, `database/tests` (the named queries against the schema; `DATABASE_URL` for the database run, see `database/README.md`), `bash scripts/tests/*_test.sh`, `bash gateway/tests/*_test.sh`, shellcheck on every `*.sh`, and `sanitise.py --check` on every `resource.json`.
   - **projects:** in `projects/`, `uv run poe lint`, `type`, `compat`, `test` and `sync-check`, for both the `ignition83` (default) and `ignition81` groups.
   - **ci:** `actionlint` on changed workflows.
-  - **docs:** `uv run pymarkdown scan -r --respect-gitignore -ae .md,.mdx -e "**/CHANGELOG.md" .` (PyMarkdown, configured in the root `pyproject.toml`).
+  - **docs:** `uv run pymarkdown scan -r --respect-gitignore -ae .md,.mdx -e "**/CHANGELOG.md" -e "webpage/**" .` (PyMarkdown, configured in the root `pyproject.toml`); the site's pages have their own lint, under website.
   <!-- ignite: template -->
-  - **website:** in `webpage/`, `npx @biomejs/biome ci .`, `npm run type` and `npm run build`; axe in both themes when a style or component changed.
+  - **website:** in `webpage/`, `npx @biomejs/biome ci .`, `npm run lint:md` (markdownlint-cli2 on its pages), `npm run type` and `npm run build`; axe in both themes when a style or component changed.
   - **ignite:** in `cli/`, `uv run --group dev ruff check .` and `uv run --group dev pytest -q`; for a change to `ignite/starter`, also a starter project's checks (see `.github/WORKFLOWS.md`, `ignite / starter`).
   <!-- ignite: end -->
   - **commits:** `uv run --no-project scripts/commit_check.py --from origin/main --to HEAD` (CI's `commits / lint` also checks the PR title).

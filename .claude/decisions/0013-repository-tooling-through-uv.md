@@ -12,14 +12,14 @@ The root's tooling runs through uv. The root `pyproject.toml` pins it, with `uv.
 
 - **Git hooks:** lefthook, from PyPI: the same binary, at the same version. `uv run lefthook install` replaces `npm ci`.
 - **Commit messages:** `scripts/commit_check.py`, on the standard library only. It checks what `@commitlint/config-conventional` did: the type, an optional scope, the subject's case and full stop, 100-character lines, and the blank line after the header. It's used in the commit-msg hook and CI's `commits / lint`.
-- **Markdown:** PyMarkdown (`pymarkdownlnt`), with markdownlint's rule IDs, configured in `[tool.pymarkdown]`. It runs in CI's `website / lint (markdown)`.
+- **Markdown outside the site:** PyMarkdown (`pymarkdownlnt`), with markdownlint's rule IDs, configured in `[tool.pymarkdown]`. It runs in CI's `docs / lint`.
 
-The documentation site in `webpage/` keeps npm, as Astro needs Node.
+The documentation site in `webpage/` keeps npm, as Astro needs Node, and its pages keep markdownlint-cli2, as one of its own packages, with every rule it ran before (`website / lint (markdown)`).
 
 ## Consequences
 
 - **A project needs uv, git and Docker to develop, and no Node.** `ignite doctor` no longer checks for Node.
-- **Two Markdown rules are off.** PyMarkdown counts an HTML comment as a block where markdownlint ignores it, so ignite's section markers, which are HTML comments, would trip the blank-line rules for lists and headings (MD022, MD032). Every other rule markdownlint ran still runs.
+- **Two Markdown rules are off outside the site.** PyMarkdown counts an HTML comment as a block where markdownlint ignores it, so ignite's section markers, which are HTML comments, would trip the blank-line rules for lists and headings (MD022, MD032). Every other rule markdownlint ran still runs.
 - **The commit check is ours to keep.** It's about 100 lines with its own tests, and it changes only if the convention does.
 - **Dependabot** updates the root through its uv ecosystem, as `chore(deps)`.
 

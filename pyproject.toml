@@ -13,7 +13,8 @@ dev = ["lefthook==2.2.4", "pymarkdownlnt==0.9.42"]
 [tool.uv]
 package = false
 
-# Markdown lint: uv run pymarkdown scan -r --respect-gitignore --alternate-extensions .md,.mdx -e ./CHANGELOG.md .
+# Markdown lint, for everything outside the site (whose pages markdownlint-cli2 lints, with its npm packages):
+#   uv run pymarkdown scan -r --respect-gitignore -ae .md,.mdx -e "**/CHANGELOG.md" -e "webpage/**" .
 # Every rule is on, except these. Ignite's <!-- ignite: ... --> markers sit between list items and beside
 # headings; PyMarkdown counts an HTML comment as a block there, so the blank-line rules for lists and
 # headings (md022, md032) would flag every marker.
