@@ -179,7 +179,7 @@ def _init(args: argparse.Namespace) -> int:
     print("Next:")
     print(f"  cd {target}")
     print("  scripts/setup-git.sh                    # the resource sanitiser (setup-git.ps1 on Windows)")
-    print("  npm ci                                  # the commit hooks")
+    print("  uv run lefthook install                 # the git hooks")
     print("  cp develop/.env.example develop/.env    # then set its passwords")
     print("  docker compose -f develop/docker-compose.yml up -d --build")
     print()

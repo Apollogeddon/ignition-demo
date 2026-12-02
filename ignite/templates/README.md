@@ -6,7 +6,7 @@ Ignition as code, made with [`ignite`](https://apollogeddon.github.io/ignition-d
 
 ```sh
 scripts/setup-git.sh    # once per clone: the resource sanitiser (setup-git.ps1 on Windows)
-npm ci                  # once per clone: the commit hooks
+uv run lefthook install # once per clone: the git hooks
 cp develop/.env.example develop/.env    # then set its passwords
 docker compose -f develop/docker-compose.yml up -d --build
 ```

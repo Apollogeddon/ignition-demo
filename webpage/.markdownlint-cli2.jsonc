@@ -1,0 +1,14 @@
+// The site's pages, linted with markdownlint-cli2 (npm run lint:md); the repository's other Markdown is
+// linted with PyMarkdown through uv, from the root pyproject.toml
+{
+  "config": {
+    "default": true,
+    "MD010": { "code_blocks": false },
+    "MD013": false,
+    "MD024": false,
+    "MD033": false,
+    "MD041": false
+  },
+  "globs": ["src/content/**/*.{md,mdx}"],
+  "gitignore": true
+}

@@ -2,7 +2,6 @@ version: 2
 updates:
   - package-ecosystem: "npm"
     directories:
-      - "/"
       - "/webpage"
     # Weekly and grouped: one pull request, so one CI run, for the week's updates.
     schedule:
@@ -26,6 +25,19 @@ updates:
       default-days: 3
       # we published them, so the wait for a yanked release doesn't apply
       exclude: ["@apollogeddon/*"]
+
+  # The repository's own tooling (lefthook, PyMarkdown): development only, so chore
+  - package-ecosystem: "uv"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    groups:
+      tooling:
+        patterns: ["*"]
+    commit-message:
+      prefix: "chore(deps)"
+    cooldown:
+      default-days: 3
 
   - package-ecosystem: "uv"
     directory: "/projects"

@@ -89,8 +89,9 @@ jobs:
           done
 
   # A stage of the repository's own: the pull request's title, which a squash merge uses, and each of its
-  # commits, against commitlint.config.js. The lefthook commit-msg hook does the same, but only where it
-  # was installed. A bot's commits carry long links in their bodies, so only its title is checked.
+  # commits, against Conventional Commits (scripts/commit_check.py). The lefthook commit-msg hook does the
+  # same, but only where it was installed. A bot's commits carry long links in their bodies, so only its
+  # title is checked.
   commits:
     name: commits / lint
     if: ${{ github.event_name == 'pull_request' }}
@@ -106,14 +107,8 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - name: Set up Node
-        uses: actions/setup-node@v7
-        with:
-          node-version-file: webpage/.nvmrc
-          cache: "npm"
-          cache-dependency-path: package-lock.json
-      - name: Install dependencies
-        run: npm ci --ignore-scripts
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v7
       # the title as it is now, not as the event recorded it: editing a title starts no run, so after a
       # fix the failed job is re-run, and must read the new one
       - name: Lint the title
@@ -121,13 +116,13 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           REPOSITORY: ${{ github.repository }}
           NUMBER: ${{ github.event.pull_request.number }}
-        run: gh api "repos/$REPOSITORY/pulls/$NUMBER" --jq .title | npx commitlint --verbose
+        run: gh api "repos/$REPOSITORY/pulls/$NUMBER" --jq .title | uv run --no-project scripts/commit_check.py
       - name: Lint the commits
         if: ${{ github.event.pull_request.user.type != 'Bot' }}
         env:
           BASE: ${{ github.event.pull_request.base.sha }}
           HEAD: ${{ github.event.pull_request.head.sha }}
-        run: npx commitlint --from "$BASE" --to "$HEAD" --verbose
+        run: uv run --no-project scripts/commit_check.py --from "$BASE" --to "$HEAD"
 
   # release-please, on main: opens or updates the release pull request, asks for its review, and creates
   # the release as a draft when it merges (.github/release.json). A tag created with GITHUB_TOKEN starts no
@@ -383,14 +378,19 @@ jobs:
       check_links: true
       check_accessibility: true
 
-  # A website stage of the repository's own: every Markdown file in it, which no forge pipeline lints
+  # A website stage of the repository's own: the site's pages, which no forge pipeline lints, with
+  # markdownlint-cli2 from the site's own packages and the rules in webpage/.markdownlint-cli2.jsonc
   website-lint-markdown:
     name: website / lint (markdown)
-    if: ${{ github.event_name != 'schedule' }}
+    needs: [changes]
+    if: ${{ github.event_name != 'schedule' && needs.changes.outputs.website == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
       contents: read
+    defaults:
+      run:
+        working-directory: webpage
     steps:
       - name: Check out
         uses: actions/checkout@v7
@@ -401,11 +401,30 @@ jobs:
         with:
           node-version-file: webpage/.nvmrc
           cache: "npm"
-          cache-dependency-path: package-lock.json
+          cache-dependency-path: webpage/package-lock.json
       - name: Install dependencies
         run: npm ci --ignore-scripts
       - name: Lint
-        run: npx markdownlint-cli2 "**/*.{md,mdx}"
+        run: npx markdownlint-cli2
+
+  # A stage of the repository's own: its Markdown outside the site (READMEs, .claude, .github), with
+  # PyMarkdown through uv and the rules in the root pyproject.toml, so a project without a site has it too
+  docs:
+    name: docs / lint
+    if: ${{ github.event_name != 'schedule' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - name: Check out
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v7
+      - name: Lint
+        run: uv run --frozen pymarkdown scan -r --respect-gitignore -ae .md,.mdx -e "**/CHANGELOG.md" -e "webpage/**" .
 
   # Every push to main deploys the site, whether or not it made a release, as a docs change makes none
   pages:
@@ -453,6 +472,7 @@ jobs:
       # ignite: end compose
       - website
       - website-lint-markdown
+      - docs
     if: ${{ !cancelled() && github.event_name == 'pull_request' && github.event.pull_request.user.login == 'dependabot[bot]' }}
     uses: apollogeddon/forgepy/.github/workflows/merge.yml@main
     permissions:

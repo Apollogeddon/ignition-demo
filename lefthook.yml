@@ -1,10 +1,10 @@
-# Lefthook Configuration
-# Refer to https://github.com/evilmartians/lefthook/blob/master/docs/configuration.md
+# Git hooks, installed once per clone with `uv run lefthook install` (lefthook comes from the root
+# pyproject.toml). https://github.com/evilmartians/lefthook/blob/master/docs/configuration.md
 
 commit-msg:
   commands:
-    commitlint:
-      run: npx commitlint --edit {1}
+    commit-check:
+      run: uv run --no-project scripts/commit_check.py --edit {1}
 
 pre-commit:
   commands:

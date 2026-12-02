@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""SessionStart hook: installs the repository's git hooks (lefthook: commitlint on commit-msg, the checks on
-pre-commit) in a fresh clone, where nobody ran `npm install` and so `prepare` never installed them.
+"""SessionStart hook: installs the repository's git hooks (lefthook: the commit message check on commit-msg,
+the checks on pre-commit) in a fresh clone, where nobody has run `uv run lefthook install` yet.
 
-It needs the root `node_modules` (`npm ci`).
-Without it, it says so once and carries on: CI's `commits / lint` still checks every commit.
+lefthook comes from the root pyproject.toml through uv, so it needs only uv. Without uv, it says so once
+and carries on: CI's `commits / lint` still checks every commit.
 """
 
 import os
@@ -19,15 +19,20 @@ def main() -> None:
     hooks = ROOT / ".git" / "hooks"
     if (hooks / "commit-msg").exists() and (hooks / "pre-commit").exists():
         return
-    lefthook = ROOT / "node_modules" / ".bin" / "lefthook"
-    if not lefthook.exists() or not shutil.which("node"):
+    uv = shutil.which("uv")
+    if not uv:
         print(
-            "The git hooks aren't installed and node_modules is missing, so commits aren't checked locally: "
-            "run `npm ci` (it needs a GitHub Packages token), or keep commit subjects to 100 characters.",
+            "The git hooks aren't installed and uv isn't on PATH, so commits aren't checked locally: "
+            "install uv and run `uv run lefthook install`, or keep commit subjects to 100 characters.",
         )
         return
     result = subprocess.run(
-        [str(lefthook), "install"], cwd=ROOT, capture_output=True, text=True, timeout=60, check=False
+        [uv, "run", "--frozen", "lefthook", "install"],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        timeout=55,
+        check=False,
     )
     if result.returncode != 0:
         print(f"lefthook install failed: {result.stderr.strip() or result.stdout.strip()}", file=sys.stderr)

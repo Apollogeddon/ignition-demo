@@ -84,7 +84,7 @@ The practices fit best a Perspective application on 8.3, built by a team that wo
 
 | Practice | Why | Here |
 | --- | --- | --- |
-| Conventional commit messages | The changelog and the version come from the commits | commitlint, in the git hook and CI's `commits / lint` |
+| Conventional commit messages | The changelog and the version come from the commits | `scripts/commit_check.py`, in the git hook and CI's `commits / lint` |
 | Check only what a change touches, everything on `main` | Pull requests stay fast, and `main` stays proven | the `changes` job in `.github/workflows/.index.yml` |
 | Release from `main` with release-please | Versions and changelogs are made, not written | `version / release`, `.github/release.json` |
 | Let Dependabot propose updates, after a cooldown | Updates arrive steadily, and a compromised release has days to be caught first | `.github/dependabot.yml` |

@@ -73,7 +73,8 @@
       "Bash(bash gateway/tests/*_test.sh*)",
       "Bash(shellcheck*)",
       "Bash(actionlint*)",
-      "Bash(npm run lint:md*)"
+      "Bash(uv run pymarkdown scan*)",
+      "Bash(uv run --no-project scripts/commit_check.py*)"
     ],
     "ask": [
       "Bash(tofu apply*)",

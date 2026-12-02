@@ -39,7 +39,7 @@ uv run pytest
 
 The resource sanitiser runs as a git filter (enabled once with `scripts/setup-git.sh`). It rewrites the fields the Designer changes on every save, so a commit only shows what actually changed.
 
-Commit messages follow [Conventional Commits](https://www.conventionalcommits.org/) (`feat: ...`, `fix(webpage): ...`). Running `npm ci` at the repository root installs the lefthook hooks: one checks commit messages, and the pre-commit hooks run ruff on staged Python files, the Jython compatibility check when a script changes, `projects-sync-check` (`uv run poe sync-check`, which fails if forgepy's managed configs in `projects/.forgepy/` are out of date), and shellcheck on staged shell scripts.
+Commit messages follow [Conventional Commits](https://www.conventionalcommits.org/) (`feat: ...`, `fix(webpage): ...`). Running `uv run lefthook install` at the repository root installs the lefthook hooks: one checks commit messages (`scripts/commit_check.py`), and the pre-commit hooks run ruff on staged Python files, the Jython compatibility check when a script changes, `projects-sync-check` (`uv run poe sync-check`, which fails if forgepy's managed configs in `projects/.forgepy/` are out of date), and shellcheck on staged shell scripts.
 
 ## 4. Ship
 

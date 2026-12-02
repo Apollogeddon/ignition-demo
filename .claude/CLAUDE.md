@@ -15,18 +15,18 @@ A `PostToolUse` hook (`.claude/hooks/read_counter.py`) reminds you past 10 Read/
 ## Quality Control
 
 - A `PostToolUse` hook (`.claude/hooks/lint_on_edit.py`) runs on every file touched by `Edit`/`Write`: `tofu fmt` on `*.tf`/`*.tftest.hcl`, `ruff check --fix` + `ruff format` on `projects/**/*.py` (the projects' uv env), `shellcheck` on `*.sh`, `actionlint` on workflows, and `scripts/sanitise.py --check` on a project's `resource.json`. Errors it can't fix are returned to you: fix them before moving on. A `tofu`, `shellcheck` or `actionlint` not on PATH is skipped silently, so run its check yourself or say it wasn't run; the Python files need `uv`.
-- A `SessionStart` hook (`.claude/hooks/session_start.py`) installs the git hooks (lefthook: commitlint on `commit-msg`, the checks on `pre-commit`) in a fresh clone, when `node_modules` is there. Without it, it says so: keep subjects to 100 characters, as CI's `commits / lint` checks them.
+- A `SessionStart` hook (`.claude/hooks/session_start.py`) installs the git hooks (lefthook, through uv: `scripts/commit_check.py` on `commit-msg`, the checks on `pre-commit`) in a fresh clone. Without uv, it says so: keep subjects to 100 characters, as CI's `commits / lint` checks them.
 - `/validate` runs every check below and reports per area. Before reporting a change complete, run the checks for each area it touches:
   - **cluster/develop:** `tofu fmt -check -recursive cluster develop`; `tofu validate` in each module and stage (`init -backend=false` first); `tofu test` in `cluster/modules/{platform,gateway,resources}` and `cluster/environments/k3s/infra`; `promtool check rules` and `test rules` on `cluster/modules/gateway/metrics` (Prometheus's image, as `infra.yml` runs it). `resources`, the config stages and `develop/config` need the Ignition provider mirror in `TF_CLI_CONFIG_FILE` (see `/validate`).
   - **scripts/gateway:** `scripts/check-ignition-versions.sh`, `uv run --no-project --with pytest pytest -q scripts/tests`, `database/tests` (the named queries against the schema; `DATABASE_URL` for the database run, see `database/README.md`), `bash scripts/tests/*_test.sh`, `bash gateway/tests/*_test.sh`, shellcheck on every `*.sh`, and `sanitise.py --check` on every `resource.json`.
   - **projects:** in `projects/`, `uv run poe lint`, `type`, `compat`, `test` and `sync-check`, for both the `ignition83` (default) and `ignition81` groups.
   - **ci:** `actionlint` on changed workflows.
-  - **docs:** `npm run lint:md` (markdownlint-cli2, `.markdownlint-cli2.jsonc`).
+  - **docs:** `uv run pymarkdown scan -r --respect-gitignore -ae .md,.mdx -e "**/CHANGELOG.md" -e "webpage/**" .` (PyMarkdown, configured in the root `pyproject.toml`); the site's pages have their own lint, under website.
   <!-- ignite: template -->
-  - **website:** in `webpage/`, `npx @biomejs/biome ci .`, `npm run type` and `npm run build`; axe in both themes when a style or component changed.
+  - **website:** in `webpage/`, `npx @biomejs/biome ci .`, `npm run lint:md` (markdownlint-cli2 on its pages), `npm run type` and `npm run build`; axe in both themes when a style or component changed.
   - **ignite:** in `cli/`, `uv run --group dev ruff check .` and `uv run --group dev pytest -q`; for a change to `ignite/starter`, also a starter project's checks (see `.github/WORKFLOWS.md`, `ignite / starter`).
   <!-- ignite: end -->
-  - **commits:** `npx commitlint --from origin/main --to HEAD` (CI's `commits / lint` also checks the PR title).
+  - **commits:** `uv run --no-project scripts/commit_check.py --from origin/main --to HEAD` (CI's `commits / lint` also checks the PR title).
 - Run `/code-review` (medium+) on non-trivial diffs before considering them done; use `/simplify` as a cleanup pass afterward.
 
 ## Principles
