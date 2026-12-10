@@ -140,7 +140,7 @@ services:
   # its API) at 02:47, and the database (with the `database` profile) at 02:23. Run one now with
   #   docker compose -f compose/docker-compose.yml exec backup /backup/gateway.sh
   backup:
-    image: docker.io/library/alpine:3.24
+    image: docker.io/library/alpine:3.25
     restart: unless-stopped
     entrypoint: ["crond", "-f", "-d", "8", "-c", "/backup/crontabs"]
     environment:
