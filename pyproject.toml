@@ -8,7 +8,7 @@ requires-python = ">=3.12"
 dependencies = []
 
 [dependency-groups]
-dev = ["lefthook==2.2.4", "pymarkdownlnt==0.9.42"]
+dev = ["lefthook==2.3.2", "pymarkdownlnt==0.9.42"]
 
 [tool.uv]
 package = false
